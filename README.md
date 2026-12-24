@@ -1,0 +1,29 @@
+# SEO Social Standalone • Auto365
+
+Skill đặt ngay tại thư mục gốc. Gói riêng tư này có sẵn Writer V2.3 ngày 14/11/2026, chuẩn Content và HTML, Grading Spec 133 điều khoản, mẫu brief, mẫu bàn giao và hai script dùng thư viện chuẩn Python. Các liên kết tài liệu nội bộ đã được ẩn trong bản phân phối.
+
+## Cài trên máy mới
+
+Cần Git, quyền đọc repo và Python 3.9 trở lên để chạy script. Đăng nhập đúng tài khoản GitHub khi Git yêu cầu. Chọn một lệnh trong PowerShell theo ứng dụng đang dùng. Nếu đã có thư mục seo-social, kiểm tra bản hiện có trước khi cài.
+
+**Codex**
+
+```powershell
+git clone https://github.com/dinhsang1302/seo-social-standalone.git "$HOME/.codex/skills/seo-social"
+```
+
+**Claude Code**
+
+```powershell
+git clone https://github.com/dinhsang1302/seo-social-standalone.git "$HOME/.claude/skills/seo-social"
+```
+
+Mở phiên mới sau khi cài. Cập nhật từ trong thư mục vừa clone bằng `git pull --ff-only`.
+
+## Kiểm tra và sử dụng
+
+Từ thư mục skill, chạy `python scripts/review.py --rules C1 U1` để kiểm tra SHA-256 của chuẩn và đọc hai điều khoản. Trên Windows có thể thay python bằng py -3. Không cần cài Writer riêng.
+
+> Dùng seo-social tìm một ca đèn mới tại Xe thực tế Auto365. Soạn riêng cho Page Auto365 Trụ Sở Chính và Group Cộng Đồng Độ Đèn, kèm bình luận, ảnh và phần cần xác minh. Chỉ soạn nháp.
+
+Đọc [quy trình](SKILL.md) và [phiếu theo kênh](references/review.md). Tệp HTML tĩnh chỉ giúp thu thập bằng chứng. Phiếu khởi tạo chưa có điểm, cần kiểm nội dung và ảnh thực tế. Lưu hồ sơ ca xe bên ngoài repo. Cài đặt không tự tạo lịch hay đăng Facebook. Khi đăng cần phiên trình duyệt có quyền và phê duyệt cụ thể.
