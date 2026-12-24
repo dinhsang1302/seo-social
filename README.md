@@ -36,3 +36,15 @@ Trong thư mục clone cũ, nếu chưa có chỉnh sửa riêng, chuyển sang 
 git remote set-url origin https://github.com/dinhsang1302/seo-social.git
 git pull --ff-only origin main
 ```
+
+## Thư viện hướng dẫn
+
+Đã tích hợp [11 mô-đun](references/modules/README.md) dưới dạng hướng dẫn và tài liệu tham chiếu. Chỉ cần gọi seo-social. Không cần cài thêm từng skill. Không có bộ crawler hay dịch vụ phân tích ngoài đi kèm.
+
+```sh
+python scripts/modules.py
+python scripts/modules.py seo-images copywriting
+python scripts/cases.py trang1.html --lighting
+```
+
+Lệnh cuối đọc HTML đã lưu của mục Xe thực tế, lọc theo ngành và xếp mới nhất trước. Kiểm tra nguồn trực tiếp trước khi đề xuất.

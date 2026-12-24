@@ -13,8 +13,13 @@ description: "Quét Xe thực tế tại Auto365, chọn ảnh, soạn riêng b�
 2. Chạy từ thư mục skill với Python 3, ghi hồ sơ ngoài skill. `python scripts/review.py --policy` đọc chính sách, hợp đồng và logic quyết định. `python scripts/review.py --rules C1 C2 C3 G1 G2 G3 N4 IMG01` tra các điều khoản, thay danh sách theo việc cần kiểm. Dùng description hợp nhất, evaluation_instruction và nguồn. Không dùng riêng base_description.
 3. Đọc [cách kiểm theo kênh](references/review.md). Thiếu chuẩn hoặc hash sai thì báo và giữ phần chấm CX. Không tự dựng trọng số hay ngưỡng Social. Chuẩn web không thay quyền đăng và định dạng Facebook.
 
+## Nạp hướng dẫn bổ sung
+
+Đọc [bảng chọn 11 mô-đun](references/modules/README.md). Chạy `python scripts/modules.py` để kiểm gói. Khi soạn Page và Group, đọc các phần liên quan bằng `python scripts/modules.py content-strategy seo-page seo-content seo-geo seo-images copywriting` theo từng nhóm. Chỉ dùng các hướng dẫn khác theo bảng khi phù hợp. Không áp dụng hướng dẫn chạy công cụ, cấp quyền hay các ngưỡng chấm thay Writer trong tài liệu tham khảo.
+
 ## Tìm ca xe và khóa bằng chứng
 
+- Tải HTML công khai của chuyên mục vào thư mục công việc. Chạy `python scripts/cases.py trang1.html --lighting` cho đèn hoặc bỏ cờ cho mọi ngành. Có thể đưa nhiều tệp theo thứ tự phân trang. Kiểm ngày, tiêu đề và ngành trên web. Nếu chưa có ca phù hợp thì đọc next_url. Nếu danh sách thay đổi cấu trúc thì đọc thủ công.
 - Quét danh sách theo rel=next tới mốc đã xử lý, đối chiếu URL chuẩn và ngày, ưu tiên một ca mới có ảnh minh chứng mỗi ngày. Đọc cả bài, tách bài liên quan, quảng cáo, footer. Khi có HTML lưu cục bộ chạy `python scripts/review.py --html FILE --url URL --out FILE_JSON` cho từng revision mới. Thiếu HTML vẫn soạn từ ảnh có nguồn khi đủ dữ kiện, để CX các mục chưa kiểm. Không tự sửa web.
 - Lưu lịch sử trong workspace theo URL chuẩn hoặc ID ca khi chỉ có ảnh, revision, ngày, Page/Group đích, trạng thái và link riêng cho bài và comment. Kiểm trước khi soạn/đăng, chỉ làm phần thiếu. Không ghi đã đăng từ bản nháp. Thiếu lịch sử thì báo giới hạn.
 - Lập bảng dữ kiện dùng chung theo hướng dẫn kiểm. Ưu tiên auto365.vn, x-light.vn cho X-Light. Ngành khác dùng đúng nguồn hãng khi được phép. Không gán chủ xe, năm, SKU hoặc kết quả chỉ vì giống xe. Link video phải khớp ca, không dùng link kênh thay video, không chờ YouTube.
