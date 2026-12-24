@@ -37,9 +37,9 @@ git remote set-url origin https://github.com/dinhsang1302/seo-social.git
 git pull --ff-only origin main
 ```
 
-## Tự kiểm Social 1.1
+## Tự kiểm Social 1.2
 
-Chọn [mẫu](references/voice-library.md) và đọc [phản hồi](references/voice-feedback.md) trước khi viết. Thực hiện [phiếu tự kiểm](references/social-score.md) cho từng kênh. Mỗi bản cần 90/100 cùng các mức tối thiểu theo nhóm. Tối đa 3 vòng tự sửa. Chạy lại phiếu cũ trên bản sao hồ sơ đã bổ sung samples, lesson và rewrites. Không tự công khai.
+Chọn [mẫu](references/voice-library.md) và đọc [phản hồi](references/voice-feedback.md) trước khi viết. Thực hiện [phiếu tự kiểm](references/social-score.md) cho từng kênh. Mỗi bản cần 95/100 cùng các mức tối thiểu theo nhóm. Tối đa 3 vòng tự sửa. Chạy lại phiếu cũ trên bản sao hồ sơ đã bổ sung samples, lesson và rewrites. Không tự công khai.
 
 ## Thư viện hướng dẫn
 

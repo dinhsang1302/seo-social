@@ -37,7 +37,7 @@ Trước khi viết, đọc [nhật ký](references/voice-feedback.md) và voice
 
 ## Tự kiểm bắt buộc trước khi trả bài
 
-Mỗi bộ Page và Group phải theo [phiếu Social](references/social-score.md). Tạo phiếu bằng `python scripts/social_check.py THU_MUC Rx --init`, tự đọc và chấm 8 nhóm từng kênh kèm bằng chứng, chạy lại không có --init. Đọc lại như chủ xe, chỉ ra chỗ còn thiếu hoặc gượng. Tự sửa tối đa 3 vòng, chuyển lịch sử rewrites sang mỗi revision. Không đặt lại số lượt hoặc nâng điểm cho đủ. Nếu hết lượt mà chưa đạt, dừng và báo lỗi. Chỉ trình bản hoàn chỉnh khi mã 0, đã kiểm đúng file xuất và báo điểm riêng, lỗi còn mở. Nếu sửa bất kỳ chữ, bình luận hay album nào thì chấm lại revision mới. Không dùng riêng Humanize, không suy điểm từ máy. Phiếu Social độc lập với nghiệm thu website.
+Mỗi bộ Page và Group phải theo [phiếu Social](references/social-score.md). Tạo phiếu bằng `python scripts/social_check.py THU_MUC Rx --init`, tự đọc và chấm 8 nhóm từng kênh kèm bằng chứng, chạy lại không có --init. Đọc lại như chủ xe, chỉ ra chỗ còn thiếu hoặc gượng. Tự sửa tối đa 3 vòng, chuyển lịch sử rewrites sang mỗi revision. Không đặt lại số lượt hoặc nâng điểm cho đủ. Nếu hết lượt mà chưa đạt, dừng và báo lỗi. Chỉ trình bản hoàn chỉnh khi từng kênh đạt từ 95/100 và mã 0, đã kiểm đúng file xuất và báo điểm riêng, lỗi còn mở. Nếu sửa bất kỳ chữ, bình luận hay album nào thì chấm lại revision mới. Không dùng riêng Humanize, không suy điểm từ máy. Phiếu Social độc lập với nghiệm thu website.
 
 ## Duyệt và xác minh
 

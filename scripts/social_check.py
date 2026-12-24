@@ -14,7 +14,7 @@ from humanize_check import check
 
 MAX = dict(facts=20, voice=20, seo=15, aeo=10, geo=10, depth=10, action=5, images=10)
 MINIMUM = dict(facts=20, voice=17, seo=13, aeo=8, geo=8)
-PASS = 90
+PASS = 95
 MAX_REWRITES = 3
 GATES = ('claims', 'natural', 'useful', 'distinct', 'link', 'visual')
 CHANNELS = ('page', 'group')
@@ -97,7 +97,7 @@ def evaluate(folder, revision, init=False):
     need(len(history)<=MAX_REWRITES, 'Đã vượt 3 vòng tự sửa, cần người duyệt')
     library = read(Path(__file__).resolve().parents[1]/'references/voice-library.md')
     available = set(re.findall(r'^### ([PG][0-9]+) ', library, re.M))
-    result.update(rubric='1.1', rewrites=len(history), minimum=MINIMUM, pass_total=PASS)
+    result.update(rubric='1.2', rewrites=len(history), minimum=MINIMUM, pass_total=PASS)
     totals = {}
     for ch in CHANNELS:
         item=form['channels'][ch]

@@ -19,20 +19,25 @@ def test():
         for k,a in form['channels'].items():
             a.update(samples=[k[0].upper()+n for n in ('01','02','03')],lesson='test',readback='test')
             a['gates']=dict.fromkeys(a['gates'],True)
-            for n,v in zip(a['scores'],[20,17,13,8,8,10,5,9]):
+            for n,v in zip(a['scores'],[20,18,15,9,9,10,5,9]):
                 a['scores'][n]=[v,'test']
         def run():
             p.write_text(json.dumps(form),encoding='utf8')
             return evaluate(d,'T')
-        assert run()['totals']==dict(page=90,group=90) and not run()['issues']
+        assert run()['totals']==dict(page=95,group=95) and not run()['issues']
         for ch in ('page','group'):
             a=form['channels'][ch]
-            for key in ('facts','voice','seo','aeo','geo','images'):
+            a['scores']['images'][0]=8
+            assert run()['issues']==[f'{ch}: tổng 94 < 95']
+            a['scores']['images'][0]=9
+            base=a['scores']
+            for key, minimum in dict(facts=20,voice=17,seo=13,aeo=8,geo=8).items():
+                a['scores']={k:[v,'test'] for k,v in zip(base,[20,20,15,10,10,10,5,10])}
+                a['scores'][key][0]=minimum
+                assert not run()['issues']
                 a['scores'][key][0]-=1
-                if key!='images':a['scores']['images'][0]+=1
-                assert any(key in x if key!='images' else '89' in x for x in run()['issues'])
-                if key!='images':a['scores']['images'][0]-=1
-                a['scores'][key][0]+=1
+                assert any(key in x for x in run()['issues'])
+            a['scores']=base
         a['gates']['claims']=False
         form['rewrites']=['a','b','c']
         assert run()['status']=='DỪNG TỰ SỬA'
@@ -50,7 +55,7 @@ def test():
             try:run()
             except ValueError:continue
             raise AssertionError(action)
-    print('Social 1.1 OK')
+    print('Social 1.2 OK')
 
 if __name__=='__main__':
     test()
