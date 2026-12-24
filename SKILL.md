@@ -23,7 +23,7 @@ description: "Quét Xe thực tế tại Auto365, chọn ảnh, soạn riêng b�
 - Quét danh sách theo rel=next tới mốc đã xử lý, đối chiếu URL chuẩn và ngày, ưu tiên một ca mới có ảnh minh chứng mỗi ngày. Đọc cả bài, tách bài liên quan, quảng cáo, footer. Khi có HTML lưu cục bộ chạy `python scripts/review.py --html FILE --url URL --out FILE_JSON` cho từng revision mới. Thiếu HTML vẫn soạn từ ảnh có nguồn khi đủ dữ kiện, để CX các mục chưa kiểm. Không tự sửa web.
 - Lưu lịch sử trong workspace theo URL chuẩn hoặc ID ca khi chỉ có ảnh, revision, ngày, Page/Group đích, trạng thái và link riêng cho bài và comment. Kiểm trước khi soạn/đăng, chỉ làm phần thiếu. Không ghi đã đăng từ bản nháp. Thiếu lịch sử thì báo giới hạn.
 - Lập bảng dữ kiện dùng chung theo hướng dẫn kiểm. Ưu tiên auto365.vn, x-light.vn cho X-Light. Ngành khác dùng đúng nguồn hãng khi được phép. Không gán chủ xe, năm, SKU hoặc kết quả chỉ vì giống xe. Link video phải khớp ca, không dùng link kênh thay video, không chờ YouTube.
-- Mặc định Page Auto365 Trụ Sở Chính cho ca phù hợp. X-Light Việt Nam chỉ với X-Light. Group Cộng Đồng Độ Đèn chỉ cho nội dung đèn. Với ngành khác, soạn cho cộng đồng phù hợp và để đích chưa xác nhận nếu thiếu. Không tự chọn nơi đăng.
+- Mặc định Page [Auto365 Trụ Sở Chính](https://www.facebook.com/auto365tpthuduc) cho ca phù hợp. Đây là Page riêng. Trong caption và bình luận của Page này, dùng đầy đủ Auto365 Trụ Sở Chính hoặc lược tên khi đã rõ. Hashtag thương hiệu nếu dùng là #Auto365TruSoChinh. Giữ URL nguồn auto365.vn. X-Light Việt Nam chỉ với X-Light. Group Cộng Đồng Độ Đèn chỉ cho nội dung đèn. Với ngành khác, soạn cho cộng đồng phù hợp và để đích chưa xác nhận nếu thiếu. Không tự chọn nơi đăng.
 
 ## Hai bản độc lập
 
@@ -37,7 +37,7 @@ Trước khi viết, đọc [nhật ký](references/voice-feedback.md) và voice
 
 ## Tự kiểm bắt buộc trước khi trả bài
 
-Mỗi bộ Page và Group phải theo [phiếu Social](references/social-score.md). Tạo phiếu bằng `python scripts/social_check.py THU_MUC Rx --init`, tự đọc và chấm 8 nhóm từng kênh kèm bằng chứng, chạy lại không có --init. Đọc lại như chủ xe, chỉ ra chỗ còn thiếu hoặc gượng. Tự sửa tối đa 3 vòng, chuyển lịch sử rewrites sang mỗi revision. Không đặt lại số lượt hoặc nâng điểm cho đủ. Nếu hết lượt mà chưa đạt, dừng và báo lỗi. Chỉ trình bản hoàn chỉnh khi từng kênh đạt từ 95/100 và mã 0, đã kiểm đúng file xuất và báo điểm riêng, lỗi còn mở. Nếu sửa bất kỳ chữ, bình luận hay album nào thì chấm lại revision mới. Không dùng riêng Humanize, không suy điểm từ máy. Phiếu Social độc lập với nghiệm thu website.
+Mỗi bộ Page và Group phải theo [phiếu Social](references/social-score.md). Tạo phiếu bằng `python scripts/social_check.py THU_MUC Rx --init`, đọc liền bài và bình luận, điền riêng voice, voice_checks, natural, readback, mẫu và giải trình cảnh báo theo phiếu. Chạy cùng lệnh thay --init bằng --voice. Chỉ khi từng kênh đạt giọng từ 19/20 mới chấm 7 nhóm còn lại và chạy lại không có cờ. Chặn giọng FAQ, tư vấn theo kịch bản, tóm tắt web hoặc lặp gượng dù đủ tổng. Đọc lại như chủ xe, chỉ ra chỗ còn thiếu hoặc gượng. Tự sửa tối đa 3 vòng, chuyển lịch sử rewrites sang mỗi revision. Không đặt lại số lượt hoặc nâng điểm cho đủ. Nếu hết lượt mà chưa đạt, dừng và báo lỗi. Chỉ trình bản hoàn chỉnh khi từng kênh đạt từ 95/100 và mã 0, đã kiểm đúng file xuất và báo điểm riêng, lỗi còn mở. Nếu sửa bất kỳ chữ, bình luận hay album nào thì chấm lại revision mới. Không dùng riêng Humanize, không suy điểm từ máy. Phiếu Social độc lập với nghiệm thu website.
 
 ## Duyệt và xác minh
 

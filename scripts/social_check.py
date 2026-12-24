@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import sys
+from collections import Counter
 from difflib import SequenceMatcher
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -13,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from humanize_check import check
 
 MAX = dict(facts=20, voice=20, seo=15, aeo=10, geo=10, depth=10, action=5, images=10)
-MINIMUM = dict(facts=20, voice=17, seo=13, aeo=8, geo=8)
+MINIMUM = dict(facts=20, voice=19, seo=13, aeo=8, geo=8)
 PASS = 95
 MAX_REWRITES = 3
 GATES = ('claims', 'natural', 'useful', 'distinct', 'link', 'visual')
@@ -31,6 +32,36 @@ def read(p):
 
 def nonempty(x):
     return isinstance(x, str) and bool(x.strip())
+
+
+VOICE = ('no_faq', 'no_script', 'no_web_summary', 'no_awkward_repeat')
+
+def scan_voice(text):
+    clean = re.sub(r'https?://\S+|#\w+', '', text.lower())
+    sentences = [re.findall(r'\w+', s) for s in re.split(r'[.!?…\n]+', clean)]
+    sentences = [s for s in sentences if s]
+    notes, blocks = [], []
+    words = Counter(w for s in sentences for w in s if len(w)>1)
+    notes.extend(f'Từ lặp {n} lần: {w}' for w,n in words.items() if n>=5)
+    pairs = Counter(' '.join(pair) for s in sentences for pair in zip(s,s[1:]))
+    for pair,n in pairs.items():
+        if n>=3:
+            (blocks if n>=4 else notes).append(f'Cụm lặp {n} lần: {pair}')
+    starts = Counter(' '.join(s[:2]) for s in sentences if len(s)>=2)
+    notes.extend('Lặp mở câu: '+w for w,n in starts.items() if n>=2)
+    if clean.count('?')>=2 or re.search(r'(?im)^\s*(faq|hỏi|đáp|trả lời nhanh|câu hỏi thường gặp)\s*[:：]',clean):
+        blocks.append('Dạng FAQ hoặc nhiều câu hỏi')
+    if len(re.findall(r'(?m)^\s*\d+[.)]\s+',clean))>=2:
+        notes.append('Rà bố cục liệt kê kiểu bài web')
+    return notes, blocks
+
+
+def hq_name_issue(page, text):
+    if not re.search(r'auto365.*(?:trụ sở chính|trusochinh|tpthuduc)', page, re.I):
+        return False
+    body = re.sub(r'https?://\S+', '', text, flags=re.I)
+    body = re.sub(r'#Auto365TruSoChinh\b|(?<![#\w])Auto365 Trụ Sở Chính\b', '', body)
+    return bool(re.search(r'(?<!\w)auto365(?:\b|trusochinh\b)', body, re.I))
 
 
 def snapshot(folder, revision):
@@ -58,6 +89,11 @@ def snapshot(folder, revision):
         if re.findall(r'https?://\S+', comment, re.I) != ([source] if source else []):
             issues.append(ch + ': link bình luận không khớp')
         warnings[ch] = [h['ten'] for h in check(file)['nghi_van']]
+        if ch == 'page' and any(hq_name_issue(meta[ch], part) for part in (text, comment)):
+            issues.append('Page riêng: dùng Auto365 Trụ Sở Chính và #Auto365TruSoChinh hoặc lược tên')
+        notes, blocks = scan_voice(text+'\n'+comment)
+        warnings[ch].extend(notes)
+        issues.extend(ch+': '+b for b in blocks)
         if ch == 'page' and re.search(r'\b(bên em|nếu anh|anh gửi em)\b', text+'\n'+comment, re.I):
             issues.append('Page dùng giọng inbox')
         if re.search(r'\bmình\b',text+'\n'+comment,re.I) and re.search(r'\bcác bác\b',text+'\n'+comment,re.I):
@@ -78,14 +114,14 @@ def snapshot(folder, revision):
     return sig, issues, warnings
 
 
-def evaluate(folder, revision, init=False):
+def evaluate(folder, revision, init=False, voice=False):
     sig, issues, warnings = snapshot(folder, revision)
     path = folder/'social-review.json'
     result = dict(revision=revision, fingerprint=sig, issues=issues, warnings=warnings, publish=False)
     if init:
         form = dict(revision=revision, fingerprint=sig, reviewer='', pending=[], rewrites=[],
                     channels={k:dict(scores={n:[None,''] for n in MAX},
-                    gates=dict.fromkeys(GATES), samples=[], lesson='', readback='', warning_review='') for k in CHANNELS})
+                    voice_checks=dict.fromkeys(VOICE), gates=dict.fromkeys(GATES), samples=[], lesson='', readback='', warning_review='') for k in CHANNELS})
         with path.open('x',encoding='utf8') as f:
             json.dump(form,f,ensure_ascii=False,indent=2)
         return dict(result,status='CHƯA CHẤM')
@@ -97,7 +133,32 @@ def evaluate(folder, revision, init=False):
     need(len(history)<=MAX_REWRITES, 'Đã vượt 3 vòng tự sửa, cần người duyệt')
     library = read(Path(__file__).resolve().parents[1]/'references/voice-library.md')
     available = set(re.findall(r'^### ([PG][0-9]+) ', library, re.M))
-    result.update(rubric='1.2', rewrites=len(history), minimum=MINIMUM, pass_total=PASS)
+    result.update(rubric='1.3', rewrites=len(history), minimum=MINIMUM, pass_total=PASS)
+    stamp = folder/'voice-pass.json'
+    record = dict(fingerprint=sig, rubric=result['rubric'])
+    for ch in CHANNELS:
+        item=form['channels'][ch]
+        score,note=item['scores']['voice']
+        checks=item.get('voice_checks',{})
+        if type(score) is not int or not MINIMUM['voice']<=score<=MAX['voice'] or not nonempty(note):
+            issues.append(f'{ch}: voice {score}, cần 19–20 và căn cứ')
+        for key in VOICE:
+            if checks.get(key) is not True:
+                issues.append(ch+': '+key+' chưa đạt')
+        if item['gates']['natural'] is not True or not nonempty(item['readback']):
+            issues.append(ch+': chưa đạt đọc lại tự nhiên')
+        if warnings[ch] and not nonempty(item['warning_review']):
+            issues.append(ch+': chưa giải thích cảnh báo')
+        record[ch]=dict(score=item['scores']['voice'], checks=checks, readback=item['readback'],
+                        warnings=item['warning_review'])
+    if issues:
+        return dict(result,status='DỪNG TỰ SỬA' if len(history)==MAX_REWRITES else 'CẦN SỬA')
+    if voice:
+        need(all(v[0] is None for c in form['channels'].values() for k,v in c['scores'].items() if k!='voice'),
+             'Chấm riêng giọng trước các tiêu chí khác')
+        stamp.write_text(json.dumps(record,ensure_ascii=False,indent=2),encoding='utf8')
+        return dict(result,status='ĐẠT GIỌNG')
+    need(stamp.exists() and json.loads(read(stamp))==record,'Cần chạy --voice trước khi cộng điểm')
     totals = {}
     for ch in CHANNELS:
         item=form['channels'][ch]
@@ -134,10 +195,11 @@ if __name__=='__main__':
     p.add_argument('folder',type=Path)
     p.add_argument('revision')
     p.add_argument('--init',action='store_true')
+    p.add_argument('--voice',action='store_true')
     a=p.parse_args()
     try:
-        result=evaluate(a.folder,a.revision,a.init)
+        result=evaluate(a.folder,a.revision,a.init,a.voice)
     except (OSError,KeyError,ValueError,TypeError,IndexError) as e:
         result=dict(status='CHƯA ĐỦ HỒ SƠ',error=str(e),publish=False)
     print(json.dumps(result,ensure_ascii=False,indent=2))
-    sys.exit(0 if result['status']=='ĐỦ TRÌNH DUYỆT' else (1 if result['status']=='CHƯA CHẤM' else 2))
+    sys.exit(0 if result['status'] in ('ĐỦ TRÌNH DUYỆT','ĐẠT GIỌNG') else (1 if result['status']=='CHƯA CHẤM' else 2))

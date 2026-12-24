@@ -2,9 +2,19 @@
 import sys, tempfile, json
 from pathlib import Path
 sys.dont_write_bytecode=True
-from social_check import evaluate
+from social_check import evaluate, scan_voice, hq_name_issue
 
 def test():
+    assert scan_voice('Đèn chính. Đèn chính! Đèn chính, đèn chính.')[1]
+    assert scan_voice('Lắp gì? Giá bao nhiêu?')[1]
+    assert scan_voice('Trả lời nhanh: Xe A')[1]
+    assert scan_voice('Xe này màu đỏ. Xe này đi phố.')[0]
+    assert not scan_voice('Bi gầm lắp ở đâu?')[1]
+    for page in ('Auto365.vn - Trụ Sở Chính', 'Auto365 Trụ Sở Chính'):
+        for bad in ('Cùng Auto365 ngắm xe', '#Auto365', 'Auto365 gửi ảnh', 'Auto365.vn'):
+            assert hq_name_issue(page,bad)
+        assert not hq_name_issue(page,'Auto365 Trụ Sở Chính #Auto365TruSoChinh https://auto365.vn/xe')
+    assert not hq_name_issue('Auto365.vn','#Auto365')
     with tempfile.TemporaryDirectory() as tmp:
         d=Path(tmp)
         (d/'page.md').write_text('Xe A thay den',encoding='utf8')
@@ -19,7 +29,18 @@ def test():
         for k,a in form['channels'].items():
             a.update(samples=[k[0].upper()+n for n in ('01','02','03')],lesson='test',readback='test')
             a['gates']=dict.fromkeys(a['gates'],True)
-            for n,v in zip(a['scores'],[20,18,15,9,9,10,5,9]):
+            a['voice_checks']=dict.fromkeys(a['voice_checks'],True)
+            a['scores']['voice']=[19,'test']
+        def check_voice():
+            p.write_text(json.dumps(form),encoding='utf8')
+            return evaluate(d,'T',voice=True)
+        for key in a['voice_checks']:
+            a['voice_checks'][key]=False
+            assert check_voice()['issues']
+            a['voice_checks'][key]=True
+        assert check_voice()['status']=='ĐẠT GIỌNG'
+        for a in form['channels'].values():
+            for n,v in zip(a['scores'],[20,19,15,8,9,10,5,9]):
                 a['scores'][n]=[v,'test']
         def run():
             p.write_text(json.dumps(form),encoding='utf8')
@@ -31,8 +52,9 @@ def test():
             assert run()['issues']==[f'{ch}: tổng 94 < 95']
             a['scores']['images'][0]=9
             base=a['scores']
-            for key, minimum in dict(facts=20,voice=17,seo=13,aeo=8,geo=8).items():
+            for key, minimum in dict(facts=20,voice=19,seo=13,aeo=8,geo=8).items():
                 a['scores']={k:[v,'test'] for k,v in zip(base,[20,20,15,10,10,10,5,10])}
+                a['scores']['voice'][0]=19
                 a['scores'][key][0]=minimum
                 assert not run()['issues']
                 a['scores'][key][0]-=1
@@ -55,7 +77,7 @@ def test():
             try:run()
             except ValueError:continue
             raise AssertionError(action)
-    print('Social 1.2 OK')
+    print('Social 1.3 OK')
 
 if __name__=='__main__':
     test()
