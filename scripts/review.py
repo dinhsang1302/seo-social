@@ -7,21 +7,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urljoin
 
-import os
-
-def writer_root():
-    configured = os.environ.get("AUTO365_WRITER_DIR")
-    roots = [Path(configured)] if configured else [
-        Path(__file__).resolve().parents[2] / "auto365-writer",
-        Path.home()/".codex/skills/auto365-writer",
-        Path.home()/".claude/skills/auto365-writer",
-    ]
-    for path in roots:
-        if (path / "references/grading_spec_V2.3_2026-11-14.json").is_file():
-            return path / "references"
-    raise SystemExit("Thiếu Writer V2.3. Đặt AUTO365_WRITER_DIR tới thư mục auto365-writer. Giữ kết quả CX.")
-
-ROOT = writer_root()
+ROOT = Path(__file__).resolve().parents[1] / "references/writer/references"
 sys.stdout.reconfigure(encoding="utf-8")
 
 def checked(name, digest):
@@ -86,8 +72,8 @@ def main():
     p.add_argument("--url")
     p.add_argument("--out",type=Path)
     a = p.parse_args()
-    checked("Auto365_V2.3_2026-11-14.md","81fb8521fba2bb7d55de45019bccb47950c01343324a8f4ea2b4e6579608ed5d")
-    spec = json.loads(checked("grading_spec_V2.3_2026-11-14.json","39354d30fefcc930720fe20cc1ad1144111b20e37824a117578085637ff00512"))
+    checked("Auto365_V2.3_2026-11-14.md","aadc4f9b0a57d58ab2ff77f71423e8595633d622f36bfb77c45667414765b612")
+    spec = json.loads(checked("grading_spec_V2.3_2026-11-14.json","62262a603fdaea47e2aa9f894916a33e5319fc275e4a2257c8ee40d3e7003b33"))
     rules = {r["id"]:r for r in spec["rules"]}
     if a.policy:
         result = {k:v for k,v in spec.items() if k not in ("version_change","rules")}
@@ -121,3 +107,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

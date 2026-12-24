@@ -9,22 +9,22 @@ description: "Quét Xe thực tế tại Auto365, chọn ảnh, soạn riêng b�
 
 ## Nạp chuẩn trước khi soạn hoặc chấm
 
-1. Dùng skill auto365-writer cài riêng. Đọc SKILL.md, tài liệu chuyển tiếp, brief, mẫu bàn giao, chuẩn Content và HTML V2.3 ngày 14/11/2026 cùng Grading Spec tương ứng trong thư mục Writer. Dùng AUTO365_WRITER_DIR nếu được chỉ định, nếu không tìm cạnh skill rồi trong ~/.codex/skills và ~/.claude/skills. Không đưa tài liệu, phiếu nội bộ hoặc dữ liệu khách hàng vào repo. Khi thiếu Writer vẫn có thể soạn nháp từ nguồn đã kiểm, ghi rõ chưa chấm theo V2.3.
+1. Đọc [quy trình Writer](references/writer/workflow.md), [chuyển tiếp](references/writer/references/chuyen-tiep-v2.3.md), [brief](references/writer/assets/phieu-brief.md), [bàn giao](references/writer/assets/ban-giao.md) theo phạm vi. Dùng [chuẩn 14/11/2026](references/writer/references/Auto365_V2.3_2026-11-14.md) và [Grading Spec gốc](references/writer/references/grading_spec_V2.3_2026-11-14.json). Đọc từng phần liên quan, kể cả Phần III cho HTML, V cho phim, VI cho bi gầm. [Nền R1](references/writer/references/Auto365_V2.2_R1_base_extracted.md) chỉ để truy nguyên điều chưa bị thay.
 2. Chạy từ thư mục skill với Python 3, ghi hồ sơ ngoài skill. `python scripts/review.py --policy` đọc chính sách, hợp đồng và logic quyết định. `python scripts/review.py --rules C1 C2 C3 G1 G2 G3 N4 IMG01` tra các điều khoản, thay danh sách theo việc cần kiểm. Dùng description hợp nhất, evaluation_instruction và nguồn. Không dùng riêng base_description.
-3. Rà riêng Content, SEO/GEO, IT/HTML của bài nguồn, trạng thái sau đăng và hiệu suất. Không suy DOM, quyền ảnh hay điểm nghiệm thu từ HTML tĩnh. Rà riêng Page và Group về dữ kiện, hữu ích, CTA, ảnh, giọng văn và link. Không áp thẻ HTML hay điểm web cho Facebook. Thiếu chuẩn hoặc hash sai thì báo và giữ phần chấm CX. Không tự dựng trọng số hay ngưỡng Social. Chuẩn web không thay quyền đăng và định dạng Facebook.
+3. Đọc [cách kiểm theo kênh](references/review.md). Thiếu chuẩn hoặc hash sai thì báo và giữ phần chấm CX. Không tự dựng trọng số hay ngưỡng Social. Chuẩn web không thay quyền đăng và định dạng Facebook.
 
 ## Tìm ca xe và khóa bằng chứng
 
 - Quét danh sách theo rel=next tới mốc đã xử lý, đối chiếu URL chuẩn và ngày, ưu tiên một ca mới có ảnh minh chứng mỗi ngày. Đọc cả bài, tách bài liên quan, quảng cáo, footer. Khi có HTML lưu cục bộ chạy `python scripts/review.py --html FILE --url URL --out FILE_JSON` cho từng revision mới. Thiếu HTML vẫn soạn từ ảnh có nguồn khi đủ dữ kiện, để CX các mục chưa kiểm. Không tự sửa web.
 - Lưu lịch sử trong workspace theo URL chuẩn hoặc ID ca khi chỉ có ảnh, revision, ngày, Page/Group đích, trạng thái và link riêng cho bài và comment. Kiểm trước khi soạn/đăng, chỉ làm phần thiếu. Không ghi đã đăng từ bản nháp. Thiếu lịch sử thì báo giới hạn.
-- Lập bảng xe, SKU, dịch vụ, cơ sở, nguồn và giới hạn. Phân biệt thông số hãng, quan sát tại ca và kết quả đo. Mở từng ảnh thật, kiểm quyền, biển số, đúng ca và điều kiện trước/sau. Bỏ ảnh chưa xác minh. Ưu tiên auto365.vn, x-light.vn cho X-Light. Ngành khác dùng đúng nguồn hãng khi được phép. Không gán chủ xe, năm, SKU hoặc kết quả chỉ vì giống xe. Link video phải khớp ca, không dùng link kênh thay video, không chờ YouTube.
+- Lập bảng dữ kiện dùng chung theo hướng dẫn kiểm. Ưu tiên auto365.vn, x-light.vn cho X-Light. Ngành khác dùng đúng nguồn hãng khi được phép. Không gán chủ xe, năm, SKU hoặc kết quả chỉ vì giống xe. Link video phải khớp ca, không dùng link kênh thay video, không chờ YouTube.
 - Mặc định Page Auto365 Trụ Sở Chính cho ca phù hợp. X-Light Việt Nam chỉ với X-Light. Group Cộng Đồng Độ Đèn chỉ cho nội dung đèn. Với ngành khác, soạn cho cộng đồng phù hợp và để đích chưa xác nhận nếu thiếu. Không tự chọn nơi đăng.
 
 ## Hai bản độc lập
 
 - Page mở tự nhiên bằng xe, đời và dịch vụ/model đã xác minh. Trả lời sớm vấn đề và giải pháp, kết quả có bằng chứng, lưu ý lựa chọn, CTA đúng nơi tiếp nhận. Chọn 4–6 hashtag sát chủ đề khi đủ. Chọn 4–6 ảnh nếu có, ưu tiên thành phẩm trước.
 - Group viết lại theo kinh nghiệm, mở bằng tình huống hoặc câu hỏi, đưa 2–3 lưu ý hữu ích khi đủ nguồn, kết bằng câu hỏi cụ thể. Ưu tiên hiện trạng rồi thi công và kết quả. Không giả lời khách, trải nghiệm cá nhân hoặc đánh giá độc lập. Không chia sẻ lại bài Page.
-- Không nhắc năm sản xuất đèn. Bỏ giá chưa trọn gói. Giữ điều kiện bảo hành. Không đặt link trong thân, soạn riêng từng bình luận đầu dẫn tới bài gốc đúng ca, thiếu URL thì báo. Không đưa mã QC vào bản công khai. Nếu có Writer, đọc references/humanize-vi.md của Writer, chạy `python "<writer>/scripts/humanize_check.py" page.md group.md --json` với đường dẫn Writer thật rồi đọc lại. Báo đủ hai bản, hai bình luận, thứ tự ảnh từng nơi và phiếu nội bộ tách riêng.
+- Không nhắc năm sản xuất đèn. Bỏ giá chưa trọn gói. Giữ điều kiện bảo hành. Không đặt link trong thân, soạn riêng từng bình luận đầu dẫn tới bài gốc đúng ca, thiếu URL thì báo. Không đưa mã QC vào bản công khai. Đọc [humanize](references/writer/references/humanize-vi.md), chạy `python scripts/humanize_check.py page.md group.md --json` rồi đọc lại. Báo đủ hai bản, hai bình luận, thứ tự ảnh từng nơi và phiếu nội bộ tách riêng.
 
 ## Duyệt và xác minh
 

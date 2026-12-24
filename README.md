@@ -1,29 +1,38 @@
-# SEO Social Auto365
+# SEO Social • Auto365
 
-Skill cho Codex và Claude Code. Lấy ca xe từ [Xe thực tế tại Auto365](https://auto365.vn/tin-tuc/xe-thuc-te-tai-auto365), kiểm dữ kiện và ảnh, soạn riêng bài Page và Group cùng hai bình luận dẫn về website. Có thể dùng ảnh có nguồn khi chưa có bài. Video YouTube là tư liệu bổ sung khi khớp ca.
+Skill đặt ngay tại thư mục gốc. Gói riêng tư này có sẵn Writer V2.3 ngày 14/11/2026, chuẩn Content và HTML, Grading Spec 133 điều khoản, mẫu brief, mẫu bàn giao và hai script dùng thư viện chuẩn Python. Các liên kết tài liệu nội bộ đã được ẩn trong bản phân phối.
 
-## Cài đặt
+## Cài trên máy mới
 
-Chép toàn bộ thư mục [seo-social](seo-social/) vào `~/.codex/skills/` hoặc `~/.claude/skills/`. Giữ nguyên các thư mục con. Các script dùng Python 3 và thư viện chuẩn.
+Cần Git, quyền đọc repo và Python 3.9 trở lên để chạy script. Đăng nhập đúng tài khoản GitHub khi Git yêu cầu. Chọn một lệnh trong PowerShell theo ứng dụng đang dùng. Nếu đã có thư mục seo-social, kiểm tra bản hiện có trước khi cài.
 
-## Ví dụ
+**Codex**
 
-> Tìm một ca đèn mới trên Auto365. Soạn cho Page Auto365 Trụ Sở Chính và Group Cộng Đồng Độ Đèn. Gửi hai bản, hai bình luận, thứ tự ảnh và các điểm cần xác minh để tôi duyệt.
-
-Mặc định chỉ chuẩn bị. Chỉ đăng đúng nội dung, ảnh và đích đã được duyệt. Cài skill không tự tạo lịch chạy.
-
-## Kiểm tra theo Writer V2.3
-
-Đọc [quy trình](seo-social/SKILL.md). Bộ chuẩn ngày 14/11/2026 gồm 133 điều khoản. Website có 12 tiêu chí và 5 giai đoạn kiểm. Page và Group dùng các tiêu chí phù hợp, không quy đổi thành điểm web.
-
-Cài riêng auto365-writer V2.3 ngày 14/11/2026 cạnh seo-social hoặc đặt biến môi trường AUTO365_WRITER_DIR tới thư mục chứa SKILL.md của Writer. Repo không kèm tài liệu và Grading Spec nội bộ. Nếu thiếu Writer, chỉ soạn nháp và ghi chưa chấm.
-
-Chạy từ thư mục gốc repo với HTML đã lưu và URL thực của bài.
-
-```sh
-python seo-social/scripts/review.py --policy
-python seo-social/scripts/review.py --rules C1 S2 G2 U1
-python seo-social/scripts/review.py --html article.html --url "https://auto365.vn/duong-dan-bai" --out review.json
+```powershell
+git clone https://github.com/dinhsang1302/seo-social.git "$HOME/.codex/skills/seo-social"
 ```
 
-Script đọc HTML tĩnh, liệt kê ảnh ứng viên trong `#contents` và tạo phiếu chưa chấm. Cần kiểm ảnh thật, DOM hiển thị và bằng chứng trước khi kết luận. Giữ hồ sơ từng ca ngoài thư mục skill.
+**Claude Code**
+
+```powershell
+git clone https://github.com/dinhsang1302/seo-social.git "$HOME/.claude/skills/seo-social"
+```
+
+Mở phiên mới sau khi cài. Cập nhật từ trong thư mục vừa clone bằng `git pull --ff-only`.
+
+## Kiểm tra và sử dụng
+
+Từ thư mục skill, chạy `python scripts/review.py --rules C1 U1` để kiểm tra SHA-256 của chuẩn và đọc hai điều khoản. Trên Windows có thể thay python bằng py -3. Không cần cài Writer riêng.
+
+> Dùng seo-social tìm một ca đèn mới tại Xe thực tế Auto365. Soạn riêng cho Page Auto365 Trụ Sở Chính và Group Cộng Đồng Độ Đèn, kèm bình luận, ảnh và phần cần xác minh. Chỉ soạn nháp.
+
+Đọc [quy trình](SKILL.md) và [phiếu theo kênh](references/review.md). Tệp HTML tĩnh chỉ giúp thu thập bằng chứng. Phiếu khởi tạo chưa có điểm, cần kiểm nội dung và ảnh thực tế. Lưu hồ sơ ca xe bên ngoài repo. Cài đặt không tự tạo lịch hay đăng Facebook. Khi đăng cần phiên trình duyệt có quyền và phê duyệt cụ thể.
+
+## Máy đã clone bản Standalone
+
+Trong thư mục clone cũ, nếu chưa có chỉnh sửa riêng, chuyển sang repo chung rồi cập nhật.
+
+```sh
+git remote set-url origin https://github.com/dinhsang1302/seo-social.git
+git pull --ff-only origin main
+```
