@@ -12,7 +12,7 @@ Chép các trường review_output_contract và applicability_policy từ --poli
 
 ## Từng bản Page và Group
 
-Kiểm riêng từng bản bằng ĐẠT / CHƯA ĐẠT / CX / KHÔNG ÁP DỤNG có lý do. Không tính tổng 100.
+Kiểm riêng từng bản bằng ĐẠT / CHƯA ĐẠT / CX / KHÔNG ÁP DỤNG có lý do. Không dùng điểm web cho Facebook. Bắt buộc tự chấm riêng theo [thang Social 100 điểm](social-score.md) trước khi bàn giao.
 
 | Phần | Đối chiếu |
 |---|---|

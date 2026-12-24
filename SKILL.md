@@ -27,9 +27,17 @@ description: "Quét Xe thực tế tại Auto365, chọn ảnh, soạn riêng b�
 
 ## Hai bản độc lập
 
-- Page mở tự nhiên bằng xe, đời và dịch vụ/model đã xác minh. Trả lời sớm vấn đề và giải pháp, kết quả có bằng chứng, lưu ý lựa chọn, CTA đúng nơi tiếp nhận. Chọn 4–6 hashtag sát chủ đề khi đủ. Chọn 4–6 ảnh nếu có, ưu tiên thành phẩm trước.
-- Group viết lại theo kinh nghiệm, mở bằng tình huống hoặc câu hỏi, đưa 2–3 lưu ý hữu ích khi đủ nguồn, kết bằng câu hỏi cụ thể. Ưu tiên hiện trạng rồi thi công và kết quả. Không giả lời khách, trải nghiệm cá nhân hoặc đánh giá độc lập. Không chia sẻ lại bài Page.
+Trước khi viết, đọc [nhật ký](references/voice-feedback.md) và voice-feedback.md trong workspace nếu có. Chọn 3–5 mẫu cho từng kênh từ [thư viện giọng](references/voice-library.md). Tự viết từ nguồn ca xe, đối chiếu bài gần nhất để tránh lặp công thức. Sau khi có phản hồi cụ thể, ghi bài học theo hướng dẫn cuối thư viện.
+
+Đọc [giọng Auto365 và tìm kiếm](references/social-voice.md) trước khi viết. Đọc lại theo từng kênh sau khi chạy Humanize. Dù máy không báo lỗi, nếu bài nghe gắt, dạy đời, lên gân hoặc thay tên xe nào vào cũng được thì viết lại.
+
+- Page trả lời sớm thắc mắc thật bằng chi tiết riêng của ca. Giải thích cho chủ xe, lịch sự và đủ ý. Nếu cần tư vấn, chỉ mời làm một việc và nói rõ vì sao. Hashtag tùy nội dung, bỏ nếu thừa. Ưu tiên ảnh thành phẩm và chi tiết lắp.
+- Group kể từ đúng vai người của xưởng. Mở bằng điều quan sát được, nối với lý do và hình ảnh. Không ép liệt kê, câu hỏi cuối bài hay CTA. Không giả lời khách, trải nghiệm cá nhân hoặc đánh giá độc lập. Viết riêng, không chia sẻ lại bài Page.
 - Không nhắc năm sản xuất đèn. Bỏ giá chưa trọn gói. Giữ điều kiện bảo hành. Không đặt link trong thân, soạn riêng từng bình luận đầu dẫn tới bài gốc đúng ca, thiếu URL thì báo. Không đưa mã QC vào bản công khai. Đọc [humanize](references/writer/references/humanize-vi.md), chạy `python scripts/humanize_check.py page.md group.md --json` rồi đọc lại. Báo đủ hai bản, hai bình luận, thứ tự ảnh từng nơi và phiếu nội bộ tách riêng.
+
+## Tự kiểm bắt buộc trước khi trả bài
+
+Mỗi bộ Page và Group phải theo [phiếu Social](references/social-score.md). Tạo phiếu bằng `python scripts/social_check.py THU_MUC Rx --init`, tự đọc và chấm 8 nhóm từng kênh kèm bằng chứng, chạy lại không có --init. Đọc lại như chủ xe, chỉ ra chỗ còn thiếu hoặc gượng. Tự sửa tối đa 3 vòng, chuyển lịch sử rewrites sang mỗi revision. Không đặt lại số lượt hoặc nâng điểm cho đủ. Nếu hết lượt mà chưa đạt, dừng và báo lỗi. Chỉ trình bản hoàn chỉnh khi mã 0, đã kiểm đúng file xuất và báo điểm riêng, lỗi còn mở. Nếu sửa bất kỳ chữ, bình luận hay album nào thì chấm lại revision mới. Không dùng riêng Humanize, không suy điểm từ máy. Phiếu Social độc lập với nghiệm thu website.
 
 ## Duyệt và xác minh
 
