@@ -46,38 +46,54 @@ def mentions(tokens, keys):
             i+=1
 
 
+def clauses(text):
+    # Preserve decimal model numbers, abbreviations and explicit variant brackets.
+    text=re.sub(r'\bver\.', 'ver ', unicodedata.normalize('NFKC',text), flags=re.I)
+    text=re.sub(r'\(([A-Za-z]|[Vv]\d+|[Pp]ro|[Mm]ax|[Uu]ltra)\)',r' bản \1 ',text)
+    for part in re.split(r'[,;!?\n…]|\.(?!\d)',text):
+        yield norm(part).split()
+
+
 def versions(tokens,start,end):
     before,after=tokens[:start],tokens[end:]
-    if after[:2]==['phiên','bản']:
-        yield after[2:]
-    elif after and after[0] in MARKERS:
-        yield after[1:]
-    if len(before)>=2 and before[-2] in MARKERS:
+    if after[:1]==['phiên']:
+        after=after[1:]
+    if after and after[0] in MARKERS:
+        yield after[2:] if after[1:2]==['là'] else after[1:]
+    if before and before[-1] in {'của','cho'}:
+        before=before[:-1]
+    if len(before)>=2 and before[-2] in MARKERS and before[-1] not in {'và','hay','với'}:
         yield before[-1:]
 
 
+def occurrences(text,p):
+    for tokens in clauses(text):
+        for a,b in mentions(tokens,labels(p)):
+            yield tokens[b:],list(versions(tokens,a,b))
+
+
 def match(text,p,require_version=False):
-    tokens=norm(text).split()
     version=norm(p['version']).split()
-    for a,b in mentions(tokens,labels(p)):
+    for tail,explicit in occurrences(text,p):
         if not require_version or (' '+' '.join(version)+' ') in (' '+norm(p['product'])+' '):
             return True
-        if any(tail[:len(version)]==version for tail in [tokens[b:],*versions(tokens,a,b)]):
+        if any(x[:len(version)]==version for x in [tail,*explicit]):
             return True
     return False
 
 
 def check_model(text,p):
-    tokens=norm(text).split()
     version=norm(p['version']).split()
-    for a,b in mentions(tokens,labels(p)):
-        tail=tokens[b:]
-        for candidate in versions(tokens,a,b):
+    for tail,explicit in occurrences(text,p):
+        for candidate in explicit:
             need(candidate[:len(version)]==version,'Sai phiên bản '+p['product'])
         if tail and MODIFIER.fullmatch(tail[0]):
             need(tail[:len(version)]==version,'Hậu tố khác phiên bản '+p['product'])
         if tail and re.fullmatch(r'\d{3,5}k',tail[0]) and re.fullmatch(r'\d{3,5}k',version[0]):
             need(tail[0]==version[0], 'Sai nhiệt màu của model')
+
+
+IP_CODE = re.compile(r'ip(?:[0-6x]|[456]k)(?:[0-9x]|[469]k)')
 
 
 def unknown_models(data,copies):
@@ -89,7 +105,8 @@ def unknown_models(data,copies):
         tokens=norm(re.sub(r'https?://\S+|#\w+', '',text)).split()
         covered={i for a,b in mentions(tokens,keys) for i in range(a,b)}
         for i,t in enumerate(tokens):
-            if i not in covered and MODEL.fullmatch(t) and t not in allowed:
+            short_variant = len(t)==1 and t.isascii() and t.isalpha() and tokens[i+1:i+2]==['bản']
+            if i not in covered and (MODEL.fullmatch(t) or short_variant) and t not in allowed and not IP_CODE.fullmatch(t):
                 need(False,loc+': model chưa khai báo hoặc thiếu biến thể '+t)
 
 
@@ -102,11 +119,20 @@ def accessory_evidence(p, products, sources):
     for quote in sources:
         for clause in re.split(r'[;!?]|\.(?=\s|$)',quote):
             words=norm(clause).split()
-            if not list(mentions(words,{norm(parent)})):
+            present={x['product'] for x in main if list(mentions(words,labels(x)))}
+            if parent not in present:
                 continue
             for a,b in mentions(words,labels(p)):
                 left=' '.join(words[:a])
                 right=' '.join(words[b:])
+                target=re.search(r'\b(?:cho|của|đi kèm với) (.+)',right)
+                if target:
+                    tail=target[1].split()
+                    targets={x['product'] for x in main if any(i==0 for i,_ in mentions(tail,labels(x)))}
+                    if targets!={parent}:
+                        continue
+                elif len(present)>1:
+                    continue
                 if re.search(r'(?:^| )(?:phụ kiện(?: đi kèm)?|pát|giắc|dây nối|mặt dưỡng)$',left):
                     return True
                 if re.match(r'(?:(?:phiên )?bản \w+ )?(?:là )?(?:phụ kiện|pát|giắc|mặt dưỡng|dây nối)\b',right):
