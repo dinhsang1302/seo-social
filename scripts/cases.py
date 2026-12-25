@@ -7,10 +7,21 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
+def parse_case_date(raw):
+    for fmt in ('%d/%m/%Y %H:%M', '%d/%m/%Y', '%Y-%m-%d %H:%M', '%Y-%m-%d'):
+        try:
+            dt = datetime.strptime(raw.strip(), fmt)
+        except ValueError:
+            continue
+        return dt.isoformat(timespec='minutes') if '%H' in fmt else dt.date().isoformat()
+    return None
+
+
 class Cases(HTMLParser):
     def __init__(self):
         super().__init__()
         self.rows = {}
+        self.skipped = []
         self.row = None
         self.field = None
         self.next_url = None
@@ -44,7 +55,11 @@ class Cases(HTMLParser):
             row = self.row
             self.row = self.field = None
             row['title'] = row['title'].strip()
-            row['date'] = datetime.strptime(row['date'].strip(), '%d/%m/%Y %H:%M').isoformat(timespec='minutes')
+            raw = row['date'].strip()
+            row['date'] = parse_case_date(raw)
+            if not row['date']:
+                self.skipped.append(dict(url=row['url'], date=raw, reason='Thiếu hoặc sai ngày'))
+                return
             if row['date'] > self.rows.get(row['url'], {}).get('date',''):
                 self.rows[row['url']] = row
 
@@ -59,9 +74,11 @@ if __name__ == '__main__':
         parser.next_url = None
         parser.feed(path.read_text(encoding='utf-8-sig'))
         parser.close()
+    if not parser.rows and parser.skipped:
+        p.error('Không có ca nào đọc được ngày: ' + json.dumps(parser.skipped, ensure_ascii=False))
     if not parser.rows:
         p.error('Không đọc được thẻ ca xe. Kiểm tra lại trang hoặc cấu trúc HTML.')
     rows = sorted(parser.rows.values(), key=lambda r:r['date'], reverse=True)
     if args.lighting:
         rows = [r for r in rows if r['service'] == 'Nâng cấp ánh sáng']
-    print(json.dumps(dict(scanned=len(parser.rows), next_url=parser.next_url, cases=rows), ensure_ascii=False, indent=2))
+    print(json.dumps(dict(scanned=len(parser.rows), skipped=parser.skipped, next_url=parser.next_url, cases=rows), ensure_ascii=False, indent=2))

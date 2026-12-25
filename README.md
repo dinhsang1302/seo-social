@@ -49,9 +49,9 @@ git pull --ff-only origin main
 
 ## Tự kiểm Social 1.4
 
-Chọn [mẫu](references/voice-library.md) và đọc [phản hồi](references/voice-feedback.md) trước khi viết. Thực hiện [phiếu tự kiểm](references/social-score.md) cho từng kênh. Mỗi bản cần 95/100 cùng các mức tối thiểu theo nhóm. Tối đa 3 vòng tự sửa. Lập kế hoạch SEO riêng từng kênh trước khi viết. Chạy --init, nhập seo_plan, chấm riêng giọng từng kênh từ 19/20 và chạy --voice trước khi điền bảy nhóm còn lại, gồm 6 tiêu chí SEO cộng đúng 15 điểm tối đa. Phiếu cũ cần chấm lại trên revision mới, giữ lịch sử. Kết quả “ĐỦ TRÌNH DUYỆT” chỉ dành cho người duyệt nội dung.
+Chọn [mẫu](references/voice-library.md) và đọc [phản hồi](references/voice-feedback.md) trước khi viết. Thực hiện [phiếu tự kiểm](references/social-score.md) cho từng kênh. Mỗi bản cần 95/100 cùng các mức tối thiểu theo nhóm. Tối đa 3 vòng tự sửa. Lập kế hoạch SEO riêng từng kênh trước khi viết. Chạy --init, nhập seo_plan, chấm riêng giọng từng kênh từ 19/20 và chạy --voice trước khi điền bảy nhóm còn lại, gồm 6 tiêu chí SEO cộng đúng 15 điểm tối đa. Phiếu cũ cần chấm lại trên revision mới, giữ lịch sử. Điểm do người biên tập hoặc AI tự chấm. Script kiểm tra hồ sơ, các điều kiện chặn và phép cộng. Kết quả “ĐỦ TRÌNH DUYỆT” chưa xác nhận độc lập chất lượng nội dung, độ chính xác của thông số hay quyền đăng.
 
-Mỗi kênh cần ít nhất một ảnh. Có thể dùng chung ảnh giữa Page và Group. Trong từng album, không lặp ID hoặc nội dung tệp. Bài đèn cần cả ảnh cos và pha riêng biệt của cùng xe trên mỗi kênh. Script kiểm tra tệp và mã SHA-256. Người duyệt vẫn cần mở ảnh để xác nhận nội dung, quyền sử dụng và thông tin riêng tư.
+Mỗi kênh cần ít nhất một ảnh. Có thể dùng chung ảnh giữa Page và Group. Trong từng album, không lặp ID hoặc nội dung tệp. Bài đèn cần cả ảnh cos và pha riêng biệt của cùng xe trên mỗi kênh. Cờ lighting, ngành đã khai báo hoặc cụm từ về đèn trong nội dung và bình luận có thể kích hoạt kiểm tra cos và pha cho cả hai kênh. Nhận diện theo từ khóa vẫn có thể nhầm hoặc bỏ sót. Script kiểm tra tệp và mã SHA-256. Người duyệt vẫn cần mở ảnh để xác nhận nội dung, quyền sử dụng và thông tin riêng tư.
 
 ## Thư viện hướng dẫn
 
@@ -63,4 +63,4 @@ python scripts/modules.py seo-images copywriting
 python scripts/cases.py trang1.html --lighting
 ```
 
-Lệnh cuối đọc HTML đã lưu của mục Xe thực tế, lọc theo ngành và xếp mới nhất trước. Kiểm tra nguồn trực tiếp trước khi đề xuất.
+Lệnh cuối đọc HTML đã lưu của mục Xe thực tế, lọc theo ngành và xếp mới nhất trước. Ngày có thể ở dạng DD/MM/YYYY hoặc YYYY-MM-DD, có hoặc không có giờ HH:MM. Ca thiếu ngày hoặc sai định dạng được liệt kê trong skipped. Nếu không đọc được ca nào, script báo lỗi. Kiểm tra nguồn trực tiếp trước khi đề xuất.

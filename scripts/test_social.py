@@ -2,9 +2,21 @@
 import base64, hashlib, sys, tempfile, json
 from pathlib import Path
 sys.dont_write_bytecode=True
-from social_check import evaluate, handover_ending, scan_voice, hq_name_issue, SEO, lighting_issues, combo_ok, mentions_cost
+from cases import Cases, parse_case_date
+from social_check import snapshot, lighting_content, evaluate, handover_ending, scan_voice, hq_name_issue, SEO, lighting_issues, combo_ok, mentions_cost
 
 def test():
+    assert parse_case_date('25/12/2026')=='2026-12-25'
+    assert parse_case_date('25/12/2026 08:15')=='2026-12-25T08:15'
+    assert parse_case_date('2026-12-25')=='2026-12-25'
+    parser=Cases()
+    for i,raw in enumerate(['31/02/2026','', '25/12/2026','26/12/2026 10:30']):
+        parser.feed(f'<a class="nr-case" href="/xe-{i}"><time>{raw}</time></a>')
+    assert len(parser.skipped)==2 and len(parser.rows)==2
+    assert lighting_content('VF 7 lắp bi gầm') and lighting_content('#LapBiGamVF7')
+    assert not lighting_content('Dán phim, không có đèn báo lỗi trên màn hình.')
+    assert not lighting_content('https://example.org/#DoDen')
+
     assert scan_voice('Khi thử tại xưởng, đèn gầm lên pha cùng đèn chính.')[0]
     assert not scan_voice('Bật pha, đèn gầm cũng lên pha cùng đèn chính.')[0]
     assert not scan_voice('Ảnh trên bảng căn đèn tại xưởng.')[1]
@@ -41,8 +53,8 @@ def test():
     assert lighting_issues([pair[0],dict(hash='a',beam='pha')],'',[])
     with tempfile.TemporaryDirectory() as tmp:
         d=Path(tmp)
-        (d/'page.md').write_text('Xe A thay den',encoding='utf8')
-        (d/'group.md').write_text('Why a projector?',encoding='utf8')
+        (d/'page.md').write_text('Xe A dán phim',encoding='utf8')
+        (d/'group.md').write_text('Chọn phim cho kính lái',encoding='utf8')
         (d/'comments.json').write_text(json.dumps(['https://example.org/a']*2))
         # One tiny PNG shared across channels, never twice in a single album.
         png=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
@@ -83,7 +95,7 @@ def test():
             a.update(samples=[k[0].upper()+n for n in ('01','02','03')],lesson='test',readback='test')
             a['gates']=dict.fromkeys(a['gates'],True)
             a['seo_plan']=dict(angle='service' if k=='page' else 'community',industry='phim',
-                               need='lắp gì',primary='đèn xe A',secondary='bi LED',tag_reason='không cần thẻ')
+                               need='lắp gì',primary='phim xe A',secondary='kính lái',tag_reason='không cần thẻ')
             a['voice_checks']=dict.fromkeys(a['voice_checks'],True)
             a['scores']['voice']=[19,'test']
         def check_voice():
@@ -97,7 +109,7 @@ def test():
             raise AssertionError(reason)
         a['seo_plan']['primary']=''
         reject(check_voice,'kế hoạch SEO')
-        a['seo_plan']['primary']='đèn xe A'
+        a['seo_plan']['primary']='phim xe A'
         a['seo_detail']['intent']=[3,'test']
         reject(check_voice,'trước điểm SEO')
         a['seo_detail']['intent']=[None,'']
@@ -105,6 +117,18 @@ def test():
             a['voice_checks'][key]=False
             assert check_voice()['issues']
             a['voice_checks'][key]=True
+        # Wrong industry and no lighting flag must not skip either album.
+        caption=d/'page.md'
+        original=caption.read_text(encoding='utf8')
+        caption.write_text('Xe A lắp bi gầm 5500K',encoding='utf8')
+        original_sig=form['fingerprint']
+        form['fingerprint']=snapshot(d,'T')[0]
+        errors=check_voice()['issues']
+        for channel in ('page','group'):
+            assert any(e.startswith(channel+': Album đèn') for e in errors)
+        assert not (d/'voice-pass.json').exists()
+        caption.write_text(original,encoding='utf8')
+        form['fingerprint']=original_sig
         assert check_voice()['status']=='ĐẠT GIỌNG'
         for a in form['channels'].values():
             a['seo_detail']={k:[v,'test'] for k,v in SEO.items()}

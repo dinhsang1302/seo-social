@@ -172,6 +172,15 @@ def snapshot(folder, revision):
     return sig, issues, warnings
 
 
+def lighting_content(text):
+    # Strong product/service terms only. A passing reference to a dashboard light is not a lighting job.
+    body = re.sub(r'https?://\S+', '', text, flags=re.I)
+    return bool(re.search(
+        r'\b(?:bi\s*(?:gầm|led|laser|xenon)|đèn\s*(?:gầm|cos|pha|chiếu gần|chiếu xa)'
+        r'|(?:độ|lắp|nâng cấp)\s+(?:thêm\s+)?đèn|nâng cấp ánh sáng)\b'
+        r'|#(?:lapbigam|doden|nangcapden|biled|bigam)', body, re.I))
+
+
 def lighting_issues(images, text, kelvin):
     errors=[]
     beams={k:{a['hash'] for a in images if a.get('beam')==k} for k in ('cos','pha')}
@@ -218,16 +227,22 @@ def evaluate(folder, revision, init=False, voice=False):
     comments=json.loads(read(folder/'comments.json'))
     stamp = folder/'voice-pass.json'
     record = dict(fingerprint=sig, rubric=result['rubric'])
+    copies = {ch:read(folder/(ch+'.md'))+'\n'+comments[i] for i,ch in enumerate(CHANNELS)}
+    lighting = meta.get('lighting') or any(lighting_content(text) for text in copies.values())
+    for ch in CHANNELS:
+        plan = form['channels'][ch].get('seo_plan')
+        need(isinstance(plan, dict), ch + ': thiếu kế hoạch SEO 1.4')
+        if re.search(r'\b(đèn|bi gầm|bi led|lighting|tăng sáng|ánh sáng)\b', str(plan.get('industry','')), re.I):
+            lighting = True
     for ch in CHANNELS:
         item=form['channels'][ch]
         plan=item.get('seo_plan',{})
         need(isinstance(plan,dict) and all(nonempty(plan.get(k)) for k in PLAN)
              and plan['angle'] in ANGLES, ch+': thiếu kế hoạch SEO 1.4 hoặc sai tuyến bài')
-        if meta.get('lighting') or re.search(r'\b(đèn|bi gầm|bi led|lighting|tăng sáng|ánh sáng)\b',plan['industry'],re.I):
+        if lighting:
             i=CHANNELS.index(ch)
             selected=[a for a in meta['images'] if a['id'] in meta['order'][i]]
-            copy=read(folder/(ch+'.md'))+'\n'+comments[i]
-            issues.extend(ch+': '+x for x in lighting_issues(selected,copy,meta.get('verified_kelvin')))
+            issues.extend(ch+': '+x for x in lighting_issues(selected,copies[ch],meta.get('verified_kelvin')))
         detail=item.get('seo_detail',{})
         need(isinstance(detail,dict) and set(detail)==set(SEO),ch+': cần đủ 6 tiêu chí SEO')
         if voice:
