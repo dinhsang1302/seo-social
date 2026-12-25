@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "brand",
+    "channel",
+    "industry",
+    "product",
+    "angle",
+    "kind",
+    "status",
+    "original",
+    "edited",
+    "reason",
+    "lesson",
+    "scope"
+  ],
+  "properties": {
+    "brand": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "channel": {
+      "enum": [
+        "page",
+        "group"
+      ]
+    },
+    "industry": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "product": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "angle": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "kind": {
+      "enum": [
+        "content",
+        "correction",
+        "voice",
+        "rule",
+        "feedback"
+      ]
+    },
+    "status": {
+      "enum": [
+        "approved",
+        "rejected",
+        "situational",
+        "proposed"
+      ]
+    },
+    "original": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "edited": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "lesson": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "supersedes": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "$defs": {}
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product",
+    "version",
+    "url",
+    "source",
+    "captured",
+    "file",
+    "facts"
+  ],
+  "properties": {
+    "product": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https://[^\\s@/]+(?:/[^\\s]*)?$"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "captured": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "file": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "facts": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "resolution": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "$defs": {}
+}
