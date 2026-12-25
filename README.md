@@ -1,24 +1,37 @@
-# SEO Social • Auto365
+# SEO Social 2.0 • Auto365
 
 Skill soạn bài Facebook Page và Group từ hồ sơ xe thực tế tại Auto365. Mỗi kênh có nội dung, bình luận đầu tiên và album riêng. Bộ kiểm tra chạy ngoại tuyến và không tự đăng bài.
 
 Repo công khai này đặt [SKILL.md](SKILL.md) ở thư mục gốc. Gói đã có Writer V2.3 ngày 14/11/2026, chuẩn Content và HTML, Grading Spec 133 điều khoản, mẫu brief, mẫu bàn giao và các script Python. Không cần cài Writer riêng.
 
+**Nhánh thử nghiệm dev/social-2.0**. Bản ổn định 1.4 ở main và tag v1.4.0. Xem [quy trình, schema và lệnh 2.0](references/social2.md). Mọi hồ sơ vận hành ở ngoài repo. Ví dụ công khai đều là dữ liệu kiểm thử giả lập.
+
 ## Cài trên máy mới
 
-Cần Git và Python 3.9 trở lên. Các script chỉ dùng thư viện chuẩn Python. Có thể clone qua HTTPS mà không cần đăng nhập GitHub. Chọn một lệnh PowerShell theo ứng dụng đang dùng. Nếu thư mục đích đã tồn tại, kiểm tra bản hiện có trước khi cài.
+Cần Git, Python 3.11 trở lên, Pillow và jsonschema. Có thể clone qua HTTPS mà không cần đăng nhập GitHub. Chọn một lệnh PowerShell theo ứng dụng đang dùng. Nếu thư mục đích đã tồn tại, kiểm tra bản hiện có trước khi cài.
 
 **Codex**
 
 ```powershell
-git clone https://github.com/dinhsang1302/seo-social.git "$HOME/.codex/skills/seo-social"
+git clone --branch dev/social-2.0 https://github.com/dinhsang1302/seo-social.git "$HOME/.codex/skills/seo-social"
 ```
 
 **Claude Code**
 
 ```powershell
-git clone https://github.com/dinhsang1302/seo-social.git "$HOME/.claude/skills/seo-social"
+git clone --branch dev/social-2.0 https://github.com/dinhsang1302/seo-social.git "$HOME/.claude/skills/seo-social"
 ```
+
+Vào đúng thư mục vừa clone theo ứng dụng, tạo môi trường riêng rồi dùng Python của môi trường này cho mọi lệnh. Ví dụ trên Windows cho Codex, thay .codex bằng .claude nếu dùng Claude Code.
+
+```powershell
+Set-Location "$HOME/.codex/skills/seo-social"
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements.txt
+.venv/Scripts/python.exe scripts/test_social2.py -v
+```
+
+Trên macOS/Linux dùng python3 và .venv/bin/python. Chỉ bước cài thư viện cần tải gói. Dùng đường dẫn tới Python trong .venv thay cho python ở các lệnh bên dưới nếu chưa kích hoạt môi trường.
 
 Mở phiên mới sau khi cài. Cập nhật từ trong thư mục vừa clone bằng `git pull --ff-only`.
 
@@ -38,16 +51,20 @@ Ví dụ yêu cầu cho Codex hoặc Claude Code
 
 Đọc [quy trình](SKILL.md) và [phiếu theo kênh](references/review.md). Tệp HTML tĩnh chỉ giúp thu thập bằng chứng. Phiếu khởi tạo chưa có điểm, cần kiểm nội dung và ảnh thực tế. Lưu hồ sơ ca xe bên ngoài repo. Cài đặt không tự tạo lịch hay đăng Facebook. Khi đăng cần phiên trình duyệt có quyền và phê duyệt cụ thể.
 
-## Máy đã clone bản Standalone
+## Chạy thử 2.0
 
-Trong thư mục clone cũ, nếu chưa có chỉnh sửa riêng, chuyển sang repo chung rồi cập nhật.
-
-```sh
-git remote set-url origin https://github.com/dinhsang1302/seo-social.git
-git pull --ff-only origin main
+```powershell
+python scripts/route.py write lighting page
+python examples/demo.py "$HOME/seo-social-demo"
+python scripts/social2.py prepare "$HOME/seo-social-demo" T
+python scripts/social2.py final "$HOME/seo-social-demo" T
 ```
 
-## Tự kiểm Social 1.4
+Dùng thư mục mới. Mẫu cố ý thiếu căn cứ và dùng ảnh minh họa. Cả hai lệnh cuối phải dừng với mã 2 khi chưa có reviewer. Xem [hướng dẫn](references/social2.md) để chạy phản biện thật, kiểm claim, hình ảnh, lưu lịch sử, lập hồ sơ thương hiệu và đối chiếu chỉ số kinh doanh. Không đăng tự động. Điểm 95 mỗi kênh vẫn là điều kiện cần. Chỉ final mã 0 và phản biện độc lập thật mới đủ trình người duyệt.
+
+GitHub Actions chạy kiểm thử Python trên dữ liệu giả lập. Benchmark AI phải chạy riêng và ghi rõ loại nhãn. Không đưa lịch sử, tài liệu nguồn riêng, ảnh, hồ sơ khách hàng hoặc kết quả thực vào Git.
+
+## Lớp tự kiểm 1.4 bên trong 2.0
 
 Chọn [mẫu](references/voice-library.md) và đọc [phản hồi](references/voice-feedback.md) trước khi viết. Thực hiện [phiếu tự kiểm](references/social-score.md) cho từng kênh. Mỗi bản cần 95/100 cùng các mức tối thiểu theo nhóm. Tối đa 3 vòng tự sửa. Lập kế hoạch SEO riêng từng kênh trước khi viết. Chạy --init, nhập seo_plan, chấm riêng giọng từng kênh từ 19/20 và chạy --voice trước khi điền bảy nhóm còn lại, gồm 6 tiêu chí SEO cộng đúng 15 điểm tối đa. Phiếu cũ cần chấm lại trên revision mới, giữ lịch sử. Điểm do người biên tập hoặc AI tự chấm. Script kiểm tra hồ sơ, các điều kiện chặn và phép cộng. Kết quả “ĐỦ TRÌNH DUYỆT” chưa xác nhận độc lập chất lượng nội dung, độ chính xác của thông số hay quyền đăng.
 
