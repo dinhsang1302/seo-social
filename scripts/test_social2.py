@@ -36,7 +36,7 @@ class Gate(unittest.TestCase):
         coverage={s['id']:dict(kind='technical' if s['claim_ids'] else 'opinion',
                    claim_ids=s['claim_ids'],supported=True,reason='synthetic') for s in units}
         return dict(coverage=coverage,token=packet['token'],mode='native',reviewer='synthetic-only',decision='accept',
-                    checks=dict.fromkeys(checks,'unit test'),findings=[],
+                    checks={k:'fixture '+k for k in checks},findings=[],
                     claims=[dict(id='A1',result='confirmed',reason='unit test')],
                     images=[dict(sha256=i['hash'],beam=i['beam'],case_match='yes',
                                  conditions='same',observation='unit test') for i in self.meta['images']])
@@ -81,9 +81,13 @@ class Gate(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.review(r)
 
-    @patch('social2.assurance',return_value='HUMAN_REVIEWED')
+    @patch('social2.assurance',return_value='SIGNED_HUMAN')
     def test_pass_and_veto(self,trust):
         # Deliberately simulated acceptance for plumbing tests only.
+        page=self.d/'page.md'
+        page.write_text(page.read_text(encoding='utf8').split('. ')[0]+'.',encoding='utf8')
+        self.data.pop('nonfactual')
+        save(self.d,'claims.json',self.data)
         r=self.synthetic_report()
         r['mode']='human'
         self.assertFalse(self.review(r)['issues'])
@@ -103,7 +107,7 @@ class Gate(unittest.TestCase):
         for a in form['channels'].values():
             a['seo_detail']={k:[v,'test'] for k,v in SEO.items()}
             for n,v in zip(a['scores'],[20,19,15,8,9,10,5,9]):
-                a['scores'][n]=[v,'test']
+                a['scores'][n]=[v,'test' if n=='voice' else k+' '+n]
         save(self.d,'social-review.json',form)
         result=check(self.d,'T',True)
         self.assertEqual(result['status'],'ĐỦ TRÌNH DUYỆT')
@@ -111,8 +115,8 @@ class Gate(unittest.TestCase):
         self.assertEqual(result['self_check']['totals'],dict(page=95,group=95))
         trust.return_value='DECLARED_ONLY'
         self.assertEqual(self.review(r,True)['status'],'CHƯA XÁC THỰC REVIEWER')
-        trust.return_value='HUMAN_REVIEWED'
-        r['findings']=[dict(location='page',quote='đỉnh cao',reason='unit test',severity='block')]
+        trust.return_value='SIGNED_HUMAN'
+        r['findings']=[dict(location='page',quote='bi gầm',reason='unit test',severity='block')]
         self.assertTrue(self.review(r,True)['issues'])
         r['findings'][0]['severity']='note'
         with self.assertRaises(ValueError):

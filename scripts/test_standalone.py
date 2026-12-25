@@ -1,5 +1,7 @@
 """Independent review regressions based on synthetic cases, never model calls."""
 import unittest
+from evidence import digest
+from unittest.mock import patch
 import test_hardening as fixtures
 from demo import save
 from social2 import check
@@ -83,6 +85,39 @@ class Standalone(unittest.TestCase):
         self.fixture('V20',shown='V20 bản A 5000K, chống chói tuyệt đối và giữ nguyên bảo hành')
         with self.assertRaises(ValueError):
             self.packet()
+
+    def test_standard_relay(self):
+        self.fixture()
+        r=self.synthetic_report()
+        nonce='1'*64
+        r['return_commitment']=digest(nonce.encode())
+        save(self.d,'independent.json',r)
+        reply=' '.join([r['reviewer'],nonce,digest((self.d/'independent.json').read_bytes())])
+        for wrong in (None,'',reply.replace(nonce,'0'*64),reply.replace(r['reviewer'],'other')):
+            result=check(self.d,'T',host_reply=wrong)
+            self.assertEqual(result['assurance'],'DECLARED_ONLY')
+            self.assertFalse(result['eligible'])
+        strict=check(self.d,'T',policy='strict',host_reply=reply)
+        self.assertEqual(strict['status'],'CHƯA XÁC THỰC REVIEWER')
+        self.assertFalse((self.d/'review-pass.json').exists())
+        result=check(self.d,'T',host_reply=reply)
+        self.assertEqual(result['status'],'ĐẠT PHẢN BIỆN')
+        self.assertEqual(result['review_status'],'NATIVE_REVIEWED')
+        self.assertEqual(result['assurance'],'HOST_OBSERVED')
+        self.assertFalse(result['host_attested'])
+        self.assertFalse(result['publish'])
+        self.assertFalse(check(self.d,'T',True)['eligible'])
+        r['checks']['geo']='replacement'
+        save(self.d,'independent.json',r)
+        self.assertEqual(check(self.d,'T',host_reply=reply)['assurance'],'DECLARED_ONLY')
+
+    @patch('social2.assurance',return_value='SIGNED_HUMAN')
+    def test_signed_rubber_stamp(self,trust):
+        self.fixture()
+        r=self.synthetic_report()
+        r.update(mode='human',checks=dict.fromkeys(r['checks'],'unit test'))
+        save(self.d,'independent.json',r)
+        self.assertEqual(check(self.d,'T',True)['status'],'CẦN SỬA')
 
     def test_weak_review(self):
         r=self.synthetic_report()

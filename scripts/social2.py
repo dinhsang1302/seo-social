@@ -4,7 +4,8 @@ import json
 import sys
 from pathlib import Path
 
-from assurance import assurance, NOT_REVIEWED, DECLARED_ONLY
+from assurance import (assurance, host_handoff, NOT_REVIEWED, DECLARED_ONLY,
+                       UNVERIFIED, HOST_OBSERVED, SIGNED_HUMAN, VERIFIED_NATIVE)
 from coverage_map import verify_scan
 from evidence import ROOT, digest, fingerprint, inspect_case, inside, load, validate
 from social_check import CHANNELS, album_assets, evaluate, need
@@ -35,7 +36,7 @@ def prepare(folder, revision):
     for name in ('references/blind.md','schemas/review.json'):
         (out/Path(name).name).write_bytes((ROOT/name).read_bytes())
     write_new(out/'packet.json', packet)
-    return dict(status=MISSING, assurance=NOT_REVIEWED, token=packet['token'], folder=str(out), publish=False)
+    return dict(status=MISSING, review_status=NOT_REVIEWED, assurance=UNVERIFIED, token=packet['token'], folder=str(out), publish=False)
 
 
 def review_errors(packet, meta, writer, report):
@@ -43,6 +44,12 @@ def review_errors(packet, meta, writer, report):
     need(report['token']==packet['token'], 'Phản biện khác revision hoặc nguồn đã đổi')
     need(report['reviewer'].strip().casefold()!=writer.strip().casefold(), 'Writer tự phản biện')
     errors = verify_scan(packet, report)
+    checks={v.strip().casefold() for v in report['checks'].values()}
+    if len(checks)<len(report['checks'])//2:
+        errors.append('Nhận xét lặp lại thay cho đối chiếu từng tiêu chí')
+    for ch in CHANNELS:
+        if 'nâng tầm mọi hành trình' in packet['copies'][ch].casefold():
+            errors.append(ch+': kết sáo rỗng, cần nêu lợi ích theo ca')
     for f in report['findings']:
         need(f['quote'] in packet['copies'][f['location']], 'Trích câu không khớp')
         if f['severity']=='block':
@@ -78,9 +85,12 @@ def review_errors(packet, meta, writer, report):
     return errors
 
 
-def check(folder, revision, final=False):
+def check(folder, revision, final=False, *, policy='standard', host_reply=None):
+    need(policy in ('standard','strict'),'Sai chế độ')
     packet, meta, writer = inspect_case(folder, revision)
-    result = dict(status=MISSING, assurance=NOT_REVIEWED, publish=False, vision='CHƯA XÁC MINH', issues=[])
+    result = dict(policy=policy, eligible=False, status=MISSING, review_status=NOT_REVIEWED, assurance=UNVERIFIED, publish=False, vision='CHƯA XÁC MINH', issues=[])
+    if (folder/'social-review.json').exists():
+        result['review_status']='SELF_REVIEWED'
     if not (folder/'independent.json').exists():
         return result
     need(load(inside(folder,'blind/packet.json'))==packet, 'Gói phản biện sai hoặc đã đổi')
@@ -88,19 +98,26 @@ def check(folder, revision, final=False):
         suffix = item.get('format','txt').lower()
         path = inside(folder,'blind/'+item['sha256']+'.'+suffix)
         need(digest(path.read_bytes())==item['sha256'], 'Gói ảnh hoặc nguồn đã đổi')
-    report = load(folder/'independent.json')
+    raw = inside(folder,'independent.json').read_bytes()
+    report = json.loads(raw.decode('utf-8-sig'))
     errors = review_errors(packet, meta, writer, report)
     level = assurance(folder,report)
+    if level==DECLARED_ONLY and host_handoff(report,raw,host_reply):
+        level=HOST_OBSERVED
+    if level in (HOST_OBSERVED,VERIFIED_NATIVE):
+        result.update(review_status='NATIVE_REVIEWED',host_attested=level==VERIFIED_NATIVE)
+    elif level==SIGNED_HUMAN:
+        result['review_status']='HUMAN_REVIEWED'
     result.update(assurance=level, issues=errors, reviewer=report['reviewer'], mode=report['mode'],
                   findings=report['findings'], status='CẦN SỬA')
     if errors:
         return result
     result['vision']='Đã có nhận xét từng ảnh'
-    if level==DECLARED_ONLY:
+    if level==DECLARED_ONLY or (policy=='strict' and level==HOST_OBSERVED):
         return dict(result,status='CHƯA XÁC THỰC REVIEWER',
                     issues=['Có phiếu nhưng chưa xác thực độc lập. Không trình duyệt.'])
     seal = folder/'review-pass.json'
-    record = dict(assurance=level,token=packet['token'], report=fingerprint(report))
+    record = dict(policy=policy,assurance=level,token=packet['token'], report=fingerprint(report))
     if not final:
         if not seal.exists():
             write_new(seal, record)
@@ -111,7 +128,11 @@ def check(folder, revision, final=False):
     need(form['reviewer'].strip().casefold()!=report['reviewer'].strip().casefold(),
          'Không dùng người tự chấm làm reviewer')
     legacy = evaluate(folder, revision)
-    return dict(result, status=legacy['status'], issues=legacy['issues'], self_check=legacy)
+    reasons=[v[1].strip().casefold() for a in form['channels'].values() for v in a['scores'].values()]
+    if len(set(reasons))<len(reasons)//2:
+        return dict(result,issues=['Căn cứ điểm lặp lại, cần giải thích riêng từng tiêu chí'])
+    ready=legacy['status']=='ĐỦ TRÌNH DUYỆT'
+    return dict(result, status=legacy['status'], eligible=ready, issues=legacy['issues'], self_check=legacy)
 
 
 def main():
@@ -120,13 +141,16 @@ def main():
     p.add_argument('action', choices=['prepare','review','final'])
     p.add_argument('folder',type=Path)
     p.add_argument('revision')
+    p.add_argument('--policy',choices=['standard','strict'],default='standard')
+    p.add_argument('--host-stdin',action='store_true',help='Live host relay only, never read this from the case')
     args = p.parse_args()
     try:
         need(ROOT not in (args.folder.resolve(), *args.folder.resolve().parents), 'Lưu hồ sơ ngoài repo')
         if args.action=='prepare':
             result = prepare(args.folder,args.revision)
         else:
-            result = check(args.folder,args.revision,args.action=='final')
+            reply=sys.stdin.readline(512) if args.host_stdin else None
+            result = check(args.folder,args.revision,args.action=='final',policy=args.policy,host_reply=reply)
     except (OSError,KeyError,TypeError,ValueError,IndexError,AttributeError) as e:
         result = dict(status='CHƯA ĐỦ HỒ SƠ',error=str(e),publish=False)
     print(json.dumps(result,ensure_ascii=False,indent=2))

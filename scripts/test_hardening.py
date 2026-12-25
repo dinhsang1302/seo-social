@@ -75,7 +75,7 @@ class Hardening(unittest.TestCase):
 
     def test_trust(self):
         self.fixture()
-        self.assertEqual(check(self.d,'T').get('assurance'),'NOT_REVIEWED')
+        self.assertEqual(check(self.d,'T').get('assurance'),'UNVERIFIED')
         r=self.synthetic_report()
         self.assertEqual(self.review(r).get('assurance'),'DECLARED_ONLY')
         self.assertEqual(self.review(dict(r,mode='human')).get('assurance'),'DECLARED_ONLY')
@@ -162,7 +162,7 @@ class Hardening(unittest.TestCase):
         save(self.d,path.name,report)
         subprocess.run(['ssh-keygen','-Y','sign','-f',str(key),'-n','seo-social-review',str(path)],check=True)
         with patch.object(Path,'home',return_value=home):
-            self.assertEqual(check(self.d,'T')['assurance'],'HUMAN_REVIEWED')
+            self.assertEqual(check(self.d,'T')['assurance'],'SIGNED_HUMAN')
             report['checks']['geo']='new note'
             self.assertEqual(self.review(report)['assurance'],'DECLARED_ONLY')
 

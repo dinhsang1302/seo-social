@@ -1,5 +1,6 @@
 """Trust is not supplied by the writer's JSON. No native attestation adapter is available."""
 import json
+import hashlib
 import re
 import shutil
 import subprocess
@@ -7,13 +8,15 @@ from pathlib import Path
 
 NOT_REVIEWED = 'NOT_REVIEWED'
 DECLARED_ONLY = 'DECLARED_ONLY'
-HUMAN_REVIEWED = 'HUMAN_REVIEWED'
+SIGNED_HUMAN = 'SIGNED_HUMAN'
+HOST_OBSERVED = 'HOST_OBSERVED'
+UNVERIFIED = 'UNVERIFIED'
 VERIFIED_NATIVE = 'VERIFIED_NATIVE'  # Reserved for a verifiable host attestation.
 
 
 def assurance(folder, report):
     if report is None:
-        return NOT_REVIEWED
+        return UNVERIFIED
     if report['mode']!='human':
         return DECLARED_ONLY
     principal = report['reviewer']
@@ -33,4 +36,19 @@ def assurance(folder, report):
                                 input=body, capture_output=True, timeout=10)
     except (OSError,subprocess.TimeoutExpired):
         return DECLARED_ONLY
-    return HUMAN_REVIEWED if result.returncode==0 else DECLARED_ONLY
+    return SIGNED_HUMAN if result.returncode==0 else DECLARED_ONLY
+
+def host_handoff(report,raw,reply):
+    """Check correspondence only. The live orchestrator, not this function,
+    must witness creation and return of the separate native worker.
+    A dishonest orchestrator can fabricate both channels.
+    """
+    if not reply or report['mode']!='native':
+        return False
+    fields=reply.strip().split()
+    if len(fields)!=3:
+        return False
+    reviewer,nonce,digest=fields
+    return (reviewer==report['reviewer'] and bool(re.fullmatch('[a-f0-9]{64}',nonce))
+            and hashlib.sha256(nonce.encode('ascii')).hexdigest()==report.get('return_commitment')
+            and hashlib.sha256(raw).hexdigest()==digest)
