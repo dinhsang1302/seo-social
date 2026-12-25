@@ -35,7 +35,13 @@ Tính năng đã xác nhận trên đúng xe thì viết trực tiếp ở hiệ
 
 ## Trải nghiệm xuyên suốt bài
 
+Dùng tiêu chí để kiểm ý sau khi viết. Đừng chia mỗi tiêu chí thành một câu hoặc buộc mọi bài theo cùng thứ tự. Đọc hai kênh cạnh nhau, lược chủ ngữ đã rõ, nhất là “người lái”. Không thay bằng chuỗi từ đồng nghĩa. Khi thao tác và phản hồi của thiết bị đã nói rõ lợi ích thì dừng. Tránh chốt hàng loạt bằng cùng một cấu trúc câu.
+
 Mọi ngành, cả hai kênh. Trước khi viết, xác định điều chủ xe muốn cải thiện từ bài xe. Trong hai câu đầu, nêu nhu cầu đó hoặc hiện trạng có căn cứ. Nếu thiếu lời chủ xe, chỉ nêu hiện trạng hay mục đích sử dụng có nguồn. Không tự gán thói quen, cảm giác, hư hỏng hoặc chê đồ nguyên bản. Page vào thẳng nhu cầu và phương án, Group giải thích vì sao chọn cách làm này. Kết bài quay lại đúng nhu cầu ban đầu bằng tình huống cụ thể. Gắn từng đặc tính chọn viết với thao tác hay lợi ích có nguồn ngay trong thân bài. Kết bằng tình huống cụ thể, làm rõ người dùng thao tác, quan sát hoặc sử dụng sản phẩm thế nào. Bỏ ý lặp và câu kết có thể thay tên xe tùy ý. Phân biệt công dụng thiết kế với lời chủ xe và kết quả đo. Áp dụng tiêu chí trải nghiệm bắt buộc trong depth. Khi giao bản xem, mặc định chạy `python scripts/preview.py OUT.html --case THU_MUC Rx "Xe và cấu hình"` (lặp --case cho mỗi ca) để xuất HTML gọn hai cột Page và Group, nút sao chép, bình luận, ảnh đúng thứ tự phóng to được. Giữ điểm và phản biện nội bộ trừ khi được hỏi.
+
+Nêu khó khăn cụ thể trước khi nêu mã sản phẩm. Nếu nguồn chỉ có hiện trạng, đặt vấn đề dưới dạng nhu cầu chung hoặc câu hỏi có điều kiện, rồi nối sang đúng xe. Đừng để câu “xe chưa có đèn gầm” đứng một mình thay cho lý do nâng cấp. Không gán cho chủ xe lời kể, tuyến đường hay cảm giác chưa ghi nhận.
+
+Với đèn, gọi rõ nhiệt màu gắn với từng vị trí và chế độ. 3000K vàng, 4300K vàng nắng, 5000K trắng (trắng ngả vàng nhẹ nếu tài liệu đúng mã ghi vậy), 5500K trắng. Khi nguồn phù hợp, 3000K ưu tiên quan sát mặt đường lúc mưa, sương mù, 4300K đa dụng từ đường khô tới mưa nhẹ, tông ấm có thể dịu mắt khi đi đêm với người thích ánh sáng vàng nắng. Theo [hướng dẫn nhiệt màu của Auto365](https://auto365.vn/den-bi-gam-3-nhiet-mau), có thể nêu nhu cầu hạn chế mỏi mắt khi chọn 4300K. Với tông trắng,, 5000K và 5500K có thể gắn với nhu cầu đi phố nếu đúng chức năng. Không khuyên dùng pha trong phố. Không suy độ sáng, tác dụng giảm mỏi mắt hay hiệu quả mọi thời tiết chỉ từ Kelvin. Chỉ nói màu thực tế đã lắp, không biến các phiên bản thành chế độ đổi màu.
 
 ## Trải nghiệm khi dùng combo
 
