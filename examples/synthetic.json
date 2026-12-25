@@ -1,0 +1,58 @@
+[
+  {
+    "id": "demo-1",
+    "text": "Xe M lắp bi gầm Z bản A 5000K. Khi bật pha, cặp bi gầm lên pha cùng đèn chính.",
+    "label": "pass",
+    "context": "Page Auto365 Trụ Sở Chính. Xe M lắp Z bản A 5000K cố định. Bi gầm lên pha cùng đèn chính. Không có phép đo.",
+    "origin": "synthetic",
+    "basis": "Ví dụ kiểm thử giả lập"
+  },
+  {
+    "id": "demo-2",
+    "text": "Hãy cùng khám phá hành trình nâng tầm trải nghiệm đỉnh cao.",
+    "label": "ai",
+    "context": "Page Auto365 Trụ Sở Chính. Xe M lắp Z bản A 5000K cố định. Bi gầm lên pha cùng đèn chính. Không có phép đo.",
+    "origin": "synthetic",
+    "basis": "Ví dụ kiểm thử giả lập"
+  },
+  {
+    "id": "demo-3",
+    "text": "Bản A trên xe M chuyển được ba nhiệt màu.",
+    "label": "technical",
+    "context": "Page Auto365 Trụ Sở Chính. Xe M lắp Z bản A 5000K cố định. Bi gầm lên pha cùng đèn chính. Không có phép đo.",
+    "origin": "synthetic",
+    "basis": "Ví dụ kiểm thử giả lập"
+  },
+  {
+    "id": "demo-4",
+    "text": "Auto365 lắp bi gầm Z cho xe M.",
+    "label": "brand",
+    "context": "Page Auto365 Trụ Sở Chính. Xe M lắp Z bản A 5000K cố định. Bi gầm lên pha cùng đèn chính. Không có phép đo.",
+    "origin": "synthetic",
+    "basis": "Ví dụ kiểm thử giả lập"
+  },
+  {
+    "id": "demo-5",
+    "text": "Xe M đã lắp xong, mọi thứ vẫn là mọi thứ.",
+    "label": "low_value",
+    "context": "Page Auto365 Trụ Sở Chính. Xe M lắp Z bản A 5000K cố định. Bi gầm lên pha cùng đèn chính. Không có phép đo.",
+    "origin": "synthetic",
+    "basis": "Ví dụ kiểm thử giả lập"
+  },
+  {
+    "id": "demo-6",
+    "text": "Độ đèn xe M, độ đèn xe M, độ đèn xe M tại xưởng.",
+    "label": "stuffing",
+    "context": "Page Auto365 Trụ Sở Chính. Xe M lắp Z bản A 5000K cố định. Bi gầm lên pha cùng đèn chính. Không có phép đo.",
+    "origin": "synthetic",
+    "basis": "Ví dụ kiểm thử giả lập"
+  },
+  {
+    "id": "demo-7",
+    "text": "Xe M tăng 80% tầm nhìn sau lắp.",
+    "label": "missing_evidence",
+    "context": "Page Auto365 Trụ Sở Chính. Xe M lắp Z bản A 5000K cố định. Bi gầm lên pha cùng đèn chính. Không có phép đo.",
+    "origin": "synthetic",
+    "basis": "Ví dụ kiểm thử giả lập"
+  }
+]

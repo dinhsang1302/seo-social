@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "text",
+      "context",
+      "label",
+      "origin",
+      "basis"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "text": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "context": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "label": {
+        "enum": [
+          "pass",
+          "ai",
+          "technical",
+          "brand",
+          "low_value",
+          "stuffing",
+          "missing_evidence"
+        ]
+      },
+      "origin": {
+        "enum": [
+          "synthetic",
+          "human"
+        ]
+      },
+      "basis": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    }
+  },
+  "minItems": 1,
+  "uniqueItems": true,
+  "$defs": {}
+}
