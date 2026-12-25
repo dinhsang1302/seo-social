@@ -1,5 +1,9 @@
 """Regression cases first reproduced on 897fdc8. No model or human labels here."""
 import unittest
+from unittest.mock import patch
+from pathlib import Path
+import shutil
+import subprocess
 from evidence import digest, inspect_case, load
 from social2 import check
 import test_social2 as base
@@ -129,6 +133,24 @@ class Hardening(unittest.TestCase):
         report=self.synthetic_report()
         report['coverage']['page.1']['supported']=False
         self.assertEqual(self.review(report)['status'],'CẦN SỬA')
+
+    @unittest.skipUnless(shutil.which('ssh-keygen'), 'OpenSSH unavailable')
+    def test_signed_human(self):
+        self.fixture()
+        report=dict(self.synthetic_report(),mode='human')
+        home=self.d.parent
+        policy=home/'.seo-social'
+        policy.mkdir()
+        key=home/'testkey'
+        subprocess.run(['ssh-keygen','-q','-t','ed25519','-N','','-f',str(key)],check=True)
+        (policy/'allowed_signers').write_text('synthetic-only '+key.with_suffix('.pub').read_text())
+        path=self.d/'independent.json'
+        save(self.d,path.name,report)
+        subprocess.run(['ssh-keygen','-Y','sign','-f',str(key),'-n','seo-social-review',str(path)],check=True)
+        with patch.object(Path,'home',return_value=home):
+            self.assertEqual(check(self.d,'T')['assurance'],'HUMAN_REVIEWED')
+            report['checks']['geo']='new note'
+            self.assertEqual(self.review(report)['assurance'],'DECLARED_ONLY')
 
     def test_unsigned_final(self):
         self.fixture()
