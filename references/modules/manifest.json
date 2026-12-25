@@ -37,5 +37,15 @@
   "references/modules/analytics/guide.md": "16aab197f87bf6e2599d179061f1947d96acafe0a340837432d8ab96d2f8c55a",
   "references/modules/analytics/references/event-library.md": "efc7bdb0a7b3efdea9e67ff0d1bc894dcf89ec9b9b8f3414f123d12bee109412",
   "references/modules/analytics/references/ga4-implementation.md": "f33fd6db0cbdb1bdc183af5f52bedd956d14680e54bca2e2c3917de29698636e",
-  "references/modules/analytics/references/gtm-implementation.md": "112da33832439d2ae0b2729e5031fc927df444cd1ae8eb20542d45c1b5690f52"
+  "references/modules/analytics/references/gtm-implementation.md": "112da33832439d2ae0b2729e5031fc927df444cd1ae8eb20542d45c1b5690f52",
+  "references/tools/integrations/amplitude.md": "ed0e8e69de44bfc2a1bde1e7b9d385a4f05c688bfd24f30b80c6d5f64f314f34",
+  "references/tools/integrations/contentful.md": "ee8d727660c5b930185b566cc1c442bb24a1f69d4b5b087ca1e1bce8b7c73092",
+  "references/tools/integrations/ga4.md": "b22a2e469d07b592b0d40ee97a96f89a5b0b0736cfb75dad67c529d2b70bb0e2",
+  "references/tools/integrations/mixpanel.md": "9f5e20aca89a33619aee23801bc6c1247fb86c55bb49932a467255b7bf584a24",
+  "references/tools/integrations/posthog.md": "a7a335ef6d512fe92afb6f77a0f19ba11476896bd884f749294af79c632c605b",
+  "references/tools/integrations/sanity.md": "0bf7ce09b3a618e1eedbb0477bbc41bd4b490f334bfe3bd6a717df5f7204f406",
+  "references/tools/integrations/segment.md": "dab25d87659f4f9213b81401842be94fa02953ed0b2d333a07e2a96c4f9e5928",
+  "references/tools/integrations/strapi.md": "c095881087bb28f61f3a1c0f7ddca55112919f7c0b2f6a6e3967e4c22fb64149",
+  "references/tools/LICENSE.txt": "b70d71e24e40fce5da8f4b6f9cd862096a048e433db7f3c8cac5e348e6d34591",
+  "references/tools/REGISTRY.md": "0edbe1546538e7e0bb521d9c31fc5e04c15e406110098d62cfc9c8368ac204dd"
 }

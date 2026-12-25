@@ -757,3 +757,9 @@ Tài liệu OEM, tài liệu sản phẩm, phép đo, hồ sơ ca, văn bản ph
 **Bản Markdown kế thừa:** Auto365_V2.2_R3_2026-11-13.md.  
 **Bản giao team:** Auto365_V2.3_2026-11-14.md.  
 **Phạm vi lần cập nhật này:** cập nhật file Markdown V2.3 làm chuẩn đánh giá chung cho toàn bộ tuyến SEO/GEO và triển khai IT/HTML. Việc áp dụng đánh giá dùng khung chung, chọn hướng dẫn chuyên ngành khi liên quan và ghi đúng phạm vi/bằng chứng đã kiểm. Các thay đổi trên Google Docs, website và hệ thống dữ liệu thực hiện theo yêu cầu/phân quyền tương ứng.
+
+<a name="nguon-noi-bo"></a>
+
+## Nguồn nội bộ
+
+Các liên kết nội bộ đã được ẩn trong bản công khai. Chỉ tra bản riêng được cấp quyền khi cần xác minh. Không xem ghi chú này là bằng chứng nguồn.

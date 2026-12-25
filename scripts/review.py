@@ -72,7 +72,7 @@ def main():
     p.add_argument("--url")
     p.add_argument("--out",type=Path)
     a = p.parse_args()
-    checked("Auto365_V2.3_2026-11-14.md","aadc4f9b0a57d58ab2ff77f71423e8595633d622f36bfb77c45667414765b612")
+    checked("Auto365_V2.3_2026-11-14.md","70d4c1d2ec7c878c1c3fa4dd24ce47a540f1131730dcac44d2837c0663dabcc3")
     spec = json.loads(checked("grading_spec_V2.3_2026-11-14.json","62262a603fdaea47e2aa9f894916a33e5319fc275e4a2257c8ee40d3e7003b33"))
     rules = {r["id"]:r for r in spec["rules"]}
     if a.policy:
