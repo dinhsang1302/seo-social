@@ -1,6 +1,6 @@
 # Hướng dẫn theo nhiệm vụ
 
-Đây là bản lưu tài liệu cục bộ. Mỗi thư mục có guide.md thay cho SKILL.md để chỉ seo-social được đăng ký. Chạy python scripts/modules.py từ thư mục skill để kiểm 39 tệp theo SHA-256. Truyền tên để đọc hướng dẫn. Dùng bảng dưới đây để nạp đúng phần, kể cả khi không có các skill khác trên máy.
+Đây là bản lưu tài liệu cục bộ. Mỗi thư mục có guide.md thay cho SKILL.md để chỉ seo-social được đăng ký. Chạy python scripts/modules.py từ thư mục skill để kiểm 49 tệp theo SHA-256. Xem [danh mục công cụ](../tools/REGISTRY.md) cho các hướng dẫn tích hợp. Truyền tên để đọc hướng dẫn. Dùng bảng dưới đây để nạp đúng phần, kể cả khi không có các skill khác trên máy.
 
 | Khi làm | Hướng dẫn | Bằng chứng cần lưu |
 |---|---|---|

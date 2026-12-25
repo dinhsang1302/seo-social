@@ -23,3 +23,4 @@ jobs:
       - run: python scripts/test_social.py
       - run: python scripts/test_social2.py -v
       - run: python scripts/test_hardening.py -v
+      - run: python scripts/check_links.py
