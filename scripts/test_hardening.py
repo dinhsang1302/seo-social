@@ -11,6 +11,7 @@ class Hardening(unittest.TestCase):
     synthetic_report=base.Gate.synthetic_report
     review=base.Gate.review
     def fixture(self, model='Z', version='A', shown=None, extra='', second=False):
+        self.data.pop('nonfactual',None)
         a = f'{model} bản {version} 5000K'
         b = shown or a
         tail = ' và Q bản C' if second else ''

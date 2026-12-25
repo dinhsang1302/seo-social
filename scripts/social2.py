@@ -4,6 +4,7 @@ import json
 import sys
 from pathlib import Path
 
+from coverage_map import verify_scan
 from evidence import ROOT, digest, fingerprint, inspect_case, inside, load, validate
 from social_check import CHANNELS, album_assets, evaluate, need
 
@@ -40,7 +41,7 @@ def review_errors(packet, meta, writer, report):
     validate('review', report)
     need(report['token']==packet['token'], 'Phản biện khác revision hoặc nguồn đã đổi')
     need(report['reviewer'].strip().casefold()!=writer.strip().casefold(), 'Writer tự phản biện')
-    errors = []
+    errors = verify_scan(packet, report)
     for f in report['findings']:
         need(f['quote'] in packet['copies'][f['location']], 'Trích câu không khớp')
         if f['severity']=='block':

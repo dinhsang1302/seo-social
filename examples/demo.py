@@ -28,7 +28,7 @@ def demo(d):
         images.append(dict(id=i,beam=beam,file=name,hash=hashlib.sha256((d/name).read_bytes()).hexdigest()))
     save(d,'draft-T.json',dict(revision='T',source=url,page='Demo Page',group='Demo Group',
          lighting=True,verified_kelvin=[5000],order=[[1,2],[2,1]],images=images))
-    quote = 'Xe M lắp bi gầm Z bản A 5000K.'
+    quote = 'Xe M lắp bi gầm Z bản A 5000K, nhận tín hiệu pha theo xe.'
     (d/'source.txt').write_bytes(quote.encode())
     today = date.today().isoformat()
     product = dict(product='Z',version='A')
@@ -37,7 +37,9 @@ def demo(d):
                       captured=today,kind='vehicle')],
         claims=[dict(id='A1',fact=quote,**product,url=url,quote=quote,verified_on=today,
                      scope='M1',kind='vehicle',status='verified',
-                     uses=[dict(location=k,excerpt='5000K') for k in ('page','group')])]))
+                     uses=[dict(location='page',excerpt=page.split('. ')[0]+'.'),
+                           dict(location='group',excerpt=group)])],
+        nonfactual=[dict(location='page',text=page.split('. ')[1],kind='opinion')]))
 
 
 if __name__ == '__main__':

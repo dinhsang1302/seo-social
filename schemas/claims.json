@@ -46,6 +46,38 @@
       },
       "minItems": 1,
       "uniqueItems": true
+    },
+    "nonfactual": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "location",
+          "text",
+          "kind"
+        ],
+        "properties": {
+          "location": {
+            "enum": [
+              "page",
+              "group",
+              "page_comment",
+              "group_comment"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "kind": {
+            "enum": [
+              "opinion",
+              "editorial"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
     }
   },
   "$defs": {

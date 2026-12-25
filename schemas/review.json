@@ -10,7 +10,8 @@
     "checks",
     "findings",
     "claims",
-    "images"
+    "images",
+    "coverage"
   ],
   "properties": {
     "token": {
@@ -234,6 +235,44 @@
       },
       "minItems": 0,
       "uniqueItems": true
+    },
+    "coverage": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "kind",
+          "claim_ids",
+          "supported",
+          "reason"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "technical",
+              "editorial",
+              "opinion"
+            ]
+          },
+          "claim_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "supported": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "additionalProperties": false
+      }
     }
   },
   "$defs": {}

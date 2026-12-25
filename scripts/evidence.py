@@ -11,6 +11,7 @@ from jsonschema import Draft202012Validator
 from PIL import Image, ImageOps
 
 from identity import catalogue
+from coverage_map import sentence_map
 from social_check import CHANNELS, album_assets, lighting_content, need, read, snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -179,5 +180,6 @@ def inspect_case(folder, revision):
                   combo=combo, lighting=lighting,
                   sources=[dict(url=s['url'],sha256=s['sha256'],captured=s['captured']) for s in data['sources']],
                   copies=copies, claims=proof, albums=photos(folder, meta))
+    packet['sentences'] = sentence_map(data,proof,copies)
     packet['token'] = fingerprint([sig, data, packet])
     return packet, meta, data['writer']

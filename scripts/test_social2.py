@@ -31,7 +31,10 @@ class Gate(unittest.TestCase):
     def synthetic_report(self):
         packet = prepare(self.d,'T')
         checks = load(ROOT/'schemas/review.json')['properties']['checks']['required']
-        return dict(token=packet['token'],mode='native',reviewer='synthetic-only',decision='accept',
+        units=load(self.d/'blind/packet.json')['sentences']
+        coverage={s['id']:dict(kind='technical' if s['claim_ids'] else 'opinion',
+                   claim_ids=s['claim_ids'],supported=True,reason='synthetic') for s in units}
+        return dict(coverage=coverage,token=packet['token'],mode='native',reviewer='synthetic-only',decision='accept',
                     checks=dict.fromkeys(checks,'unit test'),findings=[],
                     claims=[dict(id='A1',result='confirmed',reason='unit test')],
                     images=[dict(sha256=i['hash'],beam=i['beam'],case_match='yes',
