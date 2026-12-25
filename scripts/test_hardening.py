@@ -19,12 +19,13 @@ class Hardening(unittest.TestCase):
         a = f'{model} bản {version} 5000K'
         b = shown or a
         tail = ' và Q bản C' if second else ''
-        quote = 'Xe M lắp bi gầm '+a+tail+'.'
+        need='Vì khó nhìn lề đường, '
+        quote = need+'xe M lắp bi gầm '+a+tail+'.'
         raw = quote.encode()
         (self.d/'source.txt').write_bytes(raw)
         self.data['sources'][0]['sha256']=digest(raw)
-        group='Bi gầm '+a+tail+' lắp trên xe M.'
-        page='Xe M lắp bi gầm '+b+tail+'.'
+        group=need+'bi gầm '+a+tail+' lắp trên xe M.'
+        page=need+'xe M lắp bi gầm '+b+tail+'.'
         (self.d/'page.md').write_text(page+extra,encoding='utf8')
         (self.d/'group.md').write_text(group,encoding='utf8')
         product=dict(product=model,version=version)

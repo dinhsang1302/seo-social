@@ -2,6 +2,8 @@
 
 ## Trước khi viết
 
+Trong hai câu đầu, nói rõ tình huống nào khiến việc gì khó hơn. Ví dụ khi ánh sáng tập trung ở giữa, vật cản hai bên đường có thể khó nhận ra. Chỉ dùng nếu nguồn hỗ trợ. Xe thiếu đèn gầm chưa chứng minh đèn zin yếu. Đừng viết “nhiều chủ xe gặp” nếu không có dữ liệu. Lúc kết, quay lại vật cần nhìn, thao tác hay bất tiện đã nêu. Ưu tiên “chiếu sáng tầm gần”, “nhìn rõ hai bên đường” tùy ngữ cảnh, tránh lặp “gần đầu xe”.
+
 Đọc bài nguồn và đối chiếu ảnh. Ghi riêng câu chủ xe cần được giải đáp, phần thay, phần giữ, bằng chứng, điều kiện không được suy rộng. Chọn một ý cho mỗi kênh. Tách câu hỏi biên tập với câu trích của khách. Không tự đặt lời khách hay lý do thợ chụp hình. Dùng bài có nhiều tương tác để tìm chủ đề, không lấy lượng thích làm bằng chứng cho văn phong.
 
 ## Page Auto365.vn - Trụ Sở Chính

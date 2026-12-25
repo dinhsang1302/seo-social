@@ -234,6 +234,38 @@ class Release(unittest.TestCase):
                 self.assertIn('trải nghiệm',str(check(self.d,'T')['issues']))
                 entry[field]=old
 
+    def test_pain_cannot_be_a_spec_or_an_upgrade(self):
+        from editorial import editorial_errors
+        self.fixture()
+        r=self.synthetic_report()
+        packet=load(self.d/'blind/packet.json')
+        row=next(s for s in packet['sentences'] if s['id']=='page.1')
+        for text in ('Chiếc VF 7 này chưa có đèn gầm.',
+                     'Chủ xe muốn thay đổi vùng sáng phía trước.',
+                     'Lắp bi gầm giúp dễ quan sát cả hai bên đường.',
+                     'Xe chưa có đèn gầm nên cần nâng cấp.',
+                     'Đi đường tối, bật đèn giúp dễ nhìn hai bên.',
+                     'Đèn giúp nhìn rõ vạch kẻ ở đoạn thiếu sáng.',
+                     'Đi đêm rất khó chịu.'):
+            with self.subTest(text=text):
+                row['text']=text
+                r['experience']['page']['pain']=text
+                self.assertIn('bất tiện',str(editorial_errors(packet,r)))
+
+    def test_pain_requires_an_exact_supported_excerpt(self):
+        from editorial import editorial_errors
+        self.fixture()
+        r=self.synthetic_report()
+        packet=load(self.d/'blind/packet.json')
+        row=next(s for s in packet['sentences'] if s['id']=='group.1')
+        row['text']='Khi hai bên đường thiếu sáng, rất khó nhận ra vật cản.'
+        entry=r['experience']['group']
+        entry.update(basis='use',pain='khó nhận ra vật cản')
+        self.assertFalse(editorial_errors(packet,r))
+        for quote in ('', 'khó nhìn lề đường','hai bên đường'):
+            entry['pain']=quote
+            self.assertIn('bất tiện',str(editorial_errors(packet,r)))
+
     def test_need_gate(self):
         self.fixture()
         r=self.synthetic_report()

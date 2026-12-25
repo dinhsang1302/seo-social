@@ -37,6 +37,8 @@ Sau khi qua --voice mới điền seo_detail. Mỗi dòng là [điểm nguyên, 
 
 ## Chấm riêng giọng trước khi tính tổng
 
+Kiểm tra trước khi cộng điểm. Mỗi kênh phải có experience.pain gắn với opening, claim_id và rubric.need. Nếu bỏ tên xe và trang bị mà vẫn chưa rõ bất tiện cụ thể trước nâng cấp, cho need = 0 và dừng. Không bù bằng điểm SEO, trải nghiệm sau lắp hoặc bình luận. Nhu cầu thẩm mỹ có thể là màu đèn cũ chưa hợp mắt khi có nguồn. Không bịa lỗi kỹ thuật.
+
 Sau --init, nhập seo_plan đã chuẩn bị, điền reviewer, pending, rewrites, samples, lesson, readback, warning_review, gates.natural và scores.voice cho từng kênh. Giữ điểm khác ở null. Chỉ đánh dấu từng voice_checks khi đọc liền caption và bình luận thấy đạt.
 
 - standalone_caption — ẩn album và đọc cả bình luận. Nêu trong readback điều người đọc vẫn hiểu khi đảo hoặc giảm ảnh. Chặn bài chỉ tả hình, phụ thuộc vị trí hay số lượng ảnh. Máy chỉ bắt được một số cụm từ.

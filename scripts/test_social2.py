@@ -42,7 +42,7 @@ class Gate(unittest.TestCase):
             ids=[s['id'] for s in units if s['id'].startswith(ch+'.')]
             rubric=dict.fromkeys(('need','fit','benefit','use'),ids[0])
             rubric['closing']=ids[-1]
-            experience[ch]=dict(rubric=rubric,opening=ids[0],basis='vehicle',claim_id='A1',body=ids[0],ending=ids[-1],reason='synthetic',passed=True)
+            experience[ch]=dict(rubric=rubric,opening=ids[0],pain='khó nhìn lề đường',basis='vehicle',claim_id='A1',body=ids[0],ending=ids[-1],reason='synthetic',passed=True)
         return dict(experience=experience,unsupported_claims=[],combination={},coverage=coverage,token=packet['token'],mode='native',reviewer='synthetic-only',decision='accept',
                     checks=notes,findings=[],
                     claims=[dict(id='A1',result='confirmed',reason='unit test')],
@@ -95,6 +95,15 @@ class Gate(unittest.TestCase):
         page=self.d/'page.md'
         page.write_text(page.read_text(encoding='utf8').split('. ')[0]+'.',encoding='utf8')
         self.data.pop('nonfactual')
+        prefix='Vì khó nhìn lề đường, '
+        for use in self.data['claims'][0]['uses']:
+            path=self.d/(use['location']+'.md')
+            use['excerpt']=prefix+use['excerpt']
+            path.write_text(prefix+path.read_text(encoding='utf8'),encoding='utf8')
+        claim=self.data['claims'][0]
+        claim['fact']=claim['quote']=prefix+claim['quote']
+        (self.d/'source.txt').write_bytes(claim['quote'].encode())
+        self.data['sources'][0]['sha256']=digest(claim['quote'].encode())
         save(self.d,'claims.json',self.data)
         r=self.synthetic_report()
         r['mode']='human'

@@ -352,6 +352,7 @@
           "reason",
           "passed",
           "opening",
+          "pain",
           "basis",
           "claim_id",
           "rubric"
@@ -371,6 +372,10 @@
           },
           "passed": {
             "type": "boolean"
+          },
+          "pain": {
+            "type": "string",
+            "description": "Trích nguyên văn bất tiện trong câu opening, để trống khi thiếu và chặn duyệt."
           },
           "opening": {
             "type": "string",

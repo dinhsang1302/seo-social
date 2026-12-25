@@ -21,6 +21,29 @@ def workshop_ending(sentences):
                 and re.search(r'\b(?:kiểm tra|so sánh|phân biệt|giữ nguyên cos|tắt và bật|bật tắt|cùng một điểm)\b',tail))
 
 
+def concrete_pain(sentence, quote, lighting):
+    """Reject stock-only openings. The blind reviewer still checks meaning and evidence."""
+    if not quote or quote not in sentence:
+        return False
+    text=norm(quote)
+    if len(text.split())<4:
+        return False
+    if not lighting:
+        return True
+    difficulty=re.search(
+        r'\b(?:khó|không rõ|không thấy|không nhìn|không đủ|chưa đủ|chưa rõ|chưa hợp|'
+        r'không hợp|không thích|không đáp ứng|hạn chế|bị khuất|thiếu sáng|thiếu ánh sáng|'
+        r'mờ|bị tối|còn tối|chói|lóa|loá|mỏi|nhòe|nhoè|kém|bất tiện|phải nheo|phải bật|'
+        r'không quen|bị che|lẫn vào|không phân biệt|không nhận ra)\b', text)
+    task=re.search(
+        r'\b(?:nhìn|thấy|nhận ra|nhận diện|phân biệt|quan sát|canh|ước lượng|xác định|'
+        r'vạch|vật cản|chướng ngại|lề|tầm nhìn|hai bên|làn đường|mắt|màu|ánh vàng|'
+        r'ánh sáng vàng|ánh sáng trắng|thao tác|công tắc|bật tắt)\b', text)
+    if re.search(r'\b(?:giúp|dễ nhìn|dễ quan sát|dễ nhận ra)\b',text) and not re.search(r'\bkhó\b',text):
+        return False
+    return bool(difficulty and task)
+
+
 def editorial_errors(packet,report):
     errors=['Thiếu căn cứ: '+x for x in report['unsupported_claims']]
     notes=report['checks']
@@ -43,6 +66,9 @@ def editorial_errors(packet,report):
         if workshop_ending([row['text'] for row in rows if row['id'] in ids]):
             errors.append(ch+': kết bằng kiểm tra tại xưởng, cần trải nghiệm sử dụng')
         opening=evaluation['opening']
+        sentence=next((row['text'] for row in rows if row['id']==opening),'')
+        if opening not in ids[:2] or not concrete_pain(sentence,evaluation.get('pain','').strip(),packet['lighting']):
+            errors.append(ch+': thiếu trích dẫn bất tiện cụ thể trong hai câu đầu')
         cid=evaluation['claim_id']
         source=next((c for c in packet['claims'] if c['id']==cid),None)
         if (opening not in ids[:2] or evaluation['basis']=='missing'
