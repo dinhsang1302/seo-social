@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "token",
+    "reviewer",
+    "mode",
+    "decision",
+    "checks",
+    "findings",
+    "claims",
+    "images"
+  ],
+  "properties": {
+    "token": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reviewer": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "mode": {
+      "enum": [
+        "native",
+        "human"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "accept",
+        "reject"
+      ]
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ai",
+        "story",
+        "lecturing",
+        "transitions",
+        "stuffing",
+        "value",
+        "photo_caption",
+        "ending",
+        "distinct",
+        "industry",
+        "combo",
+        "technical",
+        "seo",
+        "aeo",
+        "geo"
+      ],
+      "properties": {
+        "ai": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "story": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "lecturing": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "transitions": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "stuffing": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "photo_caption": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "ending": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "distinct": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "industry": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "combo": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "technical": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "seo": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "aeo": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "geo": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "location",
+          "quote",
+          "reason",
+          "severity"
+        ],
+        "properties": {
+          "location": {
+            "enum": [
+              "page",
+              "group",
+              "page_comment",
+              "group_comment"
+            ]
+          },
+          "quote": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "severity": {
+            "enum": [
+              "block",
+              "note"
+            ]
+          }
+        }
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "result",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "result": {
+            "enum": [
+              "confirmed",
+              "uncertain",
+              "wrong"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sha256",
+          "beam",
+          "case_match",
+          "conditions",
+          "observation"
+        ],
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "beam": {
+            "enum": [
+              "cos",
+              "pha",
+              "other",
+              "unknown"
+            ]
+          },
+          "case_match": {
+            "enum": [
+              "yes",
+              "no",
+              "unknown"
+            ]
+          },
+          "conditions": {
+            "enum": [
+              "same",
+              "different",
+              "unknown",
+              "na"
+            ]
+          },
+          "observation": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "$defs": {}
+}
