@@ -10,7 +10,7 @@ from assurance import (assurance, host_handoff, NOT_REVIEWED, DECLARED_ONLY,
 from coverage_map import verify_scan
 from editorial import editorial_errors, score_errors
 from evidence import ROOT, digest, fingerprint, inspect_case, inside, load, validate
-from social_check import CHANNELS, album_assets, evaluate, need
+from social_check import MAX, SEO, CHANNELS, album_assets, evaluate, need
 
 MISSING = 'CHƯA PHẢN BIỆN ĐỘC LẬP'
 
@@ -165,6 +165,43 @@ def check(folder, revision, final=False, *, policy=None, host_reply=None):
     return dict(result, status=legacy['status'], eligible=ready, issues=legacy['issues'], self_check=legacy)
 
 
+def review_summary(folder,packet,meta,result):
+    lines=['# Bản nháp '+packet['revision'],'**Cần chủ tài khoản duyệt trước khi đăng.**',
+           result['status']+' · '+result['policy']+' · '+result['assurance'],
+           'Đủ trình duyệt' if result['eligible'] else 'CHƯA đủ trình duyệt']
+    if 'reviewer' in result:
+        report=load(folder/'independent.json')
+        lines.extend(['','## Phản biện', report['decision'],report['checks']['value'],
+                      report['checks']['distinct'],report['checks']['combo']])
+        lines.extend('- '+f['quote']+' — '+f['reason'] for f in report['findings'])
+    lines.extend('- '+x for x in result['issues'])
+    form=load(folder/'social-review.json') if 'self_check' in result else {}
+    assets=album_assets(meta)
+    for ch,order in zip(CHANNELS,meta['order']):
+        lines.extend(['','## '+ch.title(),'',
+                      packet['copies'][ch],'','### Bình luận','',packet['copies'][ch+'_comment'],
+                      '','### Album',''])
+        for i,key in enumerate(order,1):
+            a=assets[key]
+            lines.append(f"{i}. ID {key} — "+(a.get('role') or a.get('beam') or 'Chưa ghi vai trò'))
+        if form:
+            item=form['channels'][ch]
+            lines.extend(['','### Tự chấm '+str(result['self_check']['totals'][ch])+'/100','',
+                          '| Mục | Điểm | Căn cứ |','|---|---:|---|'])
+            for name,cap in [('scores',MAX),('seo_detail',SEO)]:
+                for key,limit in cap.items():
+                    pts,note=item[name][key]
+                    label=('SEO · ' if name=='seo_detail' else '')+key
+                    lines.append(f'| {label} | {pts}/{limit} | '+note.replace('|','/').replace('\n',' ')+' |')
+        else:
+            lines.append('Chưa chốt điểm.')
+    lines.extend(['','## Đã sửa',*(form.get('rewrites') or ['Chưa ghi nhận']),
+                  '','## Chờ xác minh'])
+    pending=[c['id']+' — '+c['fact'] for c in load(folder/'claims.json')['claims'] if c['status']!='verified']
+    lines.extend('- '+x for x in (pending+form.get('pending',[]) or ['Không có mục ghi nhận']))
+    return '\n'.join(lines)+'\n'
+
+
 def export_draft(folder, revision, *, policy=None, host_reply=None):
     """Package only selected assets, public copy and a private decision summary."""
     locked=revision_policy(folder,policy)
@@ -187,6 +224,8 @@ def export_draft(folder, revision, *, policy=None, host_reply=None):
                 z.writestr(f'{ch}/{index:02}'+path.suffix.lower(),data)
         summary=dict(result,revision=revision,destinations=packet['destinations'],
                      notice='Chỉ là bản nháp, cần chủ tài khoản duyệt trước khi đăng')
+        if (folder/'blind/packet.json').exists():
+            z.writestr('review-summary.md',review_summary(folder,packet,meta,result))
         z.writestr('decision.json',json.dumps(summary,ensure_ascii=False,indent=2))
     return dict(result,draft=str(target))
 
