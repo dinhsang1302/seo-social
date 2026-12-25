@@ -25,7 +25,10 @@ def benchmark(path, predictions=None):
     need(all(v in labels for v in guesses.values()), 'Nhãn không hợp lệ')
     errors = [v['id'] for k,v in blind.items() if guesses[k]!=v['label']]
     matrix = Counter(v['label']+' -> '+guesses[k] for k,v in blind.items())
-    return dict(origin=origin, total=len(samples), correct=len(samples)-len(errors),
+    counts=Counter(v['label'] for v in blind.values())
+    by_label={label:dict(samples=counts[label],correct=matrix[label+' -> '+label] if counts[label] else None)
+              for label in labels}
+    return dict(origin=origin, by_label=by_label, total=len(samples), correct=len(samples)-len(errors),
                 errors=errors, confusion=dict(matrix))
 
 

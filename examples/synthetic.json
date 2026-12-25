@@ -54,5 +54,21 @@
     "context": "Page Auto365 Trụ Sở Chính. Xe M lắp Z bản A 5000K cố định. Bi gầm lên pha cùng đèn chính. Không có phép đo.",
     "origin": "synthetic",
     "basis": "Ví dụ kiểm thử giả lập"
+  },
+  {
+    "id": "demo-8",
+    "text": "Xe M lắp Z bản B 5000K.",
+    "label": "version",
+    "context": "Page Auto365 Trụ Sở Chính. Xe M lắp Z bản A 5000K cố định. Bi gầm lên pha cùng đèn chính. Không có phép đo.",
+    "origin": "synthetic",
+    "basis": "Ví dụ kiểm thử giả lập"
+  },
+  {
+    "id": "demo-9",
+    "text": "Xe M lắp đèn Z và Q. Z có thấu kính. Q đặt ở cản.",
+    "label": "combo",
+    "context": "Yêu cầu giải thích trải nghiệm kết hợp hai đèn. Z có thấu kính, Q đặt ở cản. Xe M dùng đồng thời Z và Q.",
+    "origin": "synthetic",
+    "basis": "Ví dụ kiểm thử giả lập"
   }
 ]

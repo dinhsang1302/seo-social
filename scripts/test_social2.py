@@ -216,7 +216,7 @@ class Gate(unittest.TestCase):
     def test_benchmark(self):
         path=ROOT/'examples/synthetic.json'
         samples=benchmark(path)
-        self.assertEqual(len(samples),7)
+        self.assertEqual(len(samples),9)
         self.assertNotIn('label',str(samples))
         save(self.d,'guesses.json',dict.fromkeys(samples,'pass'))
         self.assertEqual(benchmark(path,self.d/'guesses.json')['correct'],1)

@@ -33,7 +33,9 @@
           "brand",
           "low_value",
           "stuffing",
-          "missing_evidence"
+          "missing_evidence",
+          "version",
+          "combo"
         ]
       },
       "origin": {
