@@ -37,6 +37,8 @@ Sau khi qua --voice mới điền seo_detail. Mỗi dòng là [điểm nguyên, 
 
 ## Chấm riêng giọng trước khi tính tổng
 
+Kiểm tra cả hai kênh và bình luận. Với fit, yêu cầu nối nhu cầu với quyết định nâng cấp. Với benefit và use, yêu cầu tác dụng cụ thể trong lúc dùng xe. Nếu chỉ có hiện trạng dẫn sang quyết định của xưởng hoặc cấu tạo thay cho trải nghiệm, cho mục tương ứng 0 và sửa trước khi cộng điểm. Không thưởng thêm cho số chip, hình dạng chóa hay công suất. Giữ tên mẫu, phiên bản, nhiệt màu và chế độ có ích. Với Group, giải thích lý do cần chi tiết kỹ thuật bị cảnh báo trong warning_review.
+
 Kiểm tra trước khi cộng điểm. Mỗi kênh phải có experience.pain gắn với opening, claim_id và rubric.need. Nếu bỏ tên xe và trang bị mà vẫn chưa rõ bất tiện cụ thể trước nâng cấp, cho need = 0 và dừng. Không bù bằng điểm SEO, trải nghiệm sau lắp hoặc bình luận. Nhu cầu thẩm mỹ có thể là màu đèn cũ chưa hợp mắt khi có nguồn. Không bịa lỗi kỹ thuật.
 
 Sau --init, nhập seo_plan đã chuẩn bị, điền reviewer, pending, rewrites, samples, lesson, readback, warning_review, gates.natural và scores.voice cho từng kênh. Giữ điểm khác ở null. Chỉ đánh dấu từng voice_checks khi đọc liền caption và bình luận thấy đạt.

@@ -266,6 +266,39 @@ class Release(unittest.TestCase):
             entry['pain']=quote
             self.assertIn('bất tiện',str(editorial_errors(packet,r)))
 
+    def test_equipment_is_not_the_reason_to_upgrade(self):
+        from editorial import editorial_errors
+        self.fixture()
+        r=self.synthetic_report()
+        packet=load(self.d/'blind/packet.json')
+        row=next(s for s in packet['sentences'] if s['id']=='page.1')
+        pain='Đi đêm khó nhìn sát lề'
+        r['experience']['page']['pain']=pain
+        for tail in ['xe chưa có đèn gầm nên Auto365 Trụ Sở Chính lắp thêm bi.',
+                     'xe chưa có đèn gầm vì vậy xưởng bổ sung đèn.',
+                     'mỗi bi dùng 6 chip LED kết hợp với chóa phản xạ để trải sáng sang hai bên.']:
+            row['text']=pain+', '+tail
+            with self.subTest(tail=tail):
+                self.assertTrue(editorial_errors(packet,r))
+        row['text']=pain+', chủ xe chọn lắp bi gầm 5500K để dễ nhận ra vật cản.'
+        self.assertFalse(editorial_errors(packet,r))
+
+    def test_useful_detail_vs_parts_list(self):
+        from social_check import scan_voice
+        note,block=scan_voice('Mỗi bi dùng 6 chip LED.', 'group')
+        self.assertTrue(note)
+        self.assertFalse(block)
+        self.assertTrue(scan_voice('Mỗi bi dùng 6 chip LED và chóa phản xạ.', 'group')[1])
+        for caption in ['Mỗi bi dùng 6 chip LED kết hợp với chóa phản xạ.',
+                        'Đèn dùng ba mắt trợ pha tạo hình elip.',
+                        'Xe chưa có đèn gầm nên xưởng lắp thêm bi.']:
+            self.assertTrue(scan_voice(caption)[1])
+        for caption in ['Cặp F10 Turbo V2 bản 5500K cho ánh sáng trắng.',
+                        'Tâm pha 5000K, cos 5500K.',
+                        'Chủ xe chọn lắp thêm bi gầm để dễ quan sát hai bên đường.',
+                        'Chuyển sang pha, đèn gầm lên pha cùng đèn nguyên bản.']:
+            self.assertFalse(scan_voice(caption)[1])
+
     def test_need_gate(self):
         self.fixture()
         r=self.synthetic_report()

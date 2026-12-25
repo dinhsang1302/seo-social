@@ -54,11 +54,27 @@ def handover_ending(text):
     return bool(re.search(r'\b(?:nên|nhớ|đừng quên|hãy)\b.{0,45}\b(?:kiểm tra|xem|thử)\b.{0,45}\b(?:nhận xe|bàn giao)\b', ending, re.I))
 
 
-def scan_voice(text):
+def lighting_copy_issues(text, channel):
+    """Catch common shortcuts. Reviewers still verify the owner's need and the benefit."""
+    clean=' '.join(re.sub(r'https?://\S+', '', text.casefold()).split())
+    notes,blocks=[],[]
+    if re.search(r'\b(?:chưa|không) (?:có|được trang bị|trang bị) (?:sẵn )?(?:đèn|bi) gầm'
+                 r'(?: nguyên bản)?[, ]+(?:nên|vì vậy|do đó|thế nên)\b[^.!?;]{0,65}'
+                 r'\b(?:lắp|gắn|bổ sung|nâng cấp|trang bị)\b',clean):
+        blocks.append('Nối giải pháp với nhu cầu sử dụng, không lấy thiếu trang bị làm lý do duy nhất')
+    parts=re.findall(r'\b(?:(?:\d+|một|hai|ba|bốn|sáu|chín) (?:chip led|mắt trợ pha|nhân led)'
+                     r'|flip chip|chóa phản xạ|(?:hình|dạng) (?:elip|ellipse)|\d+\s*lm)\b',clean)
+    if parts:
+        target=blocks if channel=='page' or len(parts)>1 else notes
+        target.append('Rà chi tiết cấu tạo ('+', '.join(parts)+'). Ưu tiên thao tác và lợi ích khi lái xe')
+    return notes,blocks
+
+
+def scan_voice(text, channel='page'):
     clean = re.sub(r'https?://\S+|#\w+', '', text.lower())
     sentences = [re.findall(r'\w+', s) for s in re.split(r'[.!?…\n]+', clean)]
     sentences = [s for s in sentences if s]
-    notes, blocks = [], []
+    notes, blocks = lighting_copy_issues(text,channel)
     if re.search(r'\b(?:mặt|phần) đường'
                  r'(?: (?:ngay|phía|trước|sau|đầu|xe|hai|bên|gần|sát|giờ|đã|trở nên)){0,7}'
                  r' sáng (?:trắng|vàng)\b', ' '.join(clean.split())):
@@ -147,7 +163,7 @@ def snapshot(folder, revision):
             issues.append(ch+': bỏ giá, chi phí và VAT trong bài và bình luận')
         if handover_ending(text):
             issues.append(ch+': kết bài thành lời dặn nhận xe')
-        notes, blocks = scan_voice(text+'\n'+comment)
+        notes, blocks = scan_voice(text+'\n'+comment,ch)
         warnings[ch].extend(notes)
         issues.extend(ch+': '+b for b in blocks)
         if ch == 'page' and re.search(r'\b(bên em|nếu anh|anh gửi em)\b', text+'\n'+comment, re.I):

@@ -27,7 +27,7 @@ Làm theo [hướng dẫn 2.0](references/social2.md) từ thư mục skill, dù
 
 Sau khi xác định cấu hình từ bài xe, mở trang sản phẩm trên auto365.vn cho từng mã đã lắp, đọc mô tả, công nghệ, thông số và phiên bản. Đối chiếu trang hãng khi cần. Ghi URL và mục nguồn cho từng đặc tính. Khi không mở được, dùng bản lưu đúng mã và ghi rõ giới hạn. Thiếu nguồn thì báo và bỏ đặc tính chưa xác minh.
 
-Lấy đặc tính hữu ích trên trang sản phẩm làm nội dung chính, viết lại bằng lời tự nhiên gắn với vị trí, vai trò cụ thể trên xe. Ví dụ với đèn, nêu cấu tạo tạo vùng sáng cos, pha hay phần gầm và tác dụng tương ứng. Bài xe xác nhận đã lắp gì, phiên bản nào và kết quả nào có bằng chứng. Không tả cảnh trong ảnh, không kể tán cây, chân tường hay biển báo. Không biến lời hãng thành số đo trên xe. Không chép quảng cáo hay bê các phiên bản khác. Giữ link ca xe ở bình luận, link sản phẩm trong phần kiểm nguồn.
+Lấy đặc tính hữu ích trên trang sản phẩm làm nội dung chính, viết lại bằng lời tự nhiên gắn với vị trí, vai trò cụ thể trên xe. Ưu tiên lý do chủ xe chọn nâng cấp, rồi giải thích khi sử dụng sẽ nhìn thấy gì, thao tác ra sao. Xe thiếu trang bị chỉ là hiện trạng. Với đèn, ưu tiên cách dùng cos, pha và vai trò đèn gầm. Page bỏ chi tiết bên trong như số chip, chóa và hình dạng tâm sáng. Group chỉ giữ chi tiết cần để hiểu cách dùng. Không ép câu “theo nhu cầu chủ xe” khi chưa có căn cứ. Bài xe xác nhận đã lắp gì, phiên bản nào và kết quả nào có bằng chứng. Không tả cảnh trong ảnh, không kể tán cây, chân tường hay biển báo. Không biến lời hãng thành số đo trên xe. Không chép quảng cáo hay bê các phiên bản khác. Giữ link ca xe ở bình luận, link sản phẩm trong phần kiểm nguồn.
 
 ## Diễn đạt kỹ thuật sau lắp đặt
 

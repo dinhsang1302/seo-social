@@ -56,7 +56,7 @@ Gọi màu của ánh sáng, rồi nói rõ nhìn thấy gì khi dùng xe. Với
 
 Ví dụ [bi gầm trên VF 7 Plus](https://auto365.vn/vinfast-vf-7-plus-2025-lap-den-quantum-x-v2-va-f10-turbo-v2) theo [đặc tính F10 Turbo V2](https://auto365.vn/den-bi-gam-x-light-f10-turbo-v2).
 
-> Chiếc VF 7 Plus này chưa có đèn gầm. Auto365 Trụ Sở Chính lắp thêm cặp X-Light F10 Turbo V2 bản 4300K, cho ánh sáng vàng nắng. Đi qua đoạn đường ít đèn, bật thêm bi gầm sẽ dễ quan sát hai bên đường ngay gần đầu xe.
+> Đi đêm, nếu ánh sáng chỉ tập trung ở giữa làn thì vật cản sát lề rất khó thấy. Chủ chiếc VF 7 Plus muốn thay đổi vùng sáng phía trước nên chọn nâng cấp cả đèn chính và đèn gầm. Khi bật cùng đèn cos, cặp X-Light F10 Turbo V2 bản 4300K bổ sung ánh sáng vàng nắng ở tầm gần, giúp dễ quan sát hai bên đường.
 
 ## Mẫu đèn cho Group
 
@@ -70,7 +70,7 @@ Ví dụ [bi gầm trên VF 7 Plus](https://auto365.vn/vinfast-vf-7-plus-2025-la
 
 [Review Morimoto trên OTOFUN](https://www.otofun.net.vn/threads/review-den-gam-led-morimoto-va-vai-y-kien-ve-viec-bao-duong-xe.916218/) nói rõ vùng cần bổ sung ánh sáng. Khi viết cho thiết bị khác, chỉ học cách chọn chi tiết. Ví dụ [bi pha trên VF 7 Plus](https://auto365.vn/vinfast-vf-7-plus-2025-lap-den-quantum-x-v2-va-f10-turbo-v2) theo [cấu tạo Quantum X V2](https://auto365.vn/den-bi-led-x-light-quantum-x-v2).
 
-> Bật cos, cặp X-Light Quantum X V2 trên chiếc VF 7 Plus này cho ánh sáng trắng với nhiệt màu 5500K. Khi chuyển sang pha, ba mắt trợ pha tạo vùng sáng hình elip nằm ngang. Nhờ vậy, trên những đoạn đường vắng, người lái có thể nhìn xa mà vẫn bao quát được hai bên làn đường.
+> Khi đèn chiếu xa nhưng vùng sáng quá hẹp, hai bên đường vẫn khó quan sát. Trên chiếc VF 7 Plus này, cos của Quantum X V2 cho ánh sáng trắng 5500K. Khi chuyển sang pha, ánh sáng vẫn trải rộng sang hai bên nên lúc nhìn xa vẫn có thể bao quát cả làn đường.
 
 ## Cách viết cần tránh
 

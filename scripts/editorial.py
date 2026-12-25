@@ -2,7 +2,7 @@
 import re
 from collections import Counter
 from identity import norm
-from social_check import CHANNELS, DEPTH_KEYS
+from social_check import CHANNELS, DEPTH_KEYS, lighting_copy_issues
 
 
 def repetitive(notes):
@@ -58,6 +58,11 @@ def editorial_errors(packet,report):
     for ch in CHANNELS:
         evaluation=report['experience'][ch]
         ids=[row['id'] for row in rows if row['id'].startswith(ch+'.')]
+        if packet['lighting']:
+            for row in rows:
+                if row['id'].startswith((ch+'.',ch+'_comment.')):
+                    _,blocks=lighting_copy_issues(row['text'],ch)
+                    errors.extend(row['id']+' '+msg for msg in blocks)
         refs=evaluation['rubric']
         if (refs['need']!=evaluation['opening'] or refs['closing']!=evaluation['ending']
                 or any(i not in ids or not report['coverage'][i]['supported']
