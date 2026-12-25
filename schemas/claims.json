@@ -111,6 +111,10 @@
             "accessory",
             "comparison"
           ]
+        },
+        "accessory_of": {
+          "type": "string",
+          "pattern": "\\S"
         }
       }
     },
