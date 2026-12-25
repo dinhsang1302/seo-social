@@ -8,6 +8,7 @@ from pathlib import Path
 from assurance import (assurance, host_handoff, NOT_REVIEWED, DECLARED_ONLY,
                        UNVERIFIED, HOST_OBSERVED, SIGNED_HUMAN, VERIFIED_NATIVE)
 from coverage_map import verify_scan
+from editorial import editorial_errors, score_errors
 from evidence import ROOT, digest, fingerprint, inspect_case, inside, load, validate
 from social_check import CHANNELS, album_assets, evaluate, need
 
@@ -63,7 +64,7 @@ def review_errors(packet, meta, writer, report):
     validate('review', report)
     need(report['token']==packet['token'], 'Phản biện khác revision hoặc nguồn đã đổi')
     need(report['reviewer'].strip().casefold()!=writer.strip().casefold(), 'Writer tự phản biện')
-    errors = verify_scan(packet, report)
+    errors = verify_scan(packet, report) + editorial_errors(packet,report)
     checks={v.strip().casefold() for v in report['checks'].values()}
     if len(checks)<len(report['checks'])//2:
         errors.append('Nhận xét lặp lại thay cho đối chiếu từng tiêu chí')
@@ -157,6 +158,9 @@ def check(folder, revision, final=False, *, policy=None, host_reply=None):
     reasons=[v[1].strip().casefold() for a in form['channels'].values() for v in a['scores'].values()]
     if len(set(reasons))<len(reasons)//2:
         return dict(result,issues=['Căn cứ điểm lặp lại, cần giải thích riêng từng tiêu chí'])
+    issues=score_errors(packet,form)
+    if issues:
+        return dict(result,issues=issues)
     ready=legacy['status']=='ĐỦ TRÌNH DUYỆT'
     return dict(result, status=legacy['status'], eligible=ready, issues=legacy['issues'], self_check=legacy)
 

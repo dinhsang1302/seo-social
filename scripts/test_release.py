@@ -140,6 +140,46 @@ class Release(unittest.TestCase):
         save(self.d,'independent.json',r)
         self.assertEqual(check(self.d,'T')['status'],'CẦN SỬA')
 
+    def test_open_claim(self):
+        self.fixture()
+        r=self.synthetic_report()
+        r['unsupported_claims']=['page.1, thiếu bằng chứng']
+        save(self.d,'independent.json',r)
+        self.assertIn('Thiếu căn cứ',str(check(self.d,'T')['issues']))
+
+    def test_combo_grounding(self):
+        from editorial import editorial_errors
+        self.fixture()
+        r=self.synthetic_report()
+        packet=load(self.d/'blind/packet.json')
+        packet['combo']=True
+        packet['products'].append(dict(product='Q',version='C'))
+        packet['claims'].append(dict(id='A2',product='Q'))
+        self.assertTrue(editorial_errors(packet,r))
+        for ch in ('page','group'):
+            quote='Khi vào cua, Z rọi trước và Q soi lề giúp nhìn sát mép.'
+            packet['copies'][ch]=quote
+            packet['sentences'].append(dict(id=ch+'.2',text=quote,claim_ids=['A1','A2']))
+            r['combination'][ch]=dict(quote=quote,situation='Khi vào cua',benefit='giúp nhìn sát mép',
+                roles={'Z':'rọi trước','Q':'soi lề'},claim_ids=['A1','A2'])
+        self.assertFalse(editorial_errors(packet,r))
+        r['combination']['page']['claim_ids'].pop()
+        self.assertTrue(editorial_errors(packet,r))
+
+    def test_policy_mutation(self):
+        self.fixture()
+        prepare(self.d,'T',policy='strict')
+        path=self.d/'blind/packet.json'
+        packet=load(path)
+        packet['requested_policy']='standard'
+        save(path.parent,path.name,packet)
+        with self.assertRaises(ValueError):
+            check(self.d,'T')
+        del packet['requested_policy']
+        save(path.parent,path.name,packet)
+        with self.assertRaisesRegex(ValueError,'revision mới'):
+            check(self.d,'T')
+
     def test_summary(self):
         self.fixture()
         prepare(self.d,'T')

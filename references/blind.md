@@ -7,6 +7,14 @@
 
 Mỗi lỗi văn bản ghi findings với trích đoạn nguyên văn, vị trí, lý do, mức block nếu cần sửa hoặc note nếu chỉ góp ý. Đối chiếu từng ID với nguồn, không tin nhãn. Thiếu chứng cứ thì uncertain. Không bịa lỗi. Với từng hash duy nhất, mở ảnh, xét thứ tự và sự phù hợp cả hai kênh, quyền riêng tư, đúng xe, đúng ca. Mô tả dấu hiệu trực quan, đối chiếu nguồn ảnh. Phân biệt cos và pha theo phân bố sáng, so điều kiện chụp, không suy từ tên tệp hay thứ tự. Không đủ căn cứ ghi unknown. Từ chối nếu sai hoặc thiếu bằng chứng nghiêm trọng. Trả decision trước mọi trao đổi với Writer.
 
+## Kiểm tra ngoài sổ
+
+Trước khi đối chiếu sổ, tự liệt kê từng mệnh đề, tên thương mại kể cả tên không có số, phụ kiện thuộc món nào và tiền giả định trong câu hỏi. Kiểm phủ định, điều kiện đo, phạm vi xe và lợi ích suy diễn. Ghi unsupported_claims là mảng chuỗi gồm vị trí, nguyên văn và lý do với từng ý thiếu căn cứ, rỗng nếu đủ. Dùng findings block tương ứng. Không bỏ sót vế vì vế khác có nguồn. Câu giao lưu thuần túy không cần bằng chứng.
+
+Trong checks, technical nêu ít nhất một Claim ID cụ thể, value và aeo mỗi mục dẫn mã câu như page.2 hoặc group.3 để giải thích giá trị và câu trả lời. seo nêu truy vấn và ý định, geo nêu nguồn. Thử đổi tên xe, bỏ câu khẩu hiệu, so hai bài sau khi ẩn đại từ. Chặn lời quảng cáo rỗng, giả khách, tư vấn inbox, nhồi từ đồng nghĩa, kết thừa, bài chỉ liệt kê hoặc thiếu ích lợi. Không bắt buộc có lỗi.
+
+Ghi combination là {} với bài đơn. Với combo, mỗi kênh page và group có quote nguyên văn liên tục (có thể nhiều câu), situation và benefit là hai đoạn khác nhau trích nguyên văn trong quote thể hiện hoàn cảnh và giá trị phối hợp. roles là object khóa đúng tên product của mỗi món installed, giá trị giải thích vai trò. claim_ids liệt kê chứng cứ từng món liên kết với đoạn đó. Nếu chỉ liệt kê, từ chối và để trống kênh thiếu.
+
 ## Trả phiếu native trong phiên đang chạy
 
 Chỉ khi điều phối viên vừa giao riêng lượt đọc mù này, tạo mã tạm bằng secrets.token_hex(32). Trường return_commitment là SHA-256 dạng hex của chuỗi mã ASCII. Lưu phiếu UTF-8 hoàn chỉnh vào independent.json tại đường dẫn được giao. Gửi riêng cho điều phối viên một dòng gồm ID reviewer không có khoảng trắng, mã tạm và SHA-256 dạng hex của byte tệp vừa ghi, cách nhau bằng dấu cách. Không ghi dòng trả về trong hồ sơ. Đây là cách đối chiếu kết quả giữa hai kênh, không phải chứng thực của nền tảng. Không tự chấm điểm. Không nhận xét chung chung lặp lại cho nhiều mục.

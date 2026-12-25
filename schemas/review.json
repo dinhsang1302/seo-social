@@ -11,7 +11,9 @@
     "findings",
     "claims",
     "images",
-    "coverage"
+    "coverage",
+    "unsupported_claims",
+    "combination"
   ],
   "properties": {
     "token": {
@@ -277,6 +279,62 @@
     "return_commitment": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "unsupported_claims": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "combination": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "page",
+          "group"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "quote",
+          "situation",
+          "benefit",
+          "roles",
+          "claim_ids"
+        ],
+        "properties": {
+          "quote": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "situation": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "benefit": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "roles": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "claim_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
     }
   },
   "$defs": {}

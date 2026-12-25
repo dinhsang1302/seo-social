@@ -1,0 +1,58 @@
+"""Structural checks for grounded editorial judgements, never an AI score."""
+import re
+from collections import Counter
+from identity import norm
+from social_check import CHANNELS
+
+
+def repetitive(notes):
+    stems=Counter(' '.join(norm(t).split()[:4]) for t in notes)
+    return max(stems.values(),default=0)>len(notes)/2
+
+
+def cites(note,ids):
+    return any(re.search(r'(?<!\w)'+re.escape(i)+r'(?!\w)',note,re.I) for i in ids)
+
+
+def editorial_errors(packet,report):
+    errors=['Thiếu căn cứ: '+x for x in report['unsupported_claims']]
+    notes=report['checks']
+    rows=packet['sentences']
+    if repetitive(notes.values()):
+        errors.append('Nhận xét rập khuôn')
+    if not cites(notes['technical'],[c['id'] for c in packet['claims']]):
+        errors.append('technical thiếu Claim ID')
+    for k in ('value','aeo'):
+        if not cites(notes[k],[r['id'] for r in rows]):
+            errors.append(k+' thiếu mã câu')
+    combo=report['combination']
+    if set(combo)!=(set(CHANNELS) if packet['combo'] else set()):
+        errors.append('Thiếu hoặc sai phản biện combo từng kênh')
+    products={p['product'] for p in packet['products'] if p.get('role','installed')=='installed'}
+    for ch,r in combo.items():
+        quote=r['quote']
+        ids={i for row in rows if row['id'].startswith(ch+'.') and
+             (row['text'] in quote or quote in row['text']) for i in row['claim_ids']}
+        refs=set(r['claim_ids'])
+        supported={c['product'] for c in packet['claims'] if c['id'] in refs}
+        if (quote not in packet['copies'][ch] or not refs<=ids or not products<=supported
+                or set(r['roles'])!=products or len(set(r['roles'].values()))!=len(products)
+                or r['situation'] not in quote or r['benefit'] not in quote
+                or r['situation']==r['benefit']):
+            errors.append(ch+': cần vai trò, tình huống và lợi ích combo có nguồn')
+    return errors
+
+
+def score_errors(packet,form):
+    errors=[]
+    for ch,item in form['channels'].items():
+        scores=item['scores']
+        claims={i for r in packet['sentences'] if r['id'].startswith(ch+'.') for i in r['claim_ids']}
+        photos={str(a['id']) for a in packet['albums'] if a['channel']==ch}
+        if not cites(scores['facts'][1],claims):
+            errors.append(ch+': facts thiếu Claim ID')
+        if not cites(scores['images'][1],photos):
+            errors.append(ch+': images thiếu ID ảnh')
+        if repetitive([v[1] for v in scores.values()]):
+            errors.append(ch+': căn cứ điểm rập khuôn')
+    return errors

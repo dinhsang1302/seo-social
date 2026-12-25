@@ -147,6 +147,8 @@ class Standalone(unittest.TestCase):
             for n,v in a['scores'].items():
                 if n!='voice':
                     v[1]=ch+' fixture '+n
+            a['scores']['facts'][1]='A1 đúng xe '+a['seo_plan']['angle']
+            a['scores']['images'][1]='Ảnh 1 cos, 2 pha '+a['seo_plan']['angle']
         save(self.d,'social-review.json',form)
         self.assertFalse(check(self.d,'T',True,policy='strict',host_reply=reply)['eligible'])
         self.assertFalse(check(self.d,'T',True)['eligible'])
