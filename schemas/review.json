@@ -350,7 +350,10 @@
           "body",
           "ending",
           "reason",
-          "passed"
+          "passed",
+          "opening",
+          "basis",
+          "claim_id"
         ],
         "properties": {
           "body": {
@@ -367,6 +370,22 @@
           },
           "passed": {
             "type": "boolean"
+          },
+          "opening": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "basis": {
+            "enum": [
+              "owner",
+              "vehicle",
+              "use",
+              "missing"
+            ]
+          },
+          "claim_id": {
+            "type": "string",
+            "pattern": "\\S"
           }
         }
       },

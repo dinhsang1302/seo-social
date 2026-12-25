@@ -233,6 +233,31 @@ class Release(unittest.TestCase):
                 self.assertIn('trải nghiệm',str(check(self.d,'T')['issues']))
                 entry[field]=old
 
+    def test_need_gate(self):
+        self.fixture()
+        r=self.synthetic_report()
+        for field,value in [('opening','page.1'),('opening','group_comment.1'),
+                            ('basis','missing'),('claim_id','unknown')]:
+            with self.subTest(field=field):
+                entry=r['experience']['group']
+                old=entry[field]
+                entry[field]=value
+                save(self.d,'independent.json',r)
+                self.assertIn('nhu cầu',str(check(self.d,'T')['issues']))
+                entry[field]=old
+
+    def test_need_source_type(self):
+        from editorial import editorial_errors
+        self.fixture()
+        r=self.synthetic_report()
+        packet=load(self.d/'blind/packet.json')
+        packet['claims'][0]['kind']='product'
+        for entry in r['experience'].values():
+            entry['basis']='use'
+        self.assertFalse(editorial_errors(packet,r))
+        r['experience']['page']['basis']='owner'
+        self.assertTrue(editorial_errors(packet,r))
+
     def test_preview(self):
         from preview import render
         self.fixture()

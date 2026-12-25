@@ -77,4 +77,4 @@ Ghi verified_kelvin là danh sách số nguyên nhiệt màu được phép nêu
 
 ## Social 2.0 · Trải nghiệm sử dụng
 
-Chấm trong depth 10 điểm, giữ tổng 100. 4 điểm cho liên hệ đặc tính với công dụng có căn cứ, 3 điểm cho tình huống và lợi ích cụ thể, 3 điểm cho mạch mở, thân, kết không lặp. Ghi mã câu thân và câu kết trong căn cứ depth. Reviewer độc lập kiểm experience từng kênh. Thiếu trải nghiệm ở thân hoặc kết, hay chỉ ghép lợi ích sáo rỗng, phải sửa dù tổng đạt 95. Áp dụng cả bài đơn và combo.
+Chấm trong depth 10 điểm, giữ tổng 100. 2 điểm cho nhu cầu hoặc hiện trạng ban đầu có căn cứ, 2 cho sự phù hợp của giải pháp, 2 cho đặc tính gắn công dụng, 2 cho tình huống sử dụng, 2 cho kết bài giải quyết nhu cầu mà không lặp. Nếu thiếu nhu cầu hoặc gán lời chủ xe khi không có nguồn, chặn cả bài dù đủ điểm. Ghi mã câu mở, thân và câu kết trong căn cứ depth. Reviewer độc lập kiểm experience từng kênh. Thiếu trải nghiệm ở thân hoặc kết, hay chỉ ghép lợi ích sáo rỗng, phải sửa dù tổng đạt 95. Áp dụng cả bài đơn và combo.

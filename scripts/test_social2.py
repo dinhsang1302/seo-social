@@ -40,7 +40,7 @@ class Gate(unittest.TestCase):
         experience={}
         for ch in ('page','group'):
             ids=[s['id'] for s in units if s['id'].startswith(ch+'.')]
-            experience[ch]=dict(body=ids[0],ending=ids[-1],reason='synthetic',passed=True)
+            experience[ch]=dict(opening=ids[0],basis='vehicle',claim_id='A1',body=ids[0],ending=ids[-1],reason='synthetic',passed=True)
         return dict(experience=experience,unsupported_claims=[],combination={},coverage=coverage,token=packet['token'],mode='native',reviewer='synthetic-only',decision='accept',
                     checks=notes,findings=[],
                     claims=[dict(id='A1',result='confirmed',reason='unit test')],

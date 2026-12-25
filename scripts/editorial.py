@@ -28,10 +28,19 @@ def editorial_errors(packet,report):
     for ch in CHANNELS:
         evaluation=report['experience'][ch]
         ids=[row['id'] for row in rows if row['id'].startswith(ch+'.')]
+        opening=evaluation['opening']
+        cid=evaluation['claim_id']
+        source=next((c for c in packet['claims'] if c['id']==cid),None)
+        if (opening not in ids[:2] or evaluation['basis']=='missing'
+                or not source or cid not in report['coverage'][opening]['claim_ids']
+                or not report['coverage'][opening]['supported']
+                or (evaluation['basis'] in ('owner','vehicle') and source['kind']!='vehicle')):
+            errors.append(ch+': nhu cầu trước nâng cấp thiếu căn cứ — '+evaluation['reason'])
         body=evaluation['body']
         ending=evaluation['ending']
         if (not evaluation['passed'] or not ids or ending!=ids[-1]
                 or body not in (ids[:-1] or ids)
+                or (opening in ids and ids.index(opening)>ids.index(body))
                 or any(not report['coverage'][i]['claim_ids'] or not report['coverage'][i]['supported']
                        for i in (body,ending))):
             errors.append(ch+': trải nghiệm sử dụng chưa đạt — '+evaluation['reason'])
@@ -53,7 +62,7 @@ def editorial_errors(packet,report):
     return errors
 
 
-def score_errors(packet,form):
+def score_errors(packet,form,report):
     errors=[]
     for ch,item in form['channels'].items():
         scores=item['scores']
@@ -63,9 +72,9 @@ def score_errors(packet,form):
             errors.append(ch+': facts thiếu Claim ID')
         if not cites(scores['images'][1],photos):
             errors.append(ch+': images thiếu ID ảnh')
-        ids=[row['id'] for row in packet['sentences'] if row['id'].startswith(ch+'.')]
-        if not ids or not cites(scores['depth'][1],ids[-1:]) or not cites(scores['depth'][1],ids[:-1] or ids):
-            errors.append(ch+': depth cần dẫn câu thân bài và kết bài về trải nghiệm')
+        experience=report['experience'][ch]
+        if not all(cites(scores['depth'][1],[experience[k]]) for k in ('opening','body','ending')):
+            errors.append(ch+': depth cần dẫn câu mở, thân bài và kết bài về trải nghiệm')
         if repetitive([v[1] for v in scores.values()]):
             errors.append(ch+': căn cứ điểm rập khuôn')
     return errors

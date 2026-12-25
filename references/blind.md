@@ -17,7 +17,7 @@ Ghi combination là {} với bài đơn. Với combo, mỗi kênh page và group
 
 ## Trải nghiệm sử dụng
 
-Ghi experience riêng page và group. body là ID câu trước câu cuối nối đặc tính với cách dùng, ending là ID câu cuối caption bỏ hashtag, reason giải thích hai câu bổ sung cho nhau thế nào, passed là boolean. Nếu chỉ có một câu, kiểm cả hai ý trong câu đó. Đọc cả mở bài và mạch chuyển ý. Chặn nếu chỉ liệt kê thông số rồi ghép lợi ích chung chung ở kết, lặp ý, suy diễn lời khách hay thiếu căn cứ. Bài đơn làm rõ thao tác hoặc vùng quan sát thay đổi ra sao. Combo cần giá trị khi phối hợp. Khi thiếu ghi passed false và trích lỗi block.
+Ghi experience riêng page và group. opening là ID một trong hai câu đầu thể hiện nhu cầu trước nâng cấp. claim_id là một mã nguồn trong coverage của câu đó. basis là owner khi nguồn xe ghi rõ mong muốn, vehicle khi chỉ có hiện trạng xe, use khi chỉ nêu mục đích sử dụng có nguồn, missing khi thiếu (claim_id dùng dấu gạch ngang nếu thiếu). Kiểm nguyên văn nguồn, không suy động cơ từ cấu hình. Chặn cả trường hợp gán lời khách không có căn cứ. Trong reason giải thích nhu cầu, vì sao giải pháp phù hợp và kết bài có trả lời đúng nhu cầu không. body là ID câu trước câu cuối nối đặc tính với cách dùng, ending là ID câu cuối caption bỏ hashtag, reason giải thích hai câu bổ sung cho nhau thế nào, passed là boolean. Nếu chỉ có một câu, kiểm cả hai ý trong câu đó. Đọc cả mở bài và mạch chuyển ý. Chặn nếu chỉ liệt kê thông số rồi ghép lợi ích chung chung ở kết, lặp ý, suy diễn lời khách hay thiếu căn cứ. Bài đơn làm rõ thao tác hoặc vùng quan sát thay đổi ra sao. Combo cần giá trị khi phối hợp. Khi thiếu ghi passed false và trích lỗi block.
 
 ## Trả phiếu native trong phiên đang chạy
 

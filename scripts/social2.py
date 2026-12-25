@@ -167,7 +167,7 @@ def check(folder, revision, final=False, *, policy=None, host_reply=None):
     reasons=[v[1].strip().casefold() for a in form['channels'].values() for v in a['scores'].values()]
     if len(set(reasons))<len(reasons)//2:
         return dict(result,issues=['Căn cứ điểm lặp lại, cần giải thích riêng từng tiêu chí'])
-    issues=score_errors(packet,form)
+    issues=score_errors(packet,form,report)
     if issues:
         return dict(result,issues=issues)
     ready=legacy['status']=='ĐỦ TRÌNH DUYỆT'
