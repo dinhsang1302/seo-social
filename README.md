@@ -6,7 +6,7 @@ Repo công khai này đặt [SKILL.md](SKILL.md) ở thư mục gốc. Gói đã
 
 **Nhánh thử nghiệm dev/social-2.0**. Bản ổn định 1.4 ở main và tag v1.4.0. Xem [quy trình, schema và lệnh 2.0](references/social2.md). Mọi hồ sơ vận hành ở ngoài repo. Ví dụ công khai đều là dữ liệu kiểm thử giả lập.
 
-**Kiểm soát trước bàn giao**. Kiểm model, cấu hình xe, vai trò combo và bằng chứng từng câu trong cả bình luận. Phiếu tự khai chỉ là DECLARED_ONLY và không đủ bàn giao. Codex và Claude Code có thể điều phối reviewer riêng khi phiên hỗ trợ. Python chưa xác thực được phiên native. Hiện chỉ phiếu của biên tập viên độc lập có chữ ký tin cậy có thể qua bước xác thực. Xem [quy trình và giới hạn](references/social2.md).
+**Kiểm soát trước bàn giao**. Kiểm model, cấu hình xe, vai trò combo và bằng chứng từng câu trong cả bình luận. Phiếu tự khai chỉ là DECLARED_ONLY và không đủ bàn giao. Codex và Claude Code có thể điều phối reviewer riêng khi phiên hỗ trợ. Python chưa xác thực được phiên native. Standard cho phép điều phối viên trực tiếp nhận phản biện native trong context độc lập trên một ứng dụng. Strict yêu cầu chứng thực mạnh, hiện hỗ trợ phiếu người thật ký OpenSSH. Xem [quy trình và giới hạn](references/social2.md).
 
 ## Cài trên máy mới
 
@@ -15,8 +15,10 @@ Cần Git, Python 3.11 trở lên, Pillow và jsonschema. Có thể clone qua HT
 **Codex**
 
 ```powershell
-git clone --branch dev/social-2.0 https://github.com/dinhsang1302/seo-social.git "$HOME/.codex/skills/seo-social"
+git clone --branch dev/social-2.0 https://github.com/dinhsang1302/seo-social.git "$HOME/.agents/skills/seo-social"
 ```
+
+Theo [tài liệu Codex](https://developers.openai.com/codex/skills/), dùng ~/.agents/skills cho tài khoản. Nếu bản cũ đã nhận ~/.codex/skills/seo-social, cập nhật tại đó, tránh cài trùng.
 
 **Claude Code**
 
@@ -24,10 +26,10 @@ git clone --branch dev/social-2.0 https://github.com/dinhsang1302/seo-social.git
 git clone --branch dev/social-2.0 https://github.com/dinhsang1302/seo-social.git "$HOME/.claude/skills/seo-social"
 ```
 
-Vào đúng thư mục vừa clone theo ứng dụng, tạo môi trường riêng rồi dùng Python của môi trường này cho mọi lệnh. Ví dụ trên Windows cho Codex, thay .codex bằng .claude nếu dùng Claude Code.
+Vào đúng thư mục vừa clone theo ứng dụng, tạo môi trường riêng rồi dùng Python của môi trường này cho mọi lệnh. Ví dụ trên Windows cho Codex, thay .agents bằng .claude nếu dùng Claude Code.
 
 ```powershell
-Set-Location "$HOME/.codex/skills/seo-social"
+Set-Location "$HOME/.agents/skills/seo-social"
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
 .venv/Scripts/python.exe scripts/test_social2.py -v
@@ -47,6 +49,7 @@ python scripts/modules.py
 python scripts/test_social.py
 python scripts/test_social2.py -v
 python scripts/test_hardening.py -v
+python scripts/test_standalone.py -v
 python scripts/check_links.py
 ```
 
@@ -59,7 +62,7 @@ Ví dụ yêu cầu cho Codex hoặc Claude Code
 ## Chạy thử 2.0
 
 ```powershell
-python scripts/route.py write lighting page
+python scripts/route.py write lighting both
 python examples/demo.py "$HOME/seo-social-demo"
 python scripts/social2.py prepare "$HOME/seo-social-demo" T
 python scripts/social2.py final "$HOME/seo-social-demo" T

@@ -13,9 +13,9 @@ Mọi lệnh chạy từ thư mục skill, dùng Python trong môi trường đ�
 
 ## Định danh và độ phủ
 
-Khai product bằng tên đầy đủ gồm hậu tố model, version là phiên bản hoặc cấu hình thực tế. Trong nguồn xe cần có ít nhất một quote định danh cả hai cùng nhau. Dùng dạng “Z bản A” hoặc “Tên model 4300K”. aliases chỉ thêm khi có câu nguồn xác nhận tên khác. Không dùng tên rút gọn làm mất dấu hiệu phân biệt biến thể. role mặc định installed. Nhiều món installed phải khớp combo_products và có đoạn trải nghiệm phối hợp ở cả hai kênh. Nếu thi công hai hạng mục độc lập, tách hồ sơ hoặc giữ để người duyệt xác minh. accessory cần nguồn xe xác nhận phụ kiện. comparison dùng nguồn product riêng, chỉ nhắc khi đối chiếu rõ. Đừng gán vai trò phụ để bỏ qua kiểm combo.
+Khai product bằng tên đầy đủ gồm hậu tố model, version là phiên bản hoặc cấu hình thực tế. Trong nguồn xe cần có ít nhất một quote định danh cả hai cùng nhau. Với phụ kiện, ghi accessory_of là tên sản phẩm chính, bắt buộc khi có nhiều sản phẩm chính. Bằng chứng phải xác định đúng phụ kiện với sản phẩm đó. Dùng dạng “Z bản A” hoặc “Tên model 4300K”. aliases chỉ thêm khi có câu nguồn xác nhận tên khác. Không dùng tên rút gọn làm mất dấu hiệu phân biệt biến thể. role mặc định installed. Nhiều món installed phải khớp combo_products và có đoạn trải nghiệm phối hợp ở cả hai kênh. Nếu thi công hai hạng mục độc lập, tách hồ sơ hoặc giữ để người duyệt xác minh. accessory cần nguồn xe xác nhận phụ kiện. comparison dùng nguồn product riêng, chỉ nhắc khi đối chiếu rõ. Đừng gán vai trò phụ để bỏ qua kiểm combo.
 
-Mỗi câu cần uses bao trọn câu trong từng vị trí. Câu thuần cảm nhận hoặc biên tập có thể khai nonfactual là mảng gồm location, text nguyên văn và kind opinion hoặc editorial. Không dùng cho khẳng định kỹ thuật. Máy tách câu, so chuỗi model, số, từ chỉ biến thể và một số cụm rủi ro. Các cách viết lạ, câu ghép, viết tắt, tên gần giống và phủ định cần reviewer đọc lại. Một dòng trong coverage cho mỗi ID của sentences. Chỉ dùng tập con claim_ids của chính câu đó. Nếu bằng chứng bổ sung bị thiếu, sửa sổ và tạo revision mới. Không tự sửa kết luận reviewer.
+Mỗi câu cần uses bao trọn câu trong từng vị trí. Câu thuần cảm nhận hoặc biên tập có thể khai nonfactual là mảng gồm location, text nguyên văn và kind opinion hoặc editorial. Không dùng cho khẳng định kỹ thuật. Máy tách câu, so chuỗi model, số, từ chỉ biến thể và một số cụm rủi ro. Các cách viết lạ, câu ghép, viết tắt, tên gần giống và phủ định cần reviewer đọc lại. Một dòng trong coverage cho mỗi ID của sentences. Chỉ dùng tập con claim_ids của chính câu đó. Xem từng vế và xác nhận mọi facets bằng mã phù hợp, đặc biệt với phủ định, cam kết bảo hành và đổi màu tự động. Nếu bằng chứng bổ sung bị thiếu, sửa sổ và tạo revision mới. Không tự sửa kết luận reviewer.
 
 ## Điều phối phản biện
 
@@ -33,11 +33,32 @@ Lưu nguyên kết quả vào independent.json ở thư mục revision, ngoài b
 - Sau phản biện mới dùng social_check.py --init và --voice theo phiếu 1.4. Điền nốt điểm, rồi chạy `python scripts/social2.py final THU_MUC Rx`. Lệnh này chạy lại cả bộ 1.4. Chỉ mã 0 ở final mới đủ trình người duyệt. Không có đường tự đăng. Nếu sửa nguồn, caption, comment, ảnh, thứ tự hay phản biện thì lập revision mới. Giữ lịch sử tối đa ba vòng sửa.
 - ID và dấu vân tay giúp phát hiện thay đổi, không xác thực danh tính hay ngăn người có quyền ghi giả hồ sơ. Điều phối viên phải kiểm phiên độc lập thật và giữ kết quả gốc. Không có bằng chứng về phiên thì báo chưa phản biện dù có file. Python không tự gọi AI hoặc tự hiểu ảnh.
 
-## Mức xác thực
+## Hai chính sách độc lập trên từng nền tảng
 
-- NOT_REVIEWED khi thiếu phiếu. DECLARED_ONLY khi chỉ có JSON hoặc ID tự khai, kể cả phiếu native có nhận xét tốt. Hai mức đều dừng trước bàn giao và không tạo review-pass.json. Nếu có lỗi nội dung, sửa lỗi trước.
-- VERIFIED_NATIVE dành cho bằng chứng do môi trường cấp, xác minh được vai trò, ngữ cảnh riêng và kết quả đã gắn đúng gói. Script chưa có bộ xác thực này trên Codex hoặc Claude Code. Không suy xác thực từ tên, UUID, ảnh chụp hay đổi vai.
-- HUMAN_REVIEWED khi một người biên tập độc lập ký đúng tệp independent.json với mode human bằng khóa đã được người quản lý tin cậy trước. Nếu đã dùng OpenSSH hỗ trợ -Y, người duyệt ký bằng `ssh-keygen -Y sign -f KEY -n seo-social-review independent.json` trên máy của họ. Chỉ gửi lại phiếu và independent.json.sig. Trên máy kiểm tra, ~/.seo-social/allowed_signers phải nằm ngoài hồ sơ, do người quản lý giữ, chỉ liệt kê ID reviewer và khóa công khai đã kiểm tra độc lập. Không lấy tệp tin cậy từ Writer, không gửi khóa riêng. Chữ ký chứng minh quyền dùng khóa, không chứng minh người ký đã đọc mù. Nếu người viết có thể sửa kho tin cậy hoặc dùng khóa đó, phải giữ nháp. Không có dịch vụ ký, tài khoản hay cấu hình nào được tự tạo.
+Dùng Codex riêng hoặc [Claude Code với subagent mới](https://code.claude.com/docs/en/sub-agents) riêng. Không cần kết nối hai ứng dụng. Điều phối viên chịu trách nhiệm quan sát phiên mới, không chia sẻ transcript, kiểm ID thực và nhận phản hồi từ đúng phiên. Trong Standard mặc định, reviewer thực hiện bước cuối blind.md. Chỉ chuyển dòng trả về qua stdin khi trực tiếp chứng kiến lượt giao đó. Không ghi vào Git, tham số dòng lệnh hoặc nhật ký. Khi mất context hãy giao lại. Không tái tạo mã hoặc dùng kết quả mẫu.
+
+Ví dụ điều phối bằng Python khi đã có biến host_reply trong bộ nhớ của điều phối viên, bao gồm ID, mã tạm và hash của tệp, cách nhau bằng dấu cách. Không chuyển dòng này cho Writer.
+
+~~~python
+def forward(action, folder, revision, host_reply):
+    import subprocess, sys
+    return subprocess.run([sys.executable, 'scripts/social2.py', action, str(folder),
+                           revision, '--host-stdin'], input=host_reply+'\n',
+                          text=True, capture_output=True, encoding='utf8')
+~~~
+
+Chạy review trước, sau đó chấm giọng, chấm các mục còn lại, chạy final và export. Trong mỗi lượt chuyển cùng dòng. Nếu không có tùy chọn --host-stdin, chương trình chỉ kiểm tệp. export tạo draft-Rx-standard.zip hoặc draft-Rx-strict.zip, gồm bài, bình luận, ảnh theo thứ tự, decision.json nội bộ. Không ghi đè ZIP. Khi chưa có reviewer vẫn xuất được nháp nội bộ với eligible false và mã 2. Lỗi hồ sơ có thể ngăn xuất. Chỉ eligible true ở final hoặc export mới đủ trình. publish luôn false.
+
+| Trạng thái | Mức xác thực | Standard | Strict |
+|---|---|---|---|
+| NOT_REVIEWED hoặc SELF_REVIEWED | UNVERIFIED hoặc DECLARED_ONLY | Nháp | Nháp |
+| NATIVE_REVIEWED | HOST_OBSERVED | Có thể trình sau khi đạt điểm và không còn lỗi | Nháp |
+| NATIVE_REVIEWED | VERIFIED_NATIVE | Dành cho tương lai | Dành cho tương lai |
+| HUMAN_REVIEWED | SIGNED_HUMAN | Có thể trình | Có thể trình |
+
+HOST_OBSERVED là xác nhận vận hành do điều phối viên cung cấp. Python kiểm sự khớp giữa dòng trả về, cam kết trong phiếu và byte tệp, không chứng minh ai đã gọi agent. Người kiểm soát cả hai kênh có thể tạo hoặc phát lại dữ liệu. Không sử dụng Standard cho kiểm toán đối kháng. Không xác nhận VERIFIED_NATIVE chỉ từ tên hay mã phiên. Chữ ký và số điểm không đảm bảo chất lượng ngữ nghĩa. Reviewer phải đọc từng mệnh đề, trích câu lỗi, xem ảnh và bác bỏ nhận xét chung chung.
+
+Strict dùng --policy strict cho review, final và export. Chế độ này chỉ nhận SIGNED_HUMAN ở bản hiện tại khi một người biên tập độc lập ký đúng tệp independent.json với mode human bằng khóa đã được người quản lý tin cậy trước. Nếu đã dùng OpenSSH hỗ trợ -Y, người duyệt ký bằng `ssh-keygen -Y sign -f KEY -n seo-social-review independent.json` trên máy của họ. Chỉ gửi lại phiếu và independent.json.sig. Trên máy kiểm tra, ~/.seo-social/allowed_signers phải nằm ngoài hồ sơ, do người quản lý giữ, chỉ liệt kê ID reviewer và khóa công khai đã kiểm tra độc lập. Không lấy tệp tin cậy từ Writer, không gửi khóa riêng. Chữ ký chứng minh quyền dùng khóa, không chứng minh người ký đã đọc mù. Nếu người viết có thể sửa kho tin cậy hoặc dùng khóa đó, phải giữ nháp. Không có dịch vụ ký, tài khoản hay cấu hình nào được tự tạo.
 
 ## Kho ngoài repo
 
