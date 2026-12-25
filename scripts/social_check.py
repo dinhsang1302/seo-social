@@ -59,6 +59,10 @@ def scan_voice(text):
     sentences = [re.findall(r'\w+', s) for s in re.split(r'[.!?…\n]+', clean)]
     sentences = [s for s in sentences if s]
     notes, blocks = [], []
+    if re.search(r'\b(?:mặt|phần) đường'
+                 r'(?: (?:ngay|phía|trước|sau|đầu|xe|hai|bên|gần|sát|giờ|đã|trở nên)){0,7}'
+                 r' sáng (?:trắng|vàng)\b', ' '.join(clean.split())):
+        blocks.append('Gắn màu với ánh sáng của đèn, diễn đạt riêng điều nhìn thấy khi lái xe')
     if re.search(r'\b(?:khi|lúc|qua|sau khi)\s+(?:thử(?: nghiệm)?|test|kiểm tra)\s+(?:tại|ở)\s+xưởng\b',clean):
         notes.append('Tách cơ chế vận hành đã xác nhận khỏi kết quả thử tại xưởng')
     words = Counter(w for s in sentences for w in s if len(w)>1)

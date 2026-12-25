@@ -11,7 +11,7 @@ from PIL import Image
 from jsonschema import Draft202012Validator
 
 from evidence import ROOT, digest, load, photos
-from social_check import SEO, evaluate
+from social_check import SEO, evaluate, scan_voice
 from social2 import prepare, check, MISSING
 from benchmark import benchmark
 from local import cache, connect, lookup, recall, record
@@ -265,6 +265,32 @@ class Gate(unittest.TestCase):
     def test_schemas(self):
         for path in (ROOT/'schemas').glob('*.json'):
             Draft202012Validator.check_schema(load(path))
+
+    def test_light_colour_wording(self):
+        for caption in ('Mặt đường phía trước giờ sáng trắng.',
+                        'Bật cos là thấy phần đường ngay trước xe sáng trắng.',
+                        'Khi bật bi gầm, mặt đường hai bên sáng vàng.'):
+            with self.subTest(caption=caption):
+                self.assertTrue(scan_voice(caption)[1])
+        for caption in ('Bóng LED cho ánh sáng trắng 6000K.',
+                        'Mặt đường được chiếu bằng ánh sáng trắng.',
+                        'Đèn gầm 4300K cho ánh sáng vàng nắng.',
+                        'Ánh sáng trắng giúp dễ nhận ra vạch kẻ trên mặt đường.'):
+            self.assertFalse(scan_voice(caption)[1])
+
+    def test_lighting_voice_examples(self):
+        for ch in ('page','group','both'):
+            voice='\n'.join(route('write','lighting',ch)['voice'])
+            self.assertIn('bi gầm',voice)
+            self.assertIn('bi pha',voice)
+            examples=[line[2:] for line in voice.splitlines() if line.startswith('> ')]
+            self.assertEqual(len(examples),4 if ch=='both' else 2)
+            for example in examples:
+                self.assertEqual(scan_voice(example),([],[]),example)
+            for code,channel in [('P06','page'),('G06','group'),('G07','group')]:
+                self.assertEqual('### '+code+' ' in voice, ch in ('both',channel))
+        for task,job in [('search','lighting'),('write','film'),('write','other')]:
+            self.assertNotIn('Màu đèn và tầm nhìn',str(route(task,job,'both')['voice']))
 
     def test_routing(self):
         for task in ROUTES:

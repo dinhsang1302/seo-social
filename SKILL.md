@@ -45,6 +45,8 @@ Với đèn, gọi rõ nhiệt màu gắn với từng vị trí và chế độ
 
 Với từng bi, tách cos, pha, tâm pha, trợ pha và viền. Chỉ viết nhiệt màu có nguồn đúng vùng. Phân biệt cấu hình cố định, bản bán riêng và đèn chọn được màu. Xem [quy tắc đối chiếu](references/social2.md#nhiệt-màu-theo-vùng-chiếu).
 
+Khi viết về đèn, dùng [mẫu diễn đạt theo kênh](references/voice-library.md#màu-đèn-và-tầm-nhìn) trong tuyến write lighting. Gắn màu với ánh sáng của đèn. Phần trải nghiệm nêu điều dễ quan sát hoặc thao tác cụ thể. Với bi gầm, kiểm tra vùng gần và hai bên. Với bi pha, phân biệt vị trí lắp và chế độ chiếu xa. Chỉ chọn ý có bằng chứng, tránh lặp cách kết giữa hai kênh.
+
 Dùng “ngay trước đầu xe” khi nói khoảng gần, “hai bên lề” cho phần ven đường, “hai bên đường” khi nói chiều rộng. Tránh ghép “hai bên mép đường sát đầu xe”. Giữ “mép đường” khi cần chỉ chính xác ranh giới. Không suy ra khả năng canh lề.
 
 ## Trải nghiệm khi dùng combo

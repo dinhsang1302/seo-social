@@ -57,6 +57,10 @@ def route(task,industry,channel,extra=()):
         heads=['Kiểm SEO'] if task=='search' else ['Trước khi viết','Viết và nghe lại']
         heads+= [c.title() for c in ('page','group') if channel in (c,'both')]
         voice=excerpts(refs/'social-voice.md',heads)
+        if task=='write' and industry=='lighting':
+            samples=['Màu đèn và tầm nhìn']
+            samples += ['Mẫu đèn cho '+c.title() for c in ('page','group') if channel in (c,'both')]
+            voice.extend(excerpts(refs/'voice-library.md',samples))
     return dict(common=common,module=module,guide=guide,rules=rules,writer=writer,voice=voice)
 
 

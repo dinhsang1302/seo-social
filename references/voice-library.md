@@ -40,6 +40,38 @@ Chủ xe nêu đúng kích thước bi gầm và đời xe. Học cách khoanh p
 ### G05 · Mazda2 · 28/11/2026
 Cho biết cấu hình đang dùng trước khi nói đến phương án mới. Hữu ích cho bài thay bóng, nâng cấp đèn hoặc thay phim cũ.
 
+## Màu đèn và tầm nhìn
+
+Các bài tham khảo dưới đây chỉ dùng để học cách diễn đạt. Ví dụ là câu minh họa, không phải lời khách hay kết quả chạy thử. Mỗi ca phải kiểm lại cấu hình và trang sản phẩm.
+
+Gọi màu của ánh sáng, rồi nói rõ nhìn thấy gì khi dùng xe. Với bi gầm, chọn phần đường gần đầu xe hoặc hai bên nếu nguồn xác nhận. Với bi pha ở cụm đèn chính, nói riêng lúc bật cos và lúc chuyển sang pha nếu có dữ kiện. Không suy màu của toàn bộ pha từ tâm pha. Không dùng số Kelvin để suy tầm chiếu, mức tăng sáng hoặc hiệu quả khi mưa.
+
+## Mẫu đèn cho Page
+
+### P06 · Đổi màu đèn, giữ cụm cũ
+
+[Review Ultinon trên Tinh tế](https://tinhte.vn/thread/review-bong-den-pha-xe-hoi-ultinon-essential-led-gen-1-gen-2.3299604/) tách sở thích về màu đèn khỏi nhu cầu sử dụng. Ví dụ chuyển sang giọng xưởng cho một ca thay bóng còn giữ được cụm cũ.
+
+> Đèn halogen trên xe vẫn dùng tốt, nhưng chủ xe thích ánh sáng trắng. Với chiếc này, chỉ cần thay cặp bóng LED, vẫn giữ được cụm đèn nguyên bản.
+
+Ví dụ [bi gầm trên VF 7 Plus](https://auto365.vn/vinfast-vf-7-plus-2025-lap-den-quantum-x-v2-va-f10-turbo-v2) theo [đặc tính F10 Turbo V2](https://auto365.vn/den-bi-gam-x-light-f10-turbo-v2).
+
+> Chiếc VF 7 Plus này chưa có đèn gầm. Auto365 Trụ Sở Chính lắp thêm cặp X-Light F10 Turbo V2 bản 4300K, cho ánh sáng vàng nắng. Đi qua đoạn đường ít đèn, bật thêm bi gầm sẽ dễ quan sát hai bên đường ngay gần đầu xe.
+
+## Mẫu đèn cho Group
+
+### G06 · Phần thay và phần giữ
+
+[Thảo luận về thay bóng trên OTOFUN](https://www.otofun.net.vn/threads/thay-bong-den-cos-bang-den-led-hay-lap-bi-gam.1786866/) đặt vấn đề có giữ được chóa cũ hay không. Dùng chi tiết thi công của đúng xe để giải thích. Ví dụ cho ca H7 đã kiểm.
+
+> Cặp LED dùng cùng chân H7 với bóng halogen theo xe. Mở nắp ca pô là thay được bóng, không cần tháo cản trước.
+
+### G07 · Vùng cần quan sát
+
+[Review Morimoto trên OTOFUN](https://www.otofun.net.vn/threads/review-den-gam-led-morimoto-va-vai-y-kien-ve-viec-bao-duong-xe.916218/) nói rõ vùng cần bổ sung ánh sáng. Khi viết cho thiết bị khác, chỉ học cách chọn chi tiết. Ví dụ [bi pha trên VF 7 Plus](https://auto365.vn/vinfast-vf-7-plus-2025-lap-den-quantum-x-v2-va-f10-turbo-v2) theo [cấu tạo Quantum X V2](https://auto365.vn/den-bi-led-x-light-quantum-x-v2).
+
+> Bật cos, cặp X-Light Quantum X V2 trên chiếc VF 7 Plus này cho ánh sáng trắng với nhiệt màu 5500K. Khi chuyển sang pha, ba mắt trợ pha tạo vùng sáng hình elip nằm ngang. Nhờ vậy, trên những đoạn đường vắng, người lái có thể nhìn xa mà vẫn bao quát được hai bên làn đường.
+
 ## Cách viết cần tránh
 
 - R2 kéo câu hỏi bi gầm từ FAQ vào ca thay đèn chính. Bỏ câu hỏi không phục vụ tình huống.
