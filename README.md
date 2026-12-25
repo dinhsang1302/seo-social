@@ -8,6 +8,12 @@ Repo công khai này đặt [SKILL.md](SKILL.md) ở thư mục gốc. Gói đã
 
 **Kiểm soát trước bàn giao**. Kiểm model, cấu hình xe, vai trò combo và bằng chứng từng câu trong cả bình luận. Phiếu tự khai chỉ là DECLARED_ONLY và không đủ bàn giao. Codex và Claude Code có thể điều phối reviewer riêng khi phiên hỗ trợ. Python chưa xác thực được phiên native. Standard cho phép điều phối viên trực tiếp nhận phản biện native trong context độc lập trên một ứng dụng. Strict yêu cầu chứng thực mạnh, hiện hỗ trợ phiếu người thật ký OpenSSH. Xem [quy trình và giới hạn](references/social2.md).
 
+## Giao việc
+
+> Dùng SEO Social tìm một ca nâng cấp đèn mới nhất trong mục Xe thực tế Auto365. Soạn riêng bài Page Auto365 Trụ Sở Chính và Group Cộng Đồng Độ Đèn, chọn ảnh, kiểm tra nguồn, phản biện độc lập, tự sửa và gửi anh bản cuối để duyệt.
+
+Chọn Codex hoặc Claude Code. Mỗi ứng dụng tự điều phối các bước trên khi có quyền truy cập nguồn, vision và subagent riêng. Không cần mở ứng dụng còn lại. Điều phối viên quản lý hồ sơ, lệnh và mã tạm. Mặc định Standard. Nếu muốn Strict, yêu cầu ngay từ đầu. Hồ sơ trước bản RC cần tạo revision mới để khóa chế độ và phản biện lại. ZIP sau prepare có review-summary.md. Kiểm tra eligible trước khi trình duyệt.
+
 ## Cài trên máy mới
 
 Cần Git, Python 3.11 trở lên, Pillow và jsonschema. Có thể clone qua HTTPS mà không cần đăng nhập GitHub. Chọn một lệnh PowerShell theo ứng dụng đang dùng. Nếu thư mục đích đã tồn tại, kiểm tra bản hiện có trước khi cài.
@@ -50,6 +56,8 @@ python scripts/test_social.py
 python scripts/test_social2.py -v
 python scripts/test_hardening.py -v
 python scripts/test_standalone.py -v
+python scripts/test_release.py -v
+python -m pip check
 python scripts/check_links.py
 ```
 
