@@ -1,10 +1,11 @@
 """Offline evidence and image checks. No network or model calls."""
 import hashlib
+from html.parser import HTMLParser
 import json
 import re
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from jsonschema import Draft202012Validator
 from PIL import Image, ImageOps
@@ -110,9 +111,30 @@ def facts(folder, meta, copies):
     return data, proof
 
 
+class ImageSources(HTMLParser):
+    def __init__(self, base):
+        super().__init__()
+        self.base = base
+        self.urls = set()
+
+    def handle_starttag(self, tag, attrs):
+        if tag=='img':
+            for name, value in attrs:
+                if name in ('src','data-src','data-original') and value:
+                    self.urls.add(urljoin(self.base,value))
+
+
 def photos(folder, meta):
     assets = album_assets(meta)
     result, decoded = [], {}
+    source_urls = None
+    if meta.get('image_source_html'):
+        raw = inside(folder,meta['image_source_html']).read_bytes()
+        need(meta['source'] and digest(raw)==meta['website_html'], 'Sai bản HTML ca xe')
+        parser = ImageSources(meta['source'])
+        parser.feed(raw.decode('utf-8-sig'))
+        parser.close()
+        source_urls = parser.urls
     for channel, ids in zip(CHANNELS, meta['order']):
         seen = set()
         for index, key in enumerate(ids, 1):
@@ -131,6 +153,9 @@ def photos(folder, meta):
                     pixels = ImageOps.exif_transpose(im).convert('RGBA')
                     px = (pixels.size, digest(pixels.tobytes()))
                 decoded[key] = px, dict(id=key, sha256=a['hash'], format=fmt, size=list(size))
+                if source_urls is not None:
+                    need(a.get('url') in source_urls, 'URL ảnh không có trong HTML ca xe '+str(key))
+                    decoded[key][1].update(listed_in=meta['source'],image_url_hash=digest(a['url'].encode()))
             px, info = decoded[key]
             need(px not in seen, 'Trùng điểm ảnh '+channel)
             seen.add(px)

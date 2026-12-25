@@ -140,6 +140,17 @@ class Gate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Gói phản biện'):
             self.review(r)
 
+    def test_provenance(self):
+        raw=b'<img src="/1.png"><img data-src="/2.png">'
+        (self.d/'source.html').write_bytes(raw)
+        self.meta.update(image_source_html='source.html',website_html=digest(raw))
+        for i in self.meta['images']:
+            i['url']='https://example.org/'+i['file']
+        self.assertEqual(photos(self.d,self.meta)[0]['listed_in'],self.meta['source'])
+        self.meta['images'][0]['url']='https://example.org/unknown'
+        with self.assertRaisesRegex(ValueError,'URL ảnh'):
+            photos(self.d,self.meta)
+
     def test_decode(self):
         p=self.d/'1.png'
         with Image.open(p) as im:
