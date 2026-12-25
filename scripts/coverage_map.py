@@ -1,12 +1,12 @@
 """Make every substantive sentence visible for independent semantic review."""
 import re
-from identity import norm
+from identity import match, norm
 from social_check import need
 
 # This lexicon triggers additional source checks. It cannot establish semantic truth.
 FEATURES = {
     'chuyển màu': re.compile(r'\b(?:đổi|chuyển|điều chỉnh|thay đổi|chỉnh)\s+(?:nhiệt |sắc |nhiệt độ )?màu\b|'
-                             r'\b(?:tự |tự động |sẽ )?(?:ngả|chuyển sang|đổi sang) (?:vàng|trắng)\b'),
+                             r'(?<!trắng )(?<!vàng )\b(?:tự |tự động |sẽ )?(?:ngả|chuyển sang|đổi sang) (?:vàng|trắng)\b'),
     'đổi sắc': re.compile(r'\b(?:đổi|chuyển) sắc\b(?! màu)'),
     'gây chói': re.compile(r'\bgây (?:lóa|chói)\b'),
     'ảnh hưởng': re.compile(r'\bảnh hưởng\b'),
@@ -46,8 +46,45 @@ def facets(text):
                 yield name,neg,qualifiers
 
 
-def verify_facets(sentence,linked,key):
+# Only bind explicit optical roles. A general SKU or trim colour is not a beam.
+ROLE = r'(?:tâm\s+|trợ\s+)?(?:chiếu\s+xa(?:\s*\(pha\))?|pha)|chiếu\s+gần(?:\s*\(cos\))?|cos'
+KELVIN = r'\d{3,5}\s*(?:°?\s*k|kelvin)\b'
+BEAM = re.compile(
+    rf'\b(?P<roles>(?:{ROLE})(?:\s*(?:/|và)\s*(?:{ROLE}))*)(?!\w)'
+    r'(?:\s*(?:[:,–-]\s*)?(?:có|cho|là|ở|mức|ánh sáng|nhiệt màu|màu|trắng|vàng|nắng|nhẹ|ngả|lần lượt|vùng sáng|hơi)\b)*'
+    rf'\s*[:–-]?\s*(?P<values>{KELVIN}(?:\s*/\s*{KELVIN})*)',re.I)
+
+
+def beam_pairs(text):
+    for hit in BEAM.finditer(text):
+        roles=[]
+        for part in re.split(r'/|\bvà\b',hit['roles'].casefold()):
+            label=norm(part)
+            if label.startswith('tâm '):
+                roles.append('tâm pha')
+            elif label.startswith('trợ '):
+                roles.append('trợ pha')
+            else:
+                roles.append('cos' if label.startswith(('cos','chiếu gần')) else 'pha')
+        values=[int(n) for n in re.findall(r'\d+',hit['values'])]
+        if len(values)==1:
+            values*=len(roles)
+        # Multiple selectable temperatures are not evidence of the fitted mode.
+        if len(roles)==len(values):
+            for role,value in zip(roles,values):
+                yield hit.start(),role,value
+
+
+def verify_facets(sentence,linked,key,products=()):
     facts=[]
+    for start,role,value in beam_pairs(sentence):
+        prefix=re.split(r'[.;!?\n]',sentence[:start])[-1]
+        named={p['product'] for p in products if match(prefix,p)}
+        matches=[cid for cid,c in linked.items()
+                 if (len(named)!=1 or c['product'] in named)
+                 and any((r,v)==(role,value) for _,r,v in beam_pairs(c['quote']))]
+        need(matches,f'{key}: cần nguồn đúng {role} {value}K cho cấu hình này')
+        facts.append(dict(feature=f'{role} {value}K',claim_ids=matches))
     for name,neg,quals in facets(sentence):
         matches=[cid for cid,c in linked.items() if any(
             n==name and negative==neg and quals<=attrs
@@ -127,7 +164,7 @@ def sentence_map(data, proof, copies):
                 used.add((loc,sentence))
             row=dict(id=key,text=sentence,claim_ids=list(linked))
             verify_origin(sentence, linked, key)
-            parts=verify_facets(sentence,linked,key)
+            parts=verify_facets(sentence,linked,key,data['products'])
             if parts:
                 row['facets']=parts
             result.append(row)

@@ -86,3 +86,9 @@ Chạy `python scripts/benchmark.py` xuất mẫu mù. Chỉ đưa đầu ra và
 ## Bản xem HTML
 
 Để người dùng xem bài, chạy `python scripts/preview.py OUT.html --case DIR1 U1 "Xe và cấu hình" --case DIR2 U1 "Xe và combo"` với đường dẫn ngoài repo. Dùng một --case nếu chỉ có một xe. Nội dung, bình luận và ảnh nằm trong tệp. HTML là bản xem nháp, không cấp quyền trình duyệt hoặc đăng. Giữ điểm và phiếu phản biện riêng, ZIP chỉ xuất bổ sung. Trước khi final ghi mã câu thân, kết vào depth theo [phiếu chấm](social-score.md).
+
+## Nhiệt màu theo vùng chiếu
+
+Gắn mỗi câu với trích dẫn đúng sản phẩm, phiên bản và vùng. Ví dụ giả lập cos 5500K, pha 4300K, tâm pha 5000K là ba dữ kiện riêng. Không suy một giá trị từ giá trị khác. verified_kelvin chỉ là danh sách đối chiếu số. Máy kiểm các cách ghi trực tiếp kèm K và cặp Cos/Pha theo thứ tự. Reviewer kiểm thêm câu đảo, màu bằng chữ, nhiều model và nhiều lựa chọn. Nếu nguồn không rõ, bỏ chi tiết chưa xác minh.
+
+Xem [AES NV-8](https://auto365.vn/den-gam-dang-roi-aes-nv-8) và [AES Turbo BM](https://auto365.vn/bi-led-aes-turbo-bm). Tra lại đúng bản lắp. Tham khảo cách diễn đạt vị trí trong [bi gầm VF7](https://auto365.vn/nang-cap-anh-sang-bi-gam/vinfast/vf7).

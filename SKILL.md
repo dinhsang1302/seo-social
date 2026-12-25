@@ -43,6 +43,10 @@ Nêu khó khăn cụ thể trước khi nêu mã sản phẩm. Nếu nguồn ch�
 
 Với đèn, gọi rõ nhiệt màu gắn với từng vị trí và chế độ. 3000K vàng, 4300K vàng nắng, 5000K trắng (trắng ngả vàng nhẹ nếu tài liệu đúng mã ghi vậy), 5500K trắng. Khi nguồn phù hợp, 3000K ưu tiên quan sát mặt đường lúc mưa, sương mù, 4300K đa dụng từ đường khô tới mưa nhẹ, tông ấm có thể dịu mắt khi đi đêm với người thích ánh sáng vàng nắng. Theo [hướng dẫn nhiệt màu của Auto365](https://auto365.vn/den-bi-gam-3-nhiet-mau), có thể nêu nhu cầu hạn chế mỏi mắt khi chọn 4300K. Với tông trắng,, 5000K và 5500K có thể gắn với nhu cầu đi phố nếu đúng chức năng. Không khuyên dùng pha trong phố. Không suy độ sáng, tác dụng giảm mỏi mắt hay hiệu quả mọi thời tiết chỉ từ Kelvin. Chỉ nói màu thực tế đã lắp, không biến các phiên bản thành chế độ đổi màu.
 
+Với từng bi, tách cos, pha, tâm pha, trợ pha và viền. Chỉ viết nhiệt màu có nguồn đúng vùng. Phân biệt cấu hình cố định, bản bán riêng và đèn chọn được màu. Xem [quy tắc đối chiếu](references/social2.md#nhiệt-màu-theo-vùng-chiếu).
+
+Dùng “ngay trước đầu xe” khi nói khoảng gần, “hai bên lề” cho phần ven đường, “hai bên đường” khi nói chiều rộng. Tránh ghép “hai bên mép đường sát đầu xe”. Giữ “mép đường” khi cần chỉ chính xác ranh giới. Không suy ra khả năng canh lề.
+
 ## Trải nghiệm khi dùng combo
 
 Áp dụng cho mọi ngành. Khi có nhiều sản phẩm cùng phục vụ một nhu cầu, ghi combo_products trong manifest theo phiếu Social. Cả Page và Group phải có ý riêng giải thích người dùng được gì khi kết hợp. Nêu vai trò của từng món, chúng bổ sung cho nhau ở đâu và người lái cảm nhận hoặc thao tác thế nào trong cùng một tình huống cụ thể. Viết liền mạch, vào thẳng công dụng. Page ưu tiên trải nghiệm. Group giải thích cơ chế hoặc khi nào cần cả bộ. Không ép các hạng mục độc lập thành một combo. Không gán hiệu quả cộng hưởng, mức cải thiện, trải nghiệm khách hàng hay khả năng đồng bộ khi chưa có bằng chứng. Nếu chỉ có thông số thiết kế, giới hạn lời giải thích ở công dụng dự kiến.

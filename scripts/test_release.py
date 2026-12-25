@@ -258,6 +258,28 @@ class Release(unittest.TestCase):
         r['experience']['page']['basis']='owner'
         self.assertTrue(editorial_errors(packet,r))
 
+    def test_beam_scope(self):
+        source={'A':dict(quote='Cos 5500K, pha 4300K, tâm pha 5000K.')}
+        for text in ('Cos 4300K.', 'Pha 5000K.', 'Tâm pha 5500K.',
+                     'Cos/Pha 4300K/5500K.', 'Trợ pha 5000K.', 'Pha và cos 5500K.'):
+            with self.subTest(text=text),self.assertRaises(ValueError):
+                verify_facets(text,source,'group_comment.1')
+
+    def test_beam_pairs(self):
+        for src,caption,count in [
+            ('Cos/Pha 5500K và tâm Pha 5000K.', 'Cos 5500K, pha 5500K, tâm pha 5000K.',3),
+            ('Cos/Pha 5500K/3000K', 'Chiếu gần 5500K, chiếu xa 3000K.',2),
+            ('Chiếu gần (Cos) có nhiệt màu 5500K, tâm chiếu xa (Pha) là 5000K.',
+             'Bật cos, ánh sáng trắng 5500K. Tâm pha 5000K.',2),
+            ('Cos 5500K, pha 4300K, tâm pha 5000K.', 'Cos/Pha 5500K/4300K, tâm pha 5000K.',3)]:
+            with self.subTest(src=src):
+                self.assertEqual(len(verify_facets(caption,{'X':dict(quote=src)},'page.1')),count)
+
+    def test_beam_unknown(self):
+        for src in ('Tâm pha 5000K.', 'Viền trang trí 5000K.', 'Phiên bản 5000K.'):
+            with self.subTest(src=src),self.assertRaises(ValueError):
+                verify_facets('Pha 5000K.',{'C':dict(quote=src)},'group.1')
+
     def test_preview(self):
         from preview import render
         self.fixture()

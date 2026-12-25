@@ -22,3 +22,5 @@ Ghi experience riêng page và group. opening là ID một trong hai câu đầu
 ## Trả phiếu native trong phiên đang chạy
 
 Chỉ khi điều phối viên vừa giao riêng lượt đọc mù này, tạo mã tạm bằng secrets.token_hex(32). Trường return_commitment là SHA-256 dạng hex của chuỗi mã ASCII. Lưu phiếu UTF-8 hoàn chỉnh vào independent.json tại đường dẫn được giao. Gửi riêng cho điều phối viên một dòng gồm ID reviewer không có khoảng trắng, mã tạm và SHA-256 dạng hex của byte tệp vừa ghi, cách nhau bằng dấu cách. Không ghi dòng trả về trong hồ sơ. Đây là cách đối chiếu kết quả giữa hai kênh, không phải chứng thực của nền tảng. Không tự chấm điểm. Không nhận xét chung chung lặp lại cho nhiều mục.
+
+Rà riêng nhiệt màu cos, pha, tâm pha, trợ pha và viền theo đúng thiết bị. Chặn đảo vùng, nhầm tùy chọn thành cấu hình đã lắp. Kiểm cả cách nói không số. Tránh lặp cụm chỉ vị trí đường khi có thể nói ngắn và đúng hơn.
