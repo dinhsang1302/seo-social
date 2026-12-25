@@ -4,7 +4,49 @@ from identity import norm
 from social_check import need
 
 # This lexicon triggers additional source checks. It cannot establish semantic truth.
-COLOR = re.compile(r'\b(?:đổi|chuyển|điều chỉnh|thay đổi|chỉnh)\s+(?:nhiệt |sắc |nhiệt độ )?màu\b')
+FEATURES = {
+    'chuyển màu': re.compile(r'\b(?:đổi|chuyển|điều chỉnh|thay đổi|chỉnh)\s+(?:nhiệt |sắc |nhiệt độ )?màu\b|'
+                             r'\b(?:tự |tự động |sẽ )?(?:ngả|chuyển sang|đổi sang) (?:vàng|trắng)\b'),
+    'bảo hành': re.compile(r'\bbảo hành\b'),
+    'chống chói': re.compile(r'\b(?:chống|giảm|hạn chế) (?:lóa|chói)\b'),
+    'tự động': re.compile(r'\btự động\b'),
+}
+QUALIFIERS = ('trọn đời','vĩnh viễn','tuyệt đối','giữ nguyên','tự động')
+NEGATIVE = re.compile(r'\b(?:không|chưa|chẳng)(?: thể| có| hỗ trợ| tự động| tự)? $')
+
+
+def facets(text):
+    for clause in re.split(r'[,;.!?]|\b(?:nhưng|còn|và)\b',text.casefold()):
+        part=norm(clause)
+        for name,pattern in FEATURES.items():
+            for hit in pattern.finditer(part):
+                neg=bool(NEGATIVE.search(part[:hit.start()]))
+                qualifiers={q for q in QUALIFIERS if q in part}
+                if name=='chuyển màu':
+                    if re.search('mưa|thời tiết',part):
+                        qualifiers.add('weather')
+                    if re.search(r'\btự\b',part):
+                        qualifiers.add('automatic')
+                yield name,neg,qualifiers
+
+
+def verify_facets(sentence,linked,key):
+    facts=[]
+    for name,neg,quals in facets(sentence):
+        matches=[cid for cid,c in linked.items() if any(
+            n==name and negative==neg and quals<=attrs
+            for n,negative,attrs in facets(c['quote']))]
+        need(matches,key+': thiếu nguồn '+name+' đúng điều kiện hoặc phủ định')
+        facts.append(dict(feature=name,negative=neg,qualifiers=sorted(quals),claim_ids=matches))
+    return facts
+
+
+def preference_question(sentence):
+    return bool(sentence.endswith('?') and re.search(
+        r'\b(?:thích|chọn|ưa|muốn)\b.*\b(?:kiểu|cách|loại|mẫu|phương án) nào\b',norm(sentence))
+        and not re.search(r'\b(?:tự động|cảm biến|đồng bộ|tích hợp|công suất)\b',norm(sentence)))
+
+
 TECH = re.compile(r'\b(?:lắp|gá|pát|điện|chống|bật|tắt|chip|công suất|tự động|đồng bộ|'
                   r'đấu|thiết bị|điều khiển|tín hiệu|tích hợp|cảm biến|hỗ trợ|tương thích)\b')
 
@@ -35,17 +77,15 @@ def sentence_map(data, proof, copies):
             body=norm(sentence)
             if not linked:
                 excluded=next((x for x in exceptions if x['location']==loc and x['text']==sentence),None)
-                need(excluded and not TECH.search(body) and not COLOR.search(body),
+                need(excluded and not list(facets(sentence)) and (not TECH.search(body) or
+                     (excluded['kind']=='editorial' and preference_question(sentence))),
                      f'{key}: câu chưa có bằng chứng hoặc phân loại: {sentence}')
                 used.add((loc,sentence))
-            quotes=[norm(c['quote']) for c in linked.values()]
-            if COLOR.search(body):
-                need(any(COLOR.search(q) and not re.search(r'\b(không|chưa)\b',q) and
-                         (not re.search('thời tiết|trời mưa',body) or re.search('thời tiết|trời mưa',q))
-                         for q in quotes),key+': thiếu nguồn chuyển màu')
-            if 'tự động' in body:
-                need(any('tự động' in q for q in quotes),key+': thiếu nguồn tự động')
-            result.append(dict(id=key,text=sentence,claim_ids=list(linked)))
+            row=dict(id=key,text=sentence,claim_ids=list(linked))
+            parts=verify_facets(sentence,linked,key)
+            if parts:
+                row['facets']=parts
+            result.append(row)
     need(len(used)==len(exceptions),'Phân loại ngoài nội dung')
     return result
 
@@ -63,6 +103,8 @@ def verify_scan(packet, report):
             need(refs,key+': không thể bỏ qua nguồn bằng cách đổi loại câu')
         if r['kind']=='technical':
             need(refs,key+': thiếu claim kỹ thuật')
+        for part in s.get('facets',[]):
+            need(refs.intersection(part['claim_ids']),key+': reviewer chưa xác nhận '+part['feature'])
         if not r['supported']:
             errors.append(key+' '+s['text']+' — '+r['reason'])
     return errors
