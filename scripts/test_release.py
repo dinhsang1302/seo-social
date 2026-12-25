@@ -94,6 +94,8 @@ class Release(unittest.TestCase):
                 self.nonfact(t,'editorial')
 
     def source_case(self,text,kind='product',quote='V20 bản A. Theo hãng, đèn sáng gấp đôi.',**fields):
+        self.data['sources']=self.data['sources'][:1]
+        self.data['claims']=self.data['claims'][:1]
         self.fixture('V20',extra=' '+text)
         url='https://example.org/other'
         raw=quote.encode()

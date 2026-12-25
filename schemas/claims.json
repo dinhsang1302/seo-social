@@ -152,6 +152,14 @@
             "manufacturer",
             "measurement"
           ]
+        },
+        "conditions": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "case_id": {
+          "type": "string",
+          "pattern": "\\S"
         }
       }
     },

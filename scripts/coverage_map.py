@@ -7,12 +7,23 @@ from social_check import need
 FEATURES = {
     'chuyển màu': re.compile(r'\b(?:đổi|chuyển|điều chỉnh|thay đổi|chỉnh)\s+(?:nhiệt |sắc |nhiệt độ )?màu\b|'
                              r'\b(?:tự |tự động |sẽ )?(?:ngả|chuyển sang|đổi sang) (?:vàng|trắng)\b'),
+    'đổi sắc': re.compile(r'\b(?:đổi|chuyển) sắc\b(?! màu)'),
+    'gây chói': re.compile(r'\bgây (?:lóa|chói)\b'),
+    'ảnh hưởng': re.compile(r'\bảnh hưởng\b'),
+    'phát sinh lỗi': re.compile(r'\b(?:phát sinh|báo|gây) lỗi\b'),
+    'tầm chiếu': re.compile(r'\bchiếu xa hơn\b'),
+    'mức tăng': re.compile(r'\bgấp (?:đôi|hai|ba|bốn|năm|\d+)\b'),
+    'hỗ trợ': re.compile(r'\bhỗ trợ\b'),
+    'tương thích': re.compile(r'\btương thích\b'),
+    'xác nhận': re.compile(r'\bxác (?:minh|nhận)\b'),
+    'cảm biến': re.compile(r'\bcảm biến\b'),
+    'chuẩn IP': re.compile(r'\bip[0-6x]k?[0-9x]k?\b'),
     'bảo hành': re.compile(r'\bbảo hành\b'),
     'chống chói': re.compile(r'\b(?:chống|giảm|hạn chế) (?:lóa|chói)\b'),
     'tự động': re.compile(r'\btự động\b'),
 }
 QUALIFIERS = ('trọn đời','vĩnh viễn','tuyệt đối','giữ nguyên','tự động')
-NEGATIVE = re.compile(r'\b(?:không|chưa|chẳng)(?: thể| có| hỗ trợ| tự động| tự)? $')
+NEGATIVE = re.compile(r'\b(?:không|chưa|chẳng)(?: (?:thể|có|được|còn|hề|gây|hỗ trợ|tự động|tự|giữ nguyên|làm|làm mất)){0,3} $')
 
 
 def facets(text):
@@ -22,7 +33,9 @@ def facets(text):
             for hit in pattern.finditer(part):
                 neg=bool(NEGATIVE.search(part[:hit.start()]))
                 qualifiers={q for q in QUALIFIERS if q in part}
-                if name=='chuyển màu':
+                if name in ('mức tăng','chuẩn IP'):
+                    qualifiers.add(hit[0])
+                if name in ('chuyển màu','đổi sắc'):
                     if re.search('mưa|thời tiết',part):
                         qualifiers.add('weather')
                     if re.search(r'\btự\b',part):
@@ -35,6 +48,7 @@ def verify_facets(sentence,linked,key):
     for name,neg,quals in facets(sentence):
         matches=[cid for cid,c in linked.items() if any(
             n==name and negative==neg and quals<=attrs
+            and (not MEASURED.search(norm(sentence)) or c['kind']=='measurement')
             for n,negative,attrs in facets(c['quote']))]
         need(matches,key+': thiếu nguồn '+name+' đúng điều kiện hoặc phủ định')
         facts.append(dict(feature=name,negative=neg,qualifiers=sorted(quals),claim_ids=matches))
@@ -42,9 +56,11 @@ def verify_facets(sentence,linked,key):
 
 
 def preference_question(sentence):
-    return bool(sentence.endswith('?') and re.search(
-        r'\b(?:thích|chọn|ưa|muốn)\b.*\b(?:kiểu|cách|loại|mẫu|phương án) nào\b',norm(sentence))
-        and not re.search(r'\b(?:tự động|cảm biến|đồng bộ|tích hợp|công suất)\b',norm(sentence)))
+    body=norm(sentence)
+    if not sentence.endswith('?') or re.search(
+            r'\b(?:tự động|cảm biến|đồng bộ|tích hợp|công suất|để|vì|giúp|nhờ|khi|có thể)\b',body):
+        return False
+    return bool(re.search(r'\b(?:thích|chọn|ưa|muốn|hay lắp|thường lắp|lắp)\b.*\b(?:nào|gì|hay)\b',body))
 
 
 TECH = re.compile(r'\b(?:lắp|gá|pát|điện|chống|bật|tắt|chip|công suất|tự động|đồng bộ|'
@@ -58,6 +74,31 @@ def units(text):
         if re.search(r'\w',value):
             start=m.start()+len(m[0])-len(m[0].lstrip())
             yield start,start+len(value),value
+
+
+MEASURED = re.compile(r'\b(?:đo được|kết quả đo|đo (?:tại|trên|thực tế|ở|sau)|số đo (?:cho thấy|trên)|đã đo)\b')
+ATTRIBUTED = re.compile(r'\b(?:theo hãng|theo nhà sản xuất|hãng công bố|hãng cho biết)\b')
+
+
+def numbers(text):
+    # Ignore URL slugs, hashtags and model numbers embedded in words.
+    clean = re.sub(r'https?://\S+|#\w+', lambda m: ' '*len(m[0]), text)
+    return [(m.start(), m.end(), re.sub(r'\s+', '', m[0].lower()).replace(',', '.'))
+            for m in re.finditer(r'(?<!\w)\d+(?:[.,]\d+)?(?:\s*(?:°?\s*k|kelvin|lux|lm|mm|cm|km|kw|w|v|a|hz|mah|inch|m|%|°)(?!\w))?(?!\w)', clean, re.I)]
+
+
+def verify_origin(sentence, linked, key):
+    body=norm(sentence)
+    measured=bool(MEASURED.search(body))
+    if measured:
+        values={n for _,_,n in numbers(sentence)}
+        need(any(c['kind']=='measurement' and (' '+norm(c['conditions'])+' ') in (' '+body+' ')
+                 and values<={n for _,_,n in numbers(c['quote'])}
+                 and MEASURED.search(norm(c['quote'])) for c in linked.values()),
+             key+': cần phép đo đúng xe và điều kiện đo')
+    for c in linked.values():
+        if c['kind']=='manufacturer' or (c['kind']=='product' and ATTRIBUTED.search(norm(c['quote']))):
+            need(ATTRIBUTED.search(body),key+': thiếu dẫn lời hãng')
 
 
 def sentence_map(data, proof, copies):
@@ -82,6 +123,7 @@ def sentence_map(data, proof, copies):
                      f'{key}: câu chưa có bằng chứng hoặc phân loại: {sentence}')
                 used.add((loc,sentence))
             row=dict(id=key,text=sentence,claim_ids=list(linked))
+            verify_origin(sentence, linked, key)
             parts=verify_facets(sentence,linked,key)
             if parts:
                 row['facets']=parts

@@ -11,7 +11,7 @@ from jsonschema import Draft202012Validator
 from PIL import Image, ImageOps
 
 from identity import catalogue
-from coverage_map import sentence_map
+from coverage_map import numbers, sentence_map
 from social_check import CHANNELS, album_assets, lighting_content, need, read, snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,13 +42,6 @@ def inside(folder, path):
     need(not Path(path).anchor and folder.resolve() in p.parents and p.is_file(),
          'Tệp không thuộc revision hoặc bị thiếu: '+path)
     return p
-
-
-def numbers(text):
-    # Ignore URL slugs, hashtags and model numbers embedded in words.
-    clean = re.sub(r'https?://\S+|#\w+', lambda m: ' '*len(m[0]), text)
-    return [(m.start(), m.end(), re.sub(r'\s+', '', m[0].lower()).replace(',', '.'))
-            for m in re.finditer(r'(?<!\w)\d+(?:[.,]\d+)?(?:\s*(?:°?\s*k|kelvin|lux|lm|mm|cm|km|kw|w|v|a|hz|mah|inch|m|%|°)(?!\w))?(?!\w)', clean, re.I)]
 
 
 def facts(folder, meta, copies):
@@ -90,6 +83,11 @@ def facts(folder, meta, copies):
             need(c['scope'] == data['case_id'], 'Sai ca '+key)
             if c['kind'] == 'vehicle' and meta['source']:
                 need(c['url'] == meta['source'], 'Sai URL ca '+key)
+        if c['kind']=='measurement':
+            conditions=s.get('conditions','').strip()
+            need(s.get('case_id')==data['case_id'] and conditions and conditions in c['quote'],
+                 'Thiếu ca hoặc điều kiện đo trong nguồn '+key)
+            c=dict(c,conditions=conditions)
         allowed = {n for _, _, n in numbers(c['quote'])}
         need(all(n in allowed for _, _, n in numbers(c['fact'])), 'Số ngoài nguồn '+key)
         for u in c['uses']:
@@ -178,7 +176,7 @@ def inspect_case(folder, revision):
     packet = dict(revision=revision, case_id=data['case_id'], vehicle=data['vehicle'],
                   destinations={k:meta[k] for k in CHANNELS}, products=data['products'],
                   combo=combo, lighting=lighting,
-                  sources=[dict(url=s['url'],sha256=s['sha256'],captured=s['captured']) for s in data['sources']],
+                  sources=[{k:v for k,v in s.items() if k!='file'} for s in data['sources']],
                   copies=copies, claims=proof, albums=photos(folder, meta))
     packet['sentences'] = sentence_map(data,proof,copies)
     packet['token'] = fingerprint([sig, data, packet])
