@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "vehicle",
+    "writer",
+    "products",
+    "sources",
+    "claims"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "vehicle": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "writer": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/product"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product",
+        "version"
+      ],
+      "properties": {
+        "product": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "file",
+        "sha256",
+        "captured",
+        "kind"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s@/]+(?:/[^\\s]*)?$"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "captured": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "kind": {
+          "enum": [
+            "product",
+            "vehicle",
+            "manufacturer",
+            "measurement"
+          ]
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "fact",
+        "product",
+        "version",
+        "url",
+        "quote",
+        "verified_on",
+        "scope",
+        "kind",
+        "status",
+        "uses"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "fact": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "product": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s@/]+(?:/[^\\s]*)?$"
+        },
+        "quote": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "verified_on": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "kind": {
+          "enum": [
+            "product",
+            "vehicle",
+            "manufacturer",
+            "measurement"
+          ]
+        },
+        "status": {
+          "enum": [
+            "verified",
+            "pending",
+            "conflict"
+          ]
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "location",
+              "excerpt"
+            ],
+            "properties": {
+              "location": {
+                "enum": [
+                  "page",
+                  "group",
+                  "page_comment",
+                  "group_comment"
+                ]
+              },
+              "excerpt": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}
