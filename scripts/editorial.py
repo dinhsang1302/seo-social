@@ -2,7 +2,7 @@
 import re
 from collections import Counter
 from identity import norm
-from social_check import CHANNELS
+from social_check import CHANNELS, DEPTH_KEYS
 
 
 def repetitive(notes):
@@ -12,6 +12,13 @@ def repetitive(notes):
 
 def cites(note,ids):
     return any(re.search(r'(?<!\w)'+re.escape(i)+r'(?!\w)',note,re.I) for i in ids)
+
+
+def workshop_ending(sentences):
+    tail=norm(' '.join(sentences[-2:]))
+    # A workshop comparison is not a driving benefit.
+    return bool(re.search(r'\b(?:tại xưởng|ở xưởng|xe đỗ|bảng căn|bảng thử|nghiệm thu)\b',tail)
+                and re.search(r'\b(?:kiểm tra|so sánh|phân biệt|giữ nguyên cos|tắt và bật|bật tắt|cùng một điểm)\b',tail))
 
 
 def editorial_errors(packet,report):
@@ -28,6 +35,13 @@ def editorial_errors(packet,report):
     for ch in CHANNELS:
         evaluation=report['experience'][ch]
         ids=[row['id'] for row in rows if row['id'].startswith(ch+'.')]
+        refs=evaluation['rubric']
+        if (refs['need']!=evaluation['opening'] or refs['closing']!=evaluation['ending']
+                or any(i not in ids or not report['coverage'][i]['supported']
+                       or not report['coverage'][i]['claim_ids'] for i in refs.values())):
+            errors.append(ch+': thiếu căn cứ cho 5 mục trải nghiệm')
+        if workshop_ending([row['text'] for row in rows if row['id'] in ids]):
+            errors.append(ch+': kết bằng kiểm tra tại xưởng, cần trải nghiệm sử dụng')
         opening=evaluation['opening']
         cid=evaluation['claim_id']
         source=next((c for c in packet['claims'] if c['id']==cid),None)
@@ -72,6 +86,11 @@ def score_errors(packet,form,report):
             errors.append(ch+': facts thiếu Claim ID')
         if not cites(scores['images'][1],photos):
             errors.append(ch+': images thiếu ID ảnh')
+        detail=item.get('depth_detail')
+        if (not isinstance(detail,dict) or set(detail)!=set(DEPTH_KEYS)
+                or any(type(v) is not int or v not in (1,2) for v in detail.values())
+                or sum(detail.values())!=scores['depth'][0]):
+            errors.append(ch+': 5 mục depth phải đạt từng mục và cộng đúng điểm')
         experience=report['experience'][ch]
         if not all(cites(scores['depth'][1],[experience[k]]) for k in ('opening','body','ending')):
             errors.append(ch+': depth cần dẫn câu mở, thân bài và kết bài về trải nghiệm')

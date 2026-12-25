@@ -161,6 +161,7 @@ class Release(unittest.TestCase):
             packet['copies'][ch]=quote
             packet['sentences'].append(dict(id=ch+'.2',text=quote,claim_ids=['A1','A2']))
             r['experience'][ch]['ending']=ch+'.2'
+            r['experience'][ch]['rubric']['closing']=ch+'.2'
             r['coverage'][ch+'.2']=dict(claim_ids=['A1','A2'],supported=True)
             r['combination'][ch]=dict(quote=quote,situation='Khi vào cua',benefit='giúp nhìn sát mép',
                 roles={'Z':'rọi trước','Q':'soi lề'},claim_ids=['A1','A2'])
@@ -279,6 +280,26 @@ class Release(unittest.TestCase):
         for src in ('Tâm pha 5000K.', 'Viền trang trí 5000K.', 'Phiên bản 5000K.'):
             with self.subTest(src=src),self.assertRaises(ValueError):
                 verify_facets('Pha 5000K.',{'C':dict(quote=src)},'group.1')
+
+    def test_workshop_veto(self):
+        from editorial import editorial_errors
+        self.fixture()
+        r=self.synthetic_report()
+        packet=load(self.d/'blind/packet.json')
+        packet['sentences'][0]['text']='Khi xe đỗ tại xưởng, giữ nguyên cos rồi tắt và bật đèn gầm.'
+        self.assertTrue(editorial_errors(packet,r))
+
+    def test_rubric_evidence(self):
+        from editorial import editorial_errors
+        self.fixture()
+        r=self.synthetic_report()
+        packet=load(self.d/'blind/packet.json')
+        self.assertFalse(editorial_errors(packet,r))
+        for name in ('need','fit','benefit','use','closing'):
+            with self.subTest(name=name):
+                r['experience']['group']['rubric'][name]='page.1'
+                self.assertTrue(editorial_errors(packet,r))
+                r['experience']['group']['rubric'][name]='group.1'
 
     def test_preview(self):
         from preview import render

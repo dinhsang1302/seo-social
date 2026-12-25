@@ -353,7 +353,8 @@
           "passed",
           "opening",
           "basis",
-          "claim_id"
+          "claim_id",
+          "rubric"
         ],
         "properties": {
           "body": {
@@ -386,6 +387,34 @@
           "claim_id": {
             "type": "string",
             "pattern": "\\S"
+          },
+          "rubric": {
+            "type": "object",
+            "required": [
+              "need",
+              "fit",
+              "benefit",
+              "use",
+              "closing"
+            ],
+            "properties": {
+              "need": {
+                "type": "string"
+              },
+              "fit": {
+                "type": "string"
+              },
+              "benefit": {
+                "type": "string"
+              },
+              "use": {
+                "type": "string"
+              },
+              "closing": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
           }
         }
       },

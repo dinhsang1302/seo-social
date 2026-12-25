@@ -40,7 +40,9 @@ class Gate(unittest.TestCase):
         experience={}
         for ch in ('page','group'):
             ids=[s['id'] for s in units if s['id'].startswith(ch+'.')]
-            experience[ch]=dict(opening=ids[0],basis='vehicle',claim_id='A1',body=ids[0],ending=ids[-1],reason='synthetic',passed=True)
+            rubric=dict.fromkeys(('need','fit','benefit','use'),ids[0])
+            rubric['closing']=ids[-1]
+            experience[ch]=dict(rubric=rubric,opening=ids[0],basis='vehicle',claim_id='A1',body=ids[0],ending=ids[-1],reason='synthetic',passed=True)
         return dict(experience=experience,unsupported_claims=[],combination={},coverage=coverage,token=packet['token'],mode='native',reviewer='synthetic-only',decision='accept',
                     checks=notes,findings=[],
                     claims=[dict(id='A1',result='confirmed',reason='unit test')],
@@ -115,6 +117,7 @@ class Gate(unittest.TestCase):
             for n,v in zip(a['scores'],[20,19,15,8,9,10,5,9]):
                 a['scores'][n]=[v,'test' if n=='voice' else k+' '+n]
             a['scores']['facts'][1]='A1 đúng xe '+a['seo_plan']['angle']
+            a['depth_detail']=dict.fromkeys(a['depth_detail'],2)
             a['scores']['depth'][1]=ch+'.1 fixture'
             a['scores']['images'][1]='Ảnh 1 cos, 2 pha '+a['seo_plan']['angle']
         save(self.d,'social-review.json',form)

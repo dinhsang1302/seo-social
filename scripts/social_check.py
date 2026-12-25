@@ -13,6 +13,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from humanize_check import check
 
+DEPTH_KEYS = ('need','fit','benefit','use','closing')
 MAX = dict(facts=20, voice=20, seo=15, aeo=10, geo=10, depth=10, action=5, images=10)
 MINIMUM = dict(facts=20, voice=19, seo=13, aeo=8, geo=8)
 SEO = dict(intent=3, vehicle_service=4, product=2, placement=2, website=2, hashtags=2)
@@ -208,6 +209,7 @@ def evaluate(folder, revision, init=False, voice=False):
     if init:
         form = dict(revision=revision, fingerprint=sig, reviewer='', pending=[], rewrites=[],
                     channels={k:dict(scores={n:[None,''] for n in MAX},
+                    depth_detail=dict.fromkeys(DEPTH_KEYS),
                     combo_review=dict(quote='', evidence='', verified=None),
                     seo_plan=dict.fromkeys(PLAN,''), seo_detail={n:[None,''] for n in SEO},
                     voice_checks=dict.fromkeys(VOICE), gates=dict.fromkeys(GATES), samples=[], lesson='', readback='', warning_review='') for k in CHANNELS})

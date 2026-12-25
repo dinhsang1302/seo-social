@@ -148,11 +148,22 @@ class Standalone(unittest.TestCase):
                 if n!='voice':
                     v[1]=ch+' fixture '+n
             a['scores']['facts'][1]='A1 đúng xe '+a['seo_plan']['angle']
+            a['depth_detail']=dict.fromkeys(a['depth_detail'],2)
             a['scores']['depth'][1]=ch+'.1 fixture'
             a['scores']['images'][1]='Ảnh 1 cos, 2 pha '+a['seo_plan']['angle']
         save(self.d,'social-review.json',form)
         self.assertFalse(check(self.d,'T',True,policy='strict',host_reply=reply)['eligible'])
         self.assertFalse(check(self.d,'T',True)['eligible'])
+        # Even a passing total cannot compensate for a missing or inflated subscore.
+        for value in (0,1,True,3,None):
+            with self.subTest(closing=value):
+                form['channels']['group']['depth_detail']['closing']=value
+                save(self.d,'social-review.json',form)
+                blocked=check(self.d,'T',True,host_reply=reply)
+                self.assertFalse(blocked['eligible'])
+                self.assertIn('depth',str(blocked['issues']))
+        form['channels']['group']['depth_detail']['closing']=2
+        save(self.d,'social-review.json',form)
         result=export_draft(self.d,'T',host_reply=reply)
         self.assertTrue(result['eligible'])
         self.assertEqual(result['assurance'],'HOST_OBSERVED')
