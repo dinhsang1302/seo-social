@@ -4,6 +4,7 @@ import json
 import sys
 from pathlib import Path
 
+from assurance import assurance, NOT_REVIEWED, DECLARED_ONLY
 from coverage_map import verify_scan
 from evidence import ROOT, digest, fingerprint, inspect_case, inside, load, validate
 from social_check import CHANNELS, album_assets, evaluate, need
@@ -34,7 +35,7 @@ def prepare(folder, revision):
     for name in ('references/blind.md','schemas/review.json'):
         (out/Path(name).name).write_bytes((ROOT/name).read_bytes())
     write_new(out/'packet.json', packet)
-    return dict(status=MISSING, token=packet['token'], folder=str(out), publish=False)
+    return dict(status=MISSING, assurance=NOT_REVIEWED, token=packet['token'], folder=str(out), publish=False)
 
 
 def review_errors(packet, meta, writer, report):
@@ -79,7 +80,7 @@ def review_errors(packet, meta, writer, report):
 
 def check(folder, revision, final=False):
     packet, meta, writer = inspect_case(folder, revision)
-    result = dict(status=MISSING, publish=False, vision='CHƯA XÁC MINH', issues=[])
+    result = dict(status=MISSING, assurance=NOT_REVIEWED, publish=False, vision='CHƯA XÁC MINH', issues=[])
     if not (folder/'independent.json').exists():
         return result
     need(load(inside(folder,'blind/packet.json'))==packet, 'Gói phản biện sai hoặc đã đổi')
@@ -89,13 +90,17 @@ def check(folder, revision, final=False):
         need(digest(path.read_bytes())==item['sha256'], 'Gói ảnh hoặc nguồn đã đổi')
     report = load(folder/'independent.json')
     errors = review_errors(packet, meta, writer, report)
-    result.update(issues=errors, reviewer=report['reviewer'], mode=report['mode'],
+    level = assurance(folder,report)
+    result.update(assurance=level, issues=errors, reviewer=report['reviewer'], mode=report['mode'],
                   findings=report['findings'], status='CẦN SỬA')
     if errors:
         return result
     result['vision']='Đã có nhận xét từng ảnh'
+    if level==DECLARED_ONLY:
+        return dict(result,status='CHƯA XÁC THỰC REVIEWER',
+                    issues=['Có phiếu nhưng chưa xác thực độc lập. Không trình duyệt.'])
     seal = folder/'review-pass.json'
-    record = dict(token=packet['token'], report=fingerprint(report))
+    record = dict(assurance=level,token=packet['token'], report=fingerprint(report))
     if not final:
         if not seal.exists():
             write_new(seal, record)

@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -80,9 +81,11 @@ class Gate(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.review(r)
 
-    def test_pass_and_veto(self):
+    @patch('social2.assurance',return_value='HUMAN_REVIEWED')
+    def test_pass_and_veto(self,trust):
         # Deliberately simulated acceptance for plumbing tests only.
         r=self.synthetic_report()
+        r['mode']='human'
         self.assertFalse(self.review(r)['issues'])
         evaluate(self.d,'T',True)
         form=load(self.d/'social-review.json')
@@ -106,6 +109,9 @@ class Gate(unittest.TestCase):
         self.assertEqual(result['status'],'ĐỦ TRÌNH DUYỆT')
         self.assertFalse(result['publish'])
         self.assertEqual(result['self_check']['totals'],dict(page=95,group=95))
+        trust.return_value='DECLARED_ONLY'
+        self.assertEqual(self.review(r,True)['status'],'CHƯA XÁC THỰC REVIEWER')
+        trust.return_value='HUMAN_REVIEWED'
         r['findings']=[dict(location='page',quote='đỉnh cao',reason='unit test',severity='block')]
         self.assertTrue(self.review(r,True)['issues'])
         r['findings'][0]['severity']='note'

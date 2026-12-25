@@ -76,6 +76,12 @@ class Hardening(unittest.TestCase):
         self.assertEqual(self.review(r).get('assurance'),'DECLARED_ONLY')
         self.assertEqual(self.review(dict(r,mode='human')).get('assurance'),'DECLARED_ONLY')
 
+    def test_unsigned_final(self):
+        self.fixture()
+        report=self.synthetic_report()
+        self.assertEqual(self.review(report,True)['status'],'CHƯA XÁC THỰC REVIEWER')
+        self.assertFalse((self.d/'review-pass.json').exists())
+
     def test_missing_scan(self):
         self.fixture()
         r=self.synthetic_report()
