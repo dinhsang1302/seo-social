@@ -4,7 +4,9 @@ from evidence import digest
 from unittest.mock import patch
 import test_hardening as fixtures
 from demo import save
-from social2 import check
+from social2 import check,export_draft
+import zipfile
+import json
 
 
 class Standalone(unittest.TestCase):
@@ -118,6 +120,18 @@ class Standalone(unittest.TestCase):
         r.update(mode='human',checks=dict.fromkeys(r['checks'],'unit test'))
         save(self.d,'independent.json',r)
         self.assertEqual(check(self.d,'T',True)['status'],'CẦN SỬA')
+
+    def test_unreviewed_draft(self):
+        self.fixture()
+        r=export_draft(self.d,'T')
+        self.assertFalse(r['eligible'])
+        with zipfile.ZipFile(r['draft']) as z:
+            self.assertEqual(len(z.namelist()),9)
+            self.assertEqual(z.read('page/01.png'),z.read('group/02.png'))
+            self.assertEqual(json.loads(z.read('decision.json'))['assurance'],'UNVERIFIED')
+            self.assertNotIn('source.txt',z.namelist())
+        with self.assertRaises(FileExistsError):
+            export_draft(self.d,'T')
 
     def test_weak_review(self):
         r=self.synthetic_report()

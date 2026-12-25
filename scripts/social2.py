@@ -2,6 +2,7 @@
 import argparse
 import json
 import sys
+import zipfile
 from pathlib import Path
 
 from assurance import (assurance, host_handoff, NOT_REVIEWED, DECLARED_ONLY,
@@ -135,10 +136,33 @@ def check(folder, revision, final=False, *, policy='standard', host_reply=None):
     return dict(result, status=legacy['status'], eligible=ready, issues=legacy['issues'], self_check=legacy)
 
 
+def export_draft(folder, revision, *, policy='standard', host_reply=None):
+    """Package only selected assets, public copy and a private decision summary."""
+    packet,meta,_=inspect_case(folder,revision)
+    result=check(folder,revision,True,policy=policy,host_reply=host_reply)
+    need(inspect_case(folder,revision)[0]==packet,'Revision đã đổi khi xuất')
+    target=folder/('draft-'+revision+'-'+policy+'.zip')
+    assets=album_assets(meta)
+    with zipfile.ZipFile(target,'x',compression=zipfile.ZIP_DEFLATED) as z:
+        for ch,ids in zip(CHANNELS,meta['order']):
+            for name,key in [('caption',ch),('comment',ch+'_comment')]:
+                z.writestr(f'{ch}/{name}.txt',packet['copies'][key])
+            for index,key in enumerate(ids,1):
+                a=assets[key]
+                path=inside(folder,a.get('file',str(key)+'.webp'))
+                data=path.read_bytes()
+                need(digest(data)==a['hash'],'Ảnh đổi trong khi xuất')
+                z.writestr(f'{ch}/{index:02}'+path.suffix.lower(),data)
+        summary=dict(result,revision=revision,destinations=packet['destinations'],
+                     notice='Chỉ là bản nháp, cần chủ tài khoản duyệt trước khi đăng')
+        z.writestr('decision.json',json.dumps(summary,ensure_ascii=False,indent=2))
+    return dict(result,draft=str(target))
+
+
 def main():
     sys.stdout.reconfigure(encoding='utf8')
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action', choices=['prepare','review','final'])
+    p.add_argument('action', choices=['prepare','review','final','export'])
     p.add_argument('folder',type=Path)
     p.add_argument('revision')
     p.add_argument('--policy',choices=['standard','strict'],default='standard')
@@ -150,7 +174,10 @@ def main():
             result = prepare(args.folder,args.revision)
         else:
             reply=sys.stdin.readline(512) if args.host_stdin else None
-            result = check(args.folder,args.revision,args.action=='final',policy=args.policy,host_reply=reply)
+            if args.action=='export':
+                result=export_draft(args.folder,args.revision,policy=args.policy,host_reply=reply)
+            else:
+                result = check(args.folder,args.revision,args.action=='final',policy=args.policy,host_reply=reply)
     except (OSError,KeyError,TypeError,ValueError,IndexError,AttributeError) as e:
         result = dict(status='CHƯA ĐỦ HỒ SƠ',error=str(e),publish=False)
     print(json.dumps(result,ensure_ascii=False,indent=2))
