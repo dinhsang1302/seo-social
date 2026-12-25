@@ -19,3 +19,22 @@ group.md
 *.jpg
 *.png
 *.zip
+# Local production records
+workspaces/
+cases/
+snapshots/
+albums/
+private/
+source.txt
+snapshot.html
+source.html
+*.jpeg
+*.sig
+memory.json
+performance.json
+post.json
+profile.json
+*.pem
+.env.*
+!examples/*.json
+!schemas/*.json
