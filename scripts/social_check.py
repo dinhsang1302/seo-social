@@ -87,15 +87,39 @@ def hq_name_issue(page, text):
     return bool(re.search(r'(?<!\w)auto365(?:\b|trusochinh\b)', body, re.I))
 
 
+def image_id(value):
+    return type(value) is int or nonempty(value)
+
+
+def album_assets(meta):
+    order = meta.get('order')
+    need(isinstance(order, list) and len(order) == len(CHANNELS),
+         'Cần hai album theo thứ tự Page, Group')
+    for ch, ids in zip(CHANNELS, order):
+        need(isinstance(ids, list) and ids, ch + ': album cần ít nhất một ảnh')
+        need(all(image_id(key) for key in ids) and len(set(ids)) == len(ids),
+             ch + ': ID ảnh không hợp lệ hoặc bị trùng')
+
+    images = meta.get('images')
+    need(isinstance(images, list) and images, 'Thiếu danh sách ảnh trong images')
+    assets = {}
+    for entry in images:
+        need(isinstance(entry, dict) and image_id(entry.get('id')), 'ID ảnh không hợp lệ')
+        key = entry['id']
+        need(key not in assets, f'ID ảnh bị trùng trong images: {key}')
+        assets[key] = entry
+    return assets
+
+
 def snapshot(folder, revision):
     need(re.fullmatch(r'[\w.-]+', revision), 'Revision không hợp lệ')
     manifest = folder / ('draft-' + revision + '.json')
     meta = json.loads(read(manifest))
-    need(meta['revision'] == revision, 'Sai revision')
+    need(isinstance(meta, dict) and meta.get('revision') == revision, 'Sai revision')
     source = meta['source']
     comments = json.loads(read(folder/'comments.json'))
-    need(isinstance(comments, list) and len(comments) == len(meta['order']) == 2, 'Thiếu bài/album')
-    assets = {a['id']: a for a in meta['images']}
+    need(isinstance(comments, list) and len(comments) == len(CHANNELS), 'Thiếu bình luận')
+    assets = album_assets(meta)
     payload = [meta, comments]
     issues, warnings, normalized = [], {}, []
     if source and (urlsplit(source).scheme != 'https' or not urlsplit(source).hostname):
@@ -126,14 +150,21 @@ def snapshot(folder, revision):
         if re.search(r'\bmình\b',text+'\n'+comment,re.I) and re.search(r'\bcác bác\b',text+'\n'+comment,re.I):
             issues.append(ch + ': xưng mình và gọi các bác')
         ids = meta['order'][i]
-        need(isinstance(ids,list) and len(set(ids)) == len(ids), 'Sai hoặc trùng vị trí ảnh')
+        seen = set()
         for key in ids:
+            need(key in assets, f'{ch}: thiếu ID ảnh {key} trong images')
             a = assets[key]
             path = a.get('file', str(key)+'.webp')
+            need(nonempty(path) and not Path(path).anchor, ch + ': cần đường dẫn ảnh tương đối')
             img = (folder/path).resolve()
             need(folder.resolve() in img.parents, 'Ảnh ngoài thư mục revision')
-            digest = hashlib.sha256(img.read_bytes()).hexdigest()
-            need(a['hash'] == digest, 'Sai ảnh ' + path)
+            need(img.is_file(), f'{ch}: thiếu tệp ảnh {path}')
+            data = img.read_bytes()
+            need(data, f'{ch}: tệp ảnh rỗng {path}')
+            digest = hashlib.sha256(data).hexdigest()
+            need(a.get('hash') == digest, 'Sai ảnh ' + path)
+            need(digest not in seen, f'{ch}: trùng nội dung ảnh {path}')
+            seen.add(digest)
             payload.append(digest)
     if SequenceMatcher(None,*normalized,autojunk=False).ratio() >= .85:
         issues.append('Hai caption quá giống nhau, cần biên tập riêng')

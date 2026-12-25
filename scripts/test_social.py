@@ -1,5 +1,5 @@
 """Offline smoke tests, no customer data required."""
-import sys, tempfile, json
+import base64, hashlib, sys, tempfile, json
 from pathlib import Path
 sys.dont_write_bytecode=True
 from social_check import evaluate, handover_ending, scan_voice, hq_name_issue, SEO, lighting_issues, combo_ok, mentions_cost
@@ -44,8 +44,37 @@ def test():
         (d/'page.md').write_text('Xe A thay den',encoding='utf8')
         (d/'group.md').write_text('Why a projector?',encoding='utf8')
         (d/'comments.json').write_text(json.dumps(['https://example.org/a']*2))
-        meta=dict(source='https://example.org/a',revision='T',page='P',group='G',order=[[],[]],images=[])
-        (d/'draft-T.json').write_text(json.dumps(meta))
+        # One tiny PNG shared across channels, never twice in a single album.
+        png=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
+        (d/'a.png').write_bytes(png)
+        photo=dict(id=1,file='a.png',hash=hashlib.sha256(png).hexdigest())
+        meta=dict(source='https://example.org/a',revision='T',page='P',group='G',order=[[1],[1]],images=[photo])
+        manifest=d/'draft-T.json'
+        def invalid_album(reason, **fields):
+            manifest.write_text(json.dumps(dict(meta,**fields)))
+            try:
+                evaluate(d,'T',True)
+            except ValueError as exc:
+                assert reason in str(exc), exc
+            else:
+                raise AssertionError(reason)
+            assert not (d/'social-review.json').exists()
+        invalid_album('page: album',order=[[],[]],images=[])
+        invalid_album('page: album',order=[[],[1]])
+        invalid_album('group: album',order=[[1],[]])
+        invalid_album('danh sách ảnh',images=[])
+        invalid_album('hai album',order=[[1]])
+        invalid_album('thiếu ID',order=[[1],[2]])
+        invalid_album('bị trùng',images=[photo,photo])
+        invalid_album('bị trùng',order=[[1,1],[1]])
+        invalid_album('không hợp lệ',order=[[True],[1]])
+        invalid_album('trùng nội dung',order=[[1,2],[1]],images=[photo,dict(photo,id=2)])
+        invalid_album('ngoài thư mục',images=[dict(photo,file='../a.png')])
+        invalid_album('thiếu tệp',images=[dict(photo,file='missing.png')])
+        invalid_album('Sai ảnh',images=[dict(photo,hash='wrong')])
+        (d/'empty.png').write_bytes(b'')
+        invalid_album('tệp ảnh rỗng',images=[dict(photo,file='empty.png',hash=hashlib.sha256(b'').hexdigest())])
+        manifest.write_text(json.dumps(meta))
         evaluate(d,'T',True)
         p=d/'social-review.json'
         form=json.loads(p.read_text(encoding='utf8'))
@@ -97,6 +126,10 @@ def test():
         reject(run,'tổng 6 mục')
         a['seo_detail']['intent'][0]=3
         assert run()['totals']==dict(page=95,group=95) and not run()['issues']
+        manifest.write_text(json.dumps(dict(meta,order=[[1],[]])))
+        reject(check_voice,'group: album')
+        reject(run,'group: album')
+        manifest.write_text(json.dumps(meta))
         for ch in ('page','group'):
             a=form['channels'][ch]
             a['scores']['images'][0]=8

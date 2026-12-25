@@ -1,10 +1,12 @@
 # SEO Social • Auto365
 
-Skill đặt ngay tại thư mục gốc. Gói riêng tư này có sẵn Writer V2.3 ngày 14/11/2026, chuẩn Content và HTML, Grading Spec 133 điều khoản, mẫu brief, mẫu bàn giao và hai script dùng thư viện chuẩn Python. Các liên kết tài liệu nội bộ đã được ẩn trong bản phân phối.
+Skill soạn bài Facebook Page và Group từ hồ sơ xe thực tế tại Auto365. Mỗi kênh có nội dung, bình luận đầu tiên và album riêng. Bộ kiểm tra chạy ngoại tuyến và không tự đăng bài.
+
+Repo công khai này đặt [SKILL.md](SKILL.md) ở thư mục gốc. Gói đã có Writer V2.3 ngày 14/11/2026, chuẩn Content và HTML, Grading Spec 133 điều khoản, mẫu brief, mẫu bàn giao và các script Python. Không cần cài Writer riêng.
 
 ## Cài trên máy mới
 
-Cần Git, quyền đọc repo và Python 3.9 trở lên để chạy script. Đăng nhập đúng tài khoản GitHub khi Git yêu cầu. Chọn một lệnh trong PowerShell theo ứng dụng đang dùng. Nếu đã có thư mục seo-social, kiểm tra bản hiện có trước khi cài.
+Cần Git và Python 3.9 trở lên. Các script chỉ dùng thư viện chuẩn Python. Có thể clone qua HTTPS mà không cần đăng nhập GitHub. Chọn một lệnh PowerShell theo ứng dụng đang dùng. Nếu thư mục đích đã tồn tại, kiểm tra bản hiện có trước khi cài.
 
 **Codex**
 
@@ -22,7 +24,15 @@ Mở phiên mới sau khi cài. Cập nhật từ trong thư mục vừa clone b
 
 ## Kiểm tra và sử dụng
 
-Từ thư mục skill, chạy `python scripts/review.py --rules C1 U1` để kiểm tra SHA-256 của chuẩn và đọc hai điều khoản. Trên Windows có thể thay python bằng py -3. Không cần cài Writer riêng.
+Mở PowerShell trong thư mục vừa clone và chạy các lệnh sau để kiểm tra chuẩn Writer, thư viện mô-đun và bộ chấm Social. Trên Windows có thể thay `python` bằng `py -3`.
+
+```powershell
+python scripts/review.py --rules C1 U1
+python scripts/modules.py
+python scripts/test_social.py
+```
+
+Ví dụ yêu cầu cho Codex hoặc Claude Code
 
 > Dùng seo-social tìm một ca đèn mới tại Xe thực tế Auto365. Soạn riêng cho Page Auto365 Trụ Sở Chính và Group Cộng Đồng Độ Đèn, kèm bình luận, ảnh và phần cần xác minh. Chỉ soạn nháp.
 
@@ -39,7 +49,9 @@ git pull --ff-only origin main
 
 ## Tự kiểm Social 1.4
 
-Chọn [mẫu](references/voice-library.md) và đọc [phản hồi](references/voice-feedback.md) trước khi viết. Thực hiện [phiếu tự kiểm](references/social-score.md) cho từng kênh. Mỗi bản cần 95/100 cùng các mức tối thiểu theo nhóm. Tối đa 3 vòng tự sửa. Lập kế hoạch SEO riêng từng kênh trước khi viết. Chạy --init, nhập seo_plan, chấm riêng giọng từng kênh từ 19/20 và chạy --voice trước khi điền bảy nhóm còn lại, gồm 6 tiêu chí SEO cộng đúng 15 điểm tối đa. Phiếu cũ cần chấm lại trên revision mới, giữ lịch sử. Không tự công khai.
+Chọn [mẫu](references/voice-library.md) và đọc [phản hồi](references/voice-feedback.md) trước khi viết. Thực hiện [phiếu tự kiểm](references/social-score.md) cho từng kênh. Mỗi bản cần 95/100 cùng các mức tối thiểu theo nhóm. Tối đa 3 vòng tự sửa. Lập kế hoạch SEO riêng từng kênh trước khi viết. Chạy --init, nhập seo_plan, chấm riêng giọng từng kênh từ 19/20 và chạy --voice trước khi điền bảy nhóm còn lại, gồm 6 tiêu chí SEO cộng đúng 15 điểm tối đa. Phiếu cũ cần chấm lại trên revision mới, giữ lịch sử. Kết quả “ĐỦ TRÌNH DUYỆT” chỉ dành cho người duyệt nội dung.
+
+Mỗi kênh cần ít nhất một ảnh. Có thể dùng chung ảnh giữa Page và Group. Trong từng album, không lặp ID hoặc nội dung tệp. Bài đèn cần cả ảnh cos và pha riêng biệt của cùng xe trên mỗi kênh. Script kiểm tra tệp và mã SHA-256. Người duyệt vẫn cần mở ảnh để xác nhận nội dung, quyền sử dụng và thông tin riêng tư.
 
 ## Thư viện hướng dẫn
 
