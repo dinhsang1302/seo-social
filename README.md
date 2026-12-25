@@ -69,6 +69,8 @@ Ví dụ yêu cầu cho Codex hoặc Claude Code
 
 ## Chạy thử 2.0
 
+Với bài đèn, xem kết quả `beam_pairs` riêng cho Page và Group. Cùng cảnh chụp chưa chứng minh cùng phơi sáng. Khi ảnh web mất EXIF, bộ chấm giữ nháp và ghi `UNVERIFIED_CAPTURE` nếu chưa có biên bản được xác nhận. Xem [cách kiểm cặp cos và pha](references/social2.md#đối-chiếu-ảnh-cos-và-pha).
+
 ```powershell
 python scripts/route.py write lighting both
 python examples/demo.py "$HOME/seo-social-demo"

@@ -28,6 +28,17 @@ class Gate(unittest.TestCase):
         demo(self.d)
         self.data = load(self.d/'claims.json')
         self.meta = load(self.d/'draft-T.json')
+        # Only the test fixture has simulated matching capture data.
+        for item in self.meta['images']:
+            path=self.d/item['file']
+            with Image.open(path) as im:
+                pixels=im.copy()
+            exif=Image.Exif()
+            exif[272]='Fixture'
+            exif[34665]={33434:0.02,33437:2.8,34855:200,37386:35}
+            pixels.save(path,exif=exif)
+            item['hash']=digest(path.read_bytes())
+        save(self.d,'draft-T.json',self.meta)
 
     def synthetic_report(self,policy='standard'):
         packet = prepare(self.d,'T',policy=policy)
@@ -64,6 +75,73 @@ class Gate(unittest.TestCase):
         self.assertEqual(len(list((self.d/'blind').glob('*.txt'))),1)
         self.assertEqual(check(self.d,'T',True)['status'],MISSING)
         self.assertEqual([x['id'] for x in packet['albums']],[1,2,2,1])
+
+    def test_same_files_cannot_pass_on_scene_vote_alone(self):
+        for item in self.meta['images']:
+            path=self.d/item['file']
+            with Image.open(path) as im:
+                pixels=im.copy()
+            pixels.info.clear()
+            pixels.save(path)
+            item['hash']=digest(path.read_bytes())
+        save(self.d,'draft-T.json',self.meta)
+        r=self.synthetic_report()
+        for vote in ('same','unknown','different'):
+            for image in r['images']:
+                image['conditions']=vote
+            result=self.review(r)
+            self.assertTrue(result['issues'])
+            self.assertEqual(result['beam_pairs']['page']['status'],'UNVERIFIED_CAPTURE')
+            self.assertEqual(result['beam_pairs']['group'],result['beam_pairs']['page'])
+
+    def test_capture_conflicts_and_signed_evidence(self):
+        from beam_review import assess_pair
+        pair=('cos_hash','pha_hash')
+        record='Fixture LOG-1, ISO 200, f/2.8, 1/50s, 35 mm'
+        votes={h:dict(conditions='same',capture_evidence=record) for h in pair}
+        settings={h:{} for h in pair}
+        self.assertEqual(assess_pair(pair,votes,settings)['status'],'UNVERIFIED_CAPTURE')
+        self.assertEqual(assess_pair(pair,votes,settings,True)['basis'],'signed_record')
+        votes[pair[1]]['capture_evidence']='Another record, ISO 200 f/2.8'
+        self.assertEqual(assess_pair(pair,votes,settings,True)['status'],'UNVERIFIED_CAPTURE')
+        votes[pair[1]]['capture_evidence']=record
+        for key in ('camera','aperture','shutter','focal_length','iso'):
+            settings={pair[0]:{key:1},pair[1]:{key:2}}
+            for signed in (True,False):
+                result=assess_pair(pair,votes,settings,signed)
+                self.assertEqual(result['status'],'DIFFERENT_CAPTURE')
+                self.assertEqual(result['conflict'],[key])
+
+    def test_exif_checked_separately_for_each_album(self):
+        # Group uses a different file for pha. A good Page pair must not cover it.
+        im=Image.new('RGB',(320,180),'blue')
+        exif=Image.Exif()
+        exif[272]='Fixture'
+        exif[34665]={33434:0.02,33437:2.8,34855:800,37386:35}
+        im.save(self.d/'3.png',exif=exif)
+        self.meta['images'].append(dict(id=3,file='3.png',beam='pha',
+            hash=digest((self.d/'3.png').read_bytes())))
+        self.meta['order'][1]=[1,3]
+        save(self.d,'draft-T.json',self.meta)
+        r=self.synthetic_report()
+        result=self.review(r)
+        self.assertEqual(result['beam_pairs']['page']['status'],'MATCHED')
+        self.assertEqual(result['beam_pairs']['group']['conflict'],['iso'])
+        self.assertFalse(result['eligible'])
+        self.assertTrue(result['issues'])
+
+    def test_scene_veto_and_pair_identity(self):
+        r=self.synthetic_report()
+        for field,value,status in [('case_match','unknown','UNVERIFIED_PAIR'),
+                                   ('beam','pha','UNVERIFIED_PAIR'),
+                                   ('conditions','na','UNVERIFIED_PAIR'),
+                                   ('conditions','unknown','UNVERIFIED_SCENE'),
+                                   ('conditions','different','UNVERIFIED_SCENE')]:
+            with self.subTest(field=field,value=value):
+                old=r['images'][0][field]
+                r['images'][0][field]=value
+                self.assertEqual(self.review(r)['beam_pairs']['page']['status'],status)
+                r['images'][0][field]=old
 
     def test_vision(self):
         r=self.synthetic_report()

@@ -8,6 +8,7 @@ from pathlib import Path
 from assurance import (assurance, host_handoff, NOT_REVIEWED, DECLARED_ONLY,
                        UNVERIFIED, HOST_OBSERVED, SIGNED_HUMAN, VERIFIED_NATIVE)
 from coverage_map import verify_scan
+from beam_review import beam_pairs, MESSAGES
 from editorial import editorial_errors, score_errors
 from evidence import ROOT, digest, fingerprint, inspect_case, inside, load, validate
 from social_check import MAX, SEO, CHANNELS, album_assets, evaluate, need
@@ -100,16 +101,11 @@ def review_errors(packet, meta, writer, report):
                 errors.append('Ảnh chưa khớp ca: '+i['observation'])
         assets = album_assets(meta)
         for ch, ids in zip(CHANNELS, meta['order']):
-            verified = set()
             for key in ids:
                 a = assets[key]
                 i = images[a['hash']]
                 if a.get('beam') and a['beam']!=i['beam']:
                     errors.append(f'{ch}: sai nhãn ảnh {key}')
-                if i['conditions']=='same':
-                    verified.add(i['beam'])
-            if packet['lighting'] and not {'cos','pha'} <= verified:
-                errors.append(ch+': chưa xác minh cặp cos/pha cùng điều kiện')
     if report['decision']=='reject':
         errors.append('Reviewer từ chối')
     return errors
@@ -144,11 +140,19 @@ def check(folder, revision, final=False, *, policy=None, host_reply=None):
         result.update(review_status='NATIVE_REVIEWED',host_attested=level==VERIFIED_NATIVE)
     elif level==SIGNED_HUMAN:
         result['review_status']='HUMAN_REVIEWED'
+    pairs=beam_pairs(folder,packet,meta,report,level)
+    if pairs:
+        result['beam_pairs']=pairs
+        for ch,pair in pairs.items():
+            if pair['status']!='MATCHED':
+                errors.append(ch+': '+MESSAGES[pair['status']])
+        result['vision']=' · '.join(ch+': '+MESSAGES[p['status']] for ch,p in pairs.items())
     result.update(assurance=level, issues=errors, reviewer=report['reviewer'], mode=report['mode'],
                   findings=report['findings'], status='CẦN SỬA')
     if errors:
         return result
-    result['vision']='Đã có nhận xét từng ảnh'
+    if not pairs:
+        result['vision']='Đã có nhận xét từng ảnh'
     if level==DECLARED_ONLY or (policy=='strict' and level==HOST_OBSERVED):
         return dict(result,status='CHƯA XÁC THỰC REVIEWER',
                     issues=['Có phiếu nhưng chưa xác thực độc lập. Không trình duyệt.'])
@@ -184,6 +188,8 @@ def review_summary(folder,packet,meta,result):
                       report['checks']['distinct'],report['checks']['combo']])
         lines.extend('- '+f['quote']+' — '+f['reason'] for f in report['findings'])
     lines.extend('- '+x for x in result['issues'])
+    if result.get('beam_pairs'):
+        lines.append(result['vision'])
     form=load(folder/'social-review.json') if 'self_check' in result else {}
     assets=album_assets(meta)
     for ch,order in zip(CHANNELS,meta['order']):

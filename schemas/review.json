@@ -230,6 +230,11 @@
               "na"
             ]
           },
+          "capture_evidence": {
+            "type": "string",
+            "description": "Người duyệt ký phiếu dẫn mã biên bản và căn cứ đối chiếu thiết lập đã kiểm cho ảnh này.",
+            "minLength": 24
+          },
           "observation": {
             "type": "string",
             "pattern": "\\S"
