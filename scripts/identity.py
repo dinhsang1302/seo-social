@@ -18,6 +18,7 @@ def labels(product):
     names = {name, *(norm(x) for x in product.get('aliases',[]))}
     if name.startswith('x light '):
         names.add(name[8:])
+    need(all(names) and norm(product['version']), 'Tên hoặc phiên bản không hợp lệ')
     return names
 
 
@@ -33,7 +34,7 @@ def positions(text, names):
 def match(text, p, require_version=False):
     version = norm(p['version'])
     for tail in positions(text,labels(p)):
-        if tail and MODIFIER.fullmatch(tail[0]) and tail[0]!=version:
+        if tail and MODIFIER.fullmatch(tail[0]) and tail[:len(version.split())]!=version.split():
             continue
         if not require_version or (' '+version+' ') in (' '+norm(p['product'])+' '):
             return True
@@ -57,11 +58,11 @@ def check_model(text,p):
                 if re.fullmatch(root+r'(?:\.\d+)?[a-z]*',t):
                     end=j+len(seq)-i
                     need(tokens[j:end]==seq[i:] and (end>=len(tokens) or
-                         not MODIFIER.fullmatch(tokens[end]) or tokens[end]==version),
+                         not MODIFIER.fullmatch(tokens[end]) or tokens[end:end+len(version.split())]==version.split()),
                          'Model hoặc biến thể không khớp '+p['product'])
     for tail in positions(text,names):
         if tail and MODIFIER.fullmatch(tail[0]):
-            need(tail[0]==version,'Hậu tố khác phiên bản '+p['product'])
+            need(tail[:len(version.split())]==version.split(),'Hậu tố khác phiên bản '+p['product'])
         if tail and re.fullmatch(r'\d{3,5}k',tail[0]) and re.fullmatch(r'\d{3,5}k',version):
             need(tail[0]==version, 'Sai nhiệt màu của model')
         if tail[:1] in (['bản'],['version']) or tail[:2]==['phiên','bản']:
@@ -99,7 +100,8 @@ def catalogue(data,proof,meta,copies):
         if role=='installed':
             installed.append(p)
             for ch in ('page','group'):
-                need(match(copies[ch],p),ch+': thiếu model '+p['product'])
+                must_show=all(MODIFIER.fullmatch(x) for x in norm(p['version']).split())
+                need(match(copies[ch],p,must_show),ch+': thiếu model '+p['product'])
                 need(any(u['location']==ch and match(u['excerpt'],p) for c in records
                          if c['kind']=='vehicle' for u in c['uses']),ch+': thiếu liên kết ca với model')
     need(installed,'Thiếu sản phẩm chính')

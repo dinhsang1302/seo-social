@@ -1,4 +1,5 @@
 """Trust is not supplied by the writer's JSON. No native attestation adapter is available."""
+import json
 import re
 import shutil
 import subprocess
@@ -25,7 +26,6 @@ def assurance(folder, report):
         return DECLARED_ONLY
     try:
         body = (folder/'independent.json').read_bytes()
-        import json
         if json.loads(body.decode('utf-8-sig')) != report:
             return DECLARED_ONLY
         result = subprocess.run([exe,'-Y','verify','-f',str(allowed),'-I',principal,

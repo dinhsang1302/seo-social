@@ -109,6 +109,20 @@ class Hardening(unittest.TestCase):
         self.change_source('Xe M lắp Z bản A 5000K, còn gọi là Zen.')
         self.assertTrue(self.packet()['claims'])
 
+    def test_comparison(self):
+        self.fixture(extra=' So với Q bản C, xe dùng Z.')
+        self.data['products'].append(dict(product='Q',version='C',role='comparison'))
+        url='https://example.org/q'
+        text='Q bản C.'
+        (self.d/'q.txt').write_bytes(text.encode())
+        self.data['sources'].append(dict(self.data['sources'][0],kind='product',url=url,
+                                        file='q.txt',sha256=digest(text.encode())))
+        self.data['claims'].append(dict(self.data['claims'][0],id='A2',product='Q',version='C',
+                                        kind='product',url=url,quote=text,fact=text,scope='Q',
+                                        uses=[dict(location='page',excerpt='So với Q bản C, xe dùng Z.')]))
+        save(self.d,'claims.json',self.data)
+        self.assertFalse(self.packet()['combo'])
+
     def test_source_identity(self):
         self.fixture()
         self.change_source('Xe M lắp Z bản B 5000K.')
