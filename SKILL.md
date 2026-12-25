@@ -25,19 +25,43 @@ description: "Quét Xe thực tế tại Auto365, chọn ảnh, soạn riêng b�
 - Lập bảng dữ kiện dùng chung theo hướng dẫn kiểm. Ưu tiên auto365.vn, x-light.vn cho X-Light. Ngành khác dùng đúng nguồn hãng khi được phép. Không gán chủ xe, năm, SKU hoặc kết quả chỉ vì giống xe. Link video phải khớp ca, không dùng link kênh thay video, không chờ YouTube.
 - Mặc định Page [Auto365 Trụ Sở Chính](https://www.facebook.com/auto365tpthuduc) cho ca phù hợp. Đây là Page riêng. Trong caption và bình luận của Page này, dùng đầy đủ Auto365 Trụ Sở Chính hoặc lược tên khi đã rõ. Hashtag thương hiệu nếu dùng là #Auto365TruSoChinh. Giữ URL nguồn auto365.vn. X-Light Việt Nam chỉ với X-Light. Group Cộng Đồng Độ Đèn chỉ cho nội dung đèn. Với ngành khác, soạn cho cộng đồng phù hợp và để đích chưa xác nhận nếu thiếu. Không tự chọn nơi đăng.
 
+## Đọc trang sản phẩm trước khi viết mỗi bài xe thực tế
+
+Sau khi xác định cấu hình từ bài xe, mở trang sản phẩm trên auto365.vn cho từng mã đã lắp, đọc mô tả, công nghệ, thông số và phiên bản. Đối chiếu trang hãng khi cần. Ghi URL và mục nguồn cho từng đặc tính. Khi không mở được, dùng bản lưu đúng mã và ghi rõ giới hạn. Thiếu nguồn thì báo và bỏ đặc tính chưa xác minh.
+
+Lấy đặc tính hữu ích trên trang sản phẩm làm nội dung chính, viết lại bằng lời tự nhiên gắn với vị trí, vai trò cụ thể trên xe. Ví dụ với đèn, nêu cấu tạo tạo vùng sáng cos, pha hay phần gầm và tác dụng tương ứng. Bài xe xác nhận đã lắp gì, phiên bản nào và kết quả nào có bằng chứng. Không tả cảnh trong ảnh, không kể tán cây, chân tường hay biển báo. Không biến lời hãng thành số đo trên xe. Không chép quảng cáo hay bê các phiên bản khác. Giữ link ca xe ở bình luận, link sản phẩm trong phần kiểm nguồn.
+
+## Diễn đạt kỹ thuật sau lắp đặt
+
+Tính năng đã xác nhận trên đúng xe thì viết trực tiếp ở hiện tại, bằng cách nói tự nhiên. Nêu thao tác và phản hồi của thiết bị. Ví dụ khi hồ sơ xác nhận đồng bộ, viết “Cặp bi gầm nhận tín hiệu cos, pha theo xe. Bật pha, đèn gầm cũng lên pha cùng đèn chính.” Không kể lại buổi kiểm tra để diễn đạt cơ chế. Dùng “đo”, “thử”, “ghi nhận” khi thật sự nói về phép đo, điều kiện thử hoặc kết quả quan sát. Giữ giới hạn nguồn, không suy cách đấu dây từ ảnh hay từ xe khác cùng đời. Chỉ khẳng định tính năng của sản phẩm theo tài liệu hãng và cách hoạt động trên xe theo hồ sơ ca đó. Rà cả bình luận.
+
+## Trải nghiệm khi dùng combo
+
+Áp dụng cho mọi ngành. Khi có nhiều sản phẩm cùng phục vụ một nhu cầu, ghi combo_products trong manifest theo phiếu Social. Cả Page và Group phải có ý riêng giải thích người dùng được gì khi kết hợp. Nêu vai trò của từng món, chúng bổ sung cho nhau ở đâu và người lái cảm nhận hoặc thao tác thế nào trong cùng một tình huống cụ thể. Viết liền mạch, vào thẳng công dụng. Page ưu tiên trải nghiệm. Group giải thích cơ chế hoặc khi nào cần cả bộ. Không ép các hạng mục độc lập thành một combo. Không gán hiệu quả cộng hưởng, mức cải thiện, trải nghiệm khách hàng hay khả năng đồng bộ khi chưa có bằng chứng. Nếu chỉ có thông số thiết kế, giới hạn lời giải thích ở công dụng dự kiến.
+
+## Chọn ý định tìm kiếm trước khi viết
+
+Theo [phiếu Social 1.4](references/social-score.md), ghi seo_plan riêng cho Page và Group trước khi viết. Xác định ngành, tuyến, câu hỏi thật, từ khóa chính/phụ và lý do dùng hoặc bỏ hashtag. Bài dịch vụ ưu tiên dòng xe cùng dịch vụ cụ thể bằng lời tự nhiên. Bài sản phẩm nêu cấu hình đúng ca. Group ưu tiên thắc mắc và bằng chứng thực tế. Đối chiếu bài web, không tự nhận có số liệu nhu cầu. Không ép trật tự từ khóa.
+
+Với bài đèn, mỗi album Page và Group bắt buộc có cả ảnh cos và pha cùng ca, ưu tiên cùng đoạn đường. Giữ cặp này khi giảm ảnh. Thiếu thì dừng bàn giao và báo rõ. Chỉ nêu nhiệt màu của đúng thiết bị trên xe, không trộn bản khác hoặc gợi ý đổi màu. Theo quy cách manifest ở phiếu Social.
+
 ## Hai bản độc lập
+
+Cả hai bài cần mở, thân và kết liền mạch, không in nhãn từng phần. Mỗi bài trả lời một nhu cầu. Mở thẳng vào vấn đề, thân giải thích bằng đặc tính đã kiểm, kết bằng một chi tiết cụ thể về cách sử dụng hoặc lợi ích, không nhắc lại thông số. Với bài sản phẩm, bỏ lời dặn nghiệm thu, câu chào bán và kết luận chung chung. Đọc lại hai câu cuối rồi thử xóa câu cuối. Nếu ý vẫn trọn và câu không thêm giá trị, bỏ hoặc thay. Không biến đặc tính thiết kế hoặc ảnh tại xưởng thành cảm nhận sau chạy thử.
+
+Với bài xe thực tế, đi thẳng vào nội dung. Page mở bằng xe và dịch vụ đã làm. Group mở bằng kết luận kỹ thuật cụ thể. Bỏ storytelling, tình huống giả định, lời dẫn gây tò mò và câu hỏi mồi. Đọc khi ẩn album trước khi chọn ảnh. Nếu đổi thứ tự, rút còn 4 ảnh hoặc chỉ giữ một ảnh mà bài mất ý thì sửa. Không dùng lời dẫn xem ảnh thay phần giải thích. Chỉ ghi thứ tự ảnh trong phiếu nội bộ. Kiểm cả bình luận.
 
 Trước khi viết, đọc [nhật ký](references/voice-feedback.md) và voice-feedback.md trong workspace nếu có. Chọn 3–5 mẫu cho từng kênh từ [thư viện giọng](references/voice-library.md). Tự viết từ nguồn ca xe, đối chiếu bài gần nhất để tránh lặp công thức. Sau khi có phản hồi cụ thể, ghi bài học theo hướng dẫn cuối thư viện.
 
 Đọc [giọng Auto365 và tìm kiếm](references/social-voice.md) trước khi viết. Đọc lại theo từng kênh sau khi chạy Humanize. Dù máy không báo lỗi, nếu bài nghe gắt, dạy đời, lên gân hoặc thay tên xe nào vào cũng được thì viết lại.
 
 - Page trả lời sớm thắc mắc thật bằng chi tiết riêng của ca. Giải thích cho chủ xe, lịch sự và đủ ý. Nếu cần tư vấn, chỉ mời làm một việc và nói rõ vì sao. Hashtag tùy nội dung, bỏ nếu thừa. Ưu tiên ảnh thành phẩm và chi tiết lắp.
-- Group kể từ đúng vai người của xưởng. Mở bằng điều quan sát được, nối với lý do và hình ảnh. Không ép liệt kê, câu hỏi cuối bài hay CTA. Không giả lời khách, trải nghiệm cá nhân hoặc đánh giá độc lập. Viết riêng, không chia sẻ lại bài Page.
-- Không nhắc năm sản xuất đèn. Bỏ giá chưa trọn gói. Giữ điều kiện bảo hành. Không đặt link trong thân, soạn riêng từng bình luận đầu dẫn tới bài gốc đúng ca, thiếu URL thì báo. Không đưa mã QC vào bản công khai. Đọc [humanize](references/writer/references/humanize-vi.md), chạy `python scripts/humanize_check.py page.md group.md --json` rồi đọc lại. Báo đủ hai bản, hai bình luận, thứ tự ảnh từng nơi và phiếu nội bộ tách riêng.
+- Group chia sẻ từ đúng vai xưởng. Giải thích phần thay, phần giữ hoặc điều cần lưu ý. Không ép liệt kê, câu hỏi cuối bài hay CTA. Không giả lời khách, trải nghiệm cá nhân hoặc đánh giá độc lập. Viết riêng, không chia sẻ lại bài Page.
+- Không nhắc năm sản xuất đèn. Page và Group, cả sản phẩm đơn và combo, chỉ tập trung vào sản phẩm và trải nghiệm trên xe. Không đưa giá, chi phí, VAT, ưu đãi hay lời mời xem giá vào thân bài, hashtag hoặc bình luận. Dẫn tới thông tin kỹ thuật hoặc thử nghiệm trên xe. Không đặt link trong thân, soạn riêng từng bình luận đầu dẫn tới bài gốc đúng ca, thiếu URL thì báo. Không đưa mã QC vào bản công khai. Đọc [humanize](references/writer/references/humanize-vi.md), chạy `python scripts/humanize_check.py page.md group.md --json` rồi đọc lại. Báo đủ hai bản, hai bình luận, thứ tự ảnh từng nơi và phiếu nội bộ tách riêng.
 
 ## Tự kiểm bắt buộc trước khi trả bài
 
-Mỗi bộ Page và Group phải theo [phiếu Social](references/social-score.md). Tạo phiếu bằng `python scripts/social_check.py THU_MUC Rx --init`, đọc liền bài và bình luận, điền riêng voice, voice_checks, natural, readback, mẫu và giải trình cảnh báo theo phiếu. Chạy cùng lệnh thay --init bằng --voice. Chỉ khi từng kênh đạt giọng từ 19/20 mới chấm 7 nhóm còn lại và chạy lại không có cờ. Chặn giọng FAQ, tư vấn theo kịch bản, tóm tắt web hoặc lặp gượng dù đủ tổng. Đọc lại như chủ xe, chỉ ra chỗ còn thiếu hoặc gượng. Tự sửa tối đa 3 vòng, chuyển lịch sử rewrites sang mỗi revision. Không đặt lại số lượt hoặc nâng điểm cho đủ. Nếu hết lượt mà chưa đạt, dừng và báo lỗi. Chỉ trình bản hoàn chỉnh khi từng kênh đạt từ 95/100 và mã 0, đã kiểm đúng file xuất và báo điểm riêng, lỗi còn mở. Nếu sửa bất kỳ chữ, bình luận hay album nào thì chấm lại revision mới. Không dùng riêng Humanize, không suy điểm từ máy. Phiếu Social độc lập với nghiệm thu website.
+Mỗi bộ Page và Group phải theo [phiếu Social](references/social-score.md). Tạo phiếu bằng `python scripts/social_check.py THU_MUC Rx --init`, đọc liền bài và bình luận, chuyển kế hoạch vào seo_plan, điền riêng voice, voice_checks, natural, readback, mẫu và giải trình cảnh báo theo phiếu. Chạy cùng lệnh thay --init bằng --voice. Chỉ khi từng kênh đạt giọng từ 19/20 mới chấm 7 nhóm còn lại, ghi seo_detail kèm căn cứ, đối chiếu tổng với scores.seo và chạy lại không có cờ. Báo cả 6 điểm SEO theo kênh. Chặn giọng FAQ, tư vấn theo kịch bản, tóm tắt web hoặc lặp gượng dù đủ tổng. Đọc lại như chủ xe, chỉ ra chỗ còn thiếu hoặc gượng. Tự sửa tối đa 3 vòng, chuyển lịch sử rewrites sang mỗi revision. Không đặt lại số lượt hoặc nâng điểm cho đủ. Nếu hết lượt mà chưa đạt, dừng và báo lỗi. Chỉ trình bản hoàn chỉnh khi từng kênh đạt từ 95/100 và mã 0, đã kiểm đúng file xuất và báo điểm riêng, lỗi còn mở. Nếu sửa bất kỳ chữ, bình luận hay album nào thì chấm lại revision mới. Không dùng riêng Humanize, không suy điểm từ máy. Phiếu Social độc lập với nghiệm thu website.
 
 ## Duyệt và xác minh
 

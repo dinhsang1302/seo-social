@@ -1,30 +1,71 @@
-# Phiếu tự kiểm Social 1.3
+# Phiếu tự kiểm Social 1.4
 
 Đánh giá bản nháp riêng từng kênh. Không dùng thang web của Writer, không hứa thứ hạng hay tương tác. Người biên tập tự chấm từng nhóm bằng số nguyên kèm căn cứ cụ thể và lý do trừ. Điểm tối đa khi đáp ứng trọn phần áp dụng, nửa điểm tối đa khi thiếu ý quan trọng, 0 khi không đáp ứng. Chưa đủ căn cứ ghi null và không chốt tổng. Không tự điền điểm cho đủ. Không trừ hai lần cho một lỗi.
 
 | Trường | Tối đa | Câu hỏi khi đọc lại |
 |---|---:|---|
-| facts | 20 | Xe, đời, phiên bản, vị trí, sản phẩm, cơ sở, giá và kết quả khớp nguồn nào? |
+| facts | 20 | Xe, đời, phiên bản, vị trí, sản phẩm, cơ sở và kết quả khớp nguồn nào? |
 | voice | 20 | Page đúng giọng Trụ Sở Chính? Group có chi tiết nghề, không giả khách, không kể ảnh theo số hay xưng hô gượng? |
 | seo | 15 | Đúng ý định, tên xe và hạng mục dễ tìm, từ khóa tự nhiên? |
 | aeo | 10 | Có thể trích ngay câu giải đáp thắc mắc mà không cần bấm link? Không ép đặt câu hỏi. |
 | geo | 10 | Người đọc biết nguồn, phạm vi, bằng chứng và giới hạn áp dụng? Không chấm khả năng AI thực sự dẫn nguồn. |
 | depth | 10 | Có lý do, thông tin giúp lựa chọn hoặc giải thích kỹ thuật vượt phần mô tả ảnh? |
-| action | 5 | Page có bước tiếp hữu ích, Group có góc trao đổi hoặc ích lợi thực tế? Không ép CTA hay hashtag. |
+| action | 5 | Người đọc hiểu thêm điều gì hữu ích về sản phẩm khi dùng trên xe? Không tự cho điểm vì có link, lời khuyên, CTA hay hashtag. |
 | images | 10 | Đã xem ảnh đúng ca, có vai trò, đúng thứ tự, phù hợp đoạn viết và không lộ thông tin riêng? |
+
+## Kế hoạch trước khi viết và 15 điểm SEO
+
+Lập seo_plan cho từng kênh. Ghi angle (service, product hoặc community), industry (ngành), need (nhu cầu cụ thể), primary (truy vấn chính), secondary (truy vấn phụ hoặc chi tiết hỗ trợ), tag_reason (lý do chọn hoặc bỏ thẻ). Dùng lời người đọc. Không suy lượng tìm từ vài kết quả. Kế hoạch được lưu cùng lần duyệt giọng.
+
+- Dịch vụ ưu tiên dòng xe và dịch vụ cụ thể ở phần mở nếu tự nhiên. Ví dụ lắp bi gầm cho VF 7, dán phim cách nhiệt cho VF 8, lắp camera 360 cho Fortuner. Chọn theo đúng hạng mục của xe.
+- Sản phẩm ưu tiên quan hệ xe, sản phẩm và công dụng. Chỉ dùng đủ ba trong một câu khi dễ đọc. Không tự thêm mã hoặc đời.
+- Cộng đồng có thể mở bằng hiện tượng thực tế, nối nhu cầu với xe và hạng mục khi giải thích. Không ép nhắc lại câu mở Page.
+- Page có thể dùng tên cơ sở, xe, dịch vụ cụ thể, thêm hãng khi có ích. Group thường 0–2 thẻ. Đây là gợi ý biên tập. Không thưởng số lượng, không dùng hashtag thay nội dung. Tên thương hiệu của Page Trụ Sở Chính nếu gắn thẻ phải là #Auto365TruSoChinh.
+
+Sau khi qua --voice mới điền seo_detail. Mỗi dòng là [điểm nguyên, căn cứ trích từ bài hoặc nguồn và lý do trừ]. Nhập tổng và nhận xét vào scores.seo. Script đối chiếu tổng, không cộng hai lần. Không cộng điểm chỉ vì khớp chuỗi.
+
+| Trường | Tối đa | Căn cứ chấm |
+|---|---:|---|
+| intent | 3 | Đúng nhu cầu và trả lời đúng điều người đọc muốn biết theo tuyến. |
+| vehicle_service | 4 | Nối tự nhiên xe với dịch vụ hoặc thao tác thực tế. Group có thể giải thích qua cấu hình. Không bắt đúng thứ tự hoặc ghép nguyên cụm. |
+| product | 2 | Đúng SKU, phiên bản và vai trò. Không có SKU thì giải thích giới hạn và dùng hạng mục xác minh được. |
+| placement | 2 | Ý chính dễ nhận ra sớm, tên sản phẩm đặt cạnh lời giải thích. Không ép mọi thứ vào câu đầu. |
+| website | 2 | Xe, chi tiết và chủ đề khớp bài gốc. Nếu chỉ có ảnh, nêu rõ giới hạn và đối chiếu hồ sơ ảnh. |
+| hashtags | 2 | Dùng đúng thẻ cho chủ đề, kênh và thương hiệu hoặc giải thích được vì sao bỏ. Không nhồi thẻ. |
+
+Đủ điểm khi có căn cứ trọn vẹn. Thiếu một phần trừ theo mức ảnh hưởng, không chấm trùng cùng lỗi. Lỗi nhồi từ gây gượng phải sửa trước khi qua bước giọng. Không suy từ điểm sang thứ hạng hoặc lượt tiếp cận.
 
 ## Chấm riêng giọng trước khi tính tổng
 
-Sau --init, điền reviewer, pending, rewrites, samples, lesson, readback, warning_review, gates.natural và scores.voice cho từng kênh. Giữ điểm khác ở null. Chỉ đánh dấu từng voice_checks khi đọc liền caption và bình luận thấy đạt.
+Sau --init, nhập seo_plan đã chuẩn bị, điền reviewer, pending, rewrites, samples, lesson, readback, warning_review, gates.natural và scores.voice cho từng kênh. Giữ điểm khác ở null. Chỉ đánh dấu từng voice_checks khi đọc liền caption và bình luận thấy đạt.
 
+- standalone_caption — ẩn album và đọc cả bình luận. Nêu trong readback điều người đọc vẫn hiểu khi đảo hoặc giảm ảnh. Chặn bài chỉ tả hình, phụ thuộc vị trí hay số lượng ảnh. Máy chỉ bắt được một số cụm từ.
 - no_faq — không ghép hỏi đáp, mở và kết bằng câu hỏi tư vấn.
+- technical_scope — đối chiếu từng mô tả kỹ thuật với chính xe và phiên bản. Khẳng định trực tiếp cách vận hành đã xác nhận. Ghi rõ căn cứ ở facts, phân biệt tính năng, phép đo và nhận xét người dùng. Không tự làm mạnh câu khi thiếu nguồn. Máy chỉ cảnh báo một số cách kể thử nghiệm, người biên tập phải kiểm nghĩa.
+- complete_ending — mở, thân và kết cùng một trọng tâm. Đọc riêng đoạn kết và đối chiếu với thân. Không kết bằng lời dặn nhận xe, quảng cáo chung hay lặp ý. Trong readback nêu điều mới ở kết và điểm khác với kênh kia.
 - no_script — không đọc như kịch bản chào hàng hay dạy khách chọn sản phẩm.
-- no_web_summary — có một câu chuyện riêng của xe, không thu nhỏ các đề mục website.
+- no_web_summary — vào thẳng dịch vụ hoặc chi tiết kỹ thuật riêng của xe. Không kể chuyện, dẫn cảnh, hỏi mồi hoặc thu nhỏ các đề mục website.
 - no_awkward_repeat — rà từ, cụm từ, cách mở câu, nhịp đoạn và ý lặp ngay cả khi đổi từ.
 
 20 khi đọc trôi chảy, đúng kênh, không còn chỗ gượng. 19 khi còn một hạn chế nhỏ, ghi rõ ở câu nào. Từ 18 trở xuống nếu còn phải sửa nhịp, cách xưng hô hoặc ý lặp. Một mục false chặn dù điểm cao. Máy cảnh báo từ xuất hiện từ 5 lần, cụm hai từ 3 lần, mở câu trùng, danh sách đánh số. Giải thích từng cảnh báo trong warning_review. Máy chặn cụm hai từ từ 4 lần, hai dấu hỏi hoặc nhãn FAQ rõ ràng. Tính cả bình luận, loại URL và hashtag khỏi phép đếm. Máy không xác định được mọi câu gượng.
 
-Chạy python scripts/social_check.py THU_MUC Rx --voice. Chỉ khi ĐẠT GIỌNG mới điền 7 điểm còn lại và hoàn tất các gates. Giữ voice-pass.json cạnh phiếu. Kiểm cuối đối chiếu chữ, ảnh và nhận xét giọng với lần đã chấm. Phiếu 1.2 cần lập lại ở revision mới, giữ lịch sử và tự đọc lại.
+Chạy python scripts/social_check.py THU_MUC Rx --voice. Chỉ khi ĐẠT GIỌNG mới điền 7 điểm còn lại và hoàn tất các gates. Giữ voice-pass.json cạnh phiếu. Kiểm cuối đối chiếu chữ, ảnh và nhận xét giọng với lần đã chấm. Phiếu trước 1.4 cần lập lại ở revision mới, giữ lịch sử và tự đọc lại.
+
+Kiểm cả caption và bình luận cho mọi kênh. Loại giá, chi phí, VAT và lời mời hỏi giá kể cả khi trang nguồn có giá trọn gói. Chấm giá trị sử dụng của sản phẩm, không yêu cầu nội dung bán hàng để đủ điểm action.
+
+## Kiểm nguồn sản phẩm trên xe
+
+Mỗi lần viết, kiểm lại từng mã sản phẩm trên trang web. Lưu URL, mục nguồn, đặc tính và cách áp dụng trên chiếc xe vào hồ sơ. Trong điểm product, đối chiếu đặc tính với đúng sản phẩm và phiên bản. Trong facts, tách tính năng thiết kế khỏi kết quả đã đo trên xe. Đọc lại cả hai bài và bỏ phần tả phong cảnh thay cho hiệu quả sản phẩm.
+
+## Bài combo
+
+Với combo, khai báo combo_products là mảng tên sản phẩm khác nhau trong draft-Rx.json. Khi chấm sau bước giọng, mỗi kênh điền combo_review gồm quote (trích nguyên câu hoặc đoạn trong thân bài về trải nghiệm dùng chung), evidence (căn cứ và giới hạn) và verified (chỉ true sau khi tự kiểm). Máy đối chiếu đoạn trích và hồ sơ với combo đã khai báo. Người biên tập kiểm tra vai trò từng sản phẩm, lợi ích khi phối hợp và tình huống cụ thể. Thiếu thì sửa trước khi bàn giao. Ghi căn cứ trong depth, không cộng điểm mới. Không bắt bài một sản phẩm nêu lợi ích combo.
+
+## Bài đèn
+
+Ghi lighting=true trong manifest, đánh dấu beam là cos hoặc pha cho từng ảnh chiếu đường đã kiểm. Hai ảnh phải khác nhau, đúng xe và có mặt ở từng kênh. Xác minh thủ công nội dung ảnh, thời điểm và cùng điều kiện khi so sánh. Không lấy ảnh bật đèn tại xưởng thay cặp cos, pha. Với 4 ảnh, chọn thêm 2 ảnh xe hoặc chi tiết. Không thuật lại album trong bài.
+
+Ghi verified_kelvin là danh sách số nguyên nhiệt màu được phép nêu cho ca này, để [] khi không nêu. Đối chiếu từng nhiệt màu với thiết bị trong facts, cả bài và bình luận. Máy kiểm danh sách, người biên tập kiểm đúng quan hệ thiết bị và thông số. Không suy số chế độ đổi màu từ phiên bản bán riêng, màu viền hoặc ảnh cos, pha. Không trộn nhiệt màu ca khác vào bài.
 
 ## Quy trình bắt buộc
 

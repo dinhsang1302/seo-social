@@ -12,17 +12,19 @@ Mẫu đối chiếu ngày 24/12/2026 là 18 caption thường đã mở rộng 
 - Mở bằng chi tiết riêng của xe hoặc thắc mắc có câu trả lời. Kết ở chi tiết có ích hoặc mời cùng xem ảnh khi ảnh trả lời được câu hỏi. Không mặc định xin ảnh, mời inbox, gắn hotline hay gắn thẻ người theo dõi. Group giữ giọng riêng.
 - Rà lại caption và bình luận như một cặp. Không dùng lời xưng hô trong cuộc trò chuyện với người giao việc làm mẫu cho bài công khai.
 
-Chỉ học cách xưng hô và nhịp kể từ Facebook. Không lấy mẫu Page làm chuẩn độ sâu hoặc dùng lại khẩu hiệu. Chốt nội dung theo Writer và nguồn ca xe. Kiểm xem người đọc có biết đúng xe, sản phẩm, nơi thực hiện, câu trả lời sớm, bằng chứng và điều kiện áp dụng hay chưa. Viết thành mạch tự nhiên, tránh checklist công khai. Bình luận dẫn về đúng phần giải thích thêm. Không hứa lên hạng hoặc được AI dẫn nguồn.
+Chỉ học cách xưng hô và nhịp câu từ Facebook. Không lấy mẫu Page làm chuẩn độ sâu hoặc dùng lại khẩu hiệu. Chốt nội dung theo Writer và nguồn ca xe. Kiểm xem người đọc có biết đúng xe, sản phẩm, nơi thực hiện, câu trả lời sớm, bằng chứng và điều kiện áp dụng hay chưa. Viết thành mạch tự nhiên, tránh checklist công khai. Bình luận dẫn về đúng phần giải thích thêm. Không hứa lên hạng hoặc được AI dẫn nguồn.
 
 ## Group Cộng Đồng Độ Đèn
 
-Khi chia sẻ ca thi công của Auto365, giữ đúng vai xưởng. Mặc định kể trực tiếp, không tự xưng “mình” rồi gọi người đọc là “các bác”, không đổi sang “bên mình” hay “anh em” cho có vẻ gần gũi. Áp dụng cả bình luận đầu. Chỉ dùng đại từ khi thật sự có người nói và người nhận cụ thể.
+Khi chia sẻ ca thi công của Auto365, giữ đúng vai xưởng. Nêu thẳng thông tin kỹ thuật, không tự xưng “mình” rồi gọi người đọc là “các bác”, không đổi sang “bên mình” hay “anh em” cho có vẻ gần gũi. Áp dụng cả bình luận đầu. Chỉ dùng đại từ khi thật sự có người nói và người nhận cụ thể.
 
 Chọn một chi tiết khiến người trong nghề muốn đọc tiếp, chẳng hạn điều dễ nhầm giữa thay bóng và thay bi. Giải thích bằng chính cấu tạo xe hoặc thao tác đã xác minh. Để ảnh minh họa, bỏ câu sai người đọc nhìn vào đâu, bỏ việc kể ảnh thứ nhất, thứ hai. Không mặc định mở bằng câu hỏi hay kết bằng lời mời. Khi bỏ hết từ xưng hô mà bài vẫn giống lời dẫn video thì viết lại từ sự việc, đừng chỉ thay từ.
 
 ## Viết và nghe lại
 
-Group dùng cách kể của người làm nghề, giữ sự tôn trọng. Không mặc định xưng hô suồng sã. Dùng tiếng nghề vừa đủ, giải thích từ lạ theo ngữ cảnh. Đọc liền một lượt. Nếu nhiều câu cụt, nối bằng quan hệ thật giữa các chi tiết. Nếu lặp “bên em”, “anh em”, “các bác”, bỏ chỗ dư. Tránh bình phẩm chủ xe, tiếng lóng cố tình, đặt cảm xúc vào miệng người khác, giải thích ảnh theo kiểu điểm danh.
+Độ dài tùy lượng thông tin hữu ích. Đừng cắt mất lý do hoặc chi tiết giúp người đọc hiểu lựa chọn của chủ xe chỉ để viết ngắn. Câu nào thêm được ý thì giữ, câu nào chỉ nhắc lại ý trước thì bỏ. Không cộng điểm vì ngắn hoặc dài. Đọc riêng câu đầu phải biết xe làm gì hoặc điểm kỹ thuật nào đáng chú ý. Không dựng cảnh, kể quá trình khách đến xưởng hay dẫn bằng câu hỏi tương tác.
+
+Group dùng cách nói của người làm nghề, giữ sự tôn trọng. Không mặc định xưng hô suồng sã. Dùng tiếng nghề vừa đủ, giải thích từ lạ theo ngữ cảnh. Đọc liền một lượt. Nếu nhiều câu cụt, nối bằng quan hệ thật giữa các chi tiết. Nếu lặp “bên em”, “anh em”, “các bác”, bỏ chỗ dư. Tránh bình phẩm chủ xe, tiếng lóng cố tình, đặt cảm xúc vào miệng người khác, giải thích ảnh theo kiểu điểm danh.
 
 Ví dụ sửa “Con này bắt bi vào chóa zin được luôn, không phải cắt khoét gì” thành “Với chiếc Fortuner này, cặp bi mới vừa đúng vị trí bi cos cũ nên bên em giữ được chóa zin, không cần khoét thêm.” Chỉ dùng khi có bằng chứng đúng ca. Không tái dùng câu mẫu hàng loạt.
 

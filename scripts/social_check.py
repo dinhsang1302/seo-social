@@ -15,6 +15,9 @@ from humanize_check import check
 
 MAX = dict(facts=20, voice=20, seo=15, aeo=10, geo=10, depth=10, action=5, images=10)
 MINIMUM = dict(facts=20, voice=19, seo=13, aeo=8, geo=8)
+SEO = dict(intent=3, vehicle_service=4, product=2, placement=2, website=2, hashtags=2)
+PLAN = ('angle','industry','need','primary','secondary','tag_reason')
+ANGLES = ('service','product','community')
 PASS = 95
 MAX_REWRITES = 3
 GATES = ('claims', 'natural', 'useful', 'distinct', 'link', 'visual')
@@ -34,13 +37,29 @@ def nonempty(x):
     return isinstance(x, str) and bool(x.strip())
 
 
-VOICE = ('no_faq', 'no_script', 'no_web_summary', 'no_awkward_repeat')
+VOICE = ('no_faq', 'no_script', 'no_web_summary', 'no_awkward_repeat', 'standalone_caption', 'complete_ending', 'technical_scope')
+
+def mentions_cost(text):
+    body = re.sub(r'https?://\S+', '', text, flags=re.I)
+    return bool(re.search(
+        r'\b(?:chi\s*phí|vat|thuế|báo\s*giá|bảng\s*giá|giá\s*bán|ưu đãi|khuyến mãi|bao nhiêu tiền|tiền công|phí lắp)\b'
+        r'|(?<!đánh )\bgiá\b(?! (?:trị|đỡ|treo))|\d[\d., ]*\s*(?:đồng|triệu|nghìn|vnđ|vnd|đ|tr)\b|₫',
+        body, re.I))
+
+
+def handover_ending(text):
+    body = re.sub(r'#\w+', '', text).strip()
+    ending = re.split(r'[.!?…\n]+', body.rstrip('.!?…'))[-1]
+    return bool(re.search(r'\b(?:nên|nhớ|đừng quên|hãy)\b.{0,45}\b(?:kiểm tra|xem|thử)\b.{0,45}\b(?:nhận xe|bàn giao)\b', ending, re.I))
+
 
 def scan_voice(text):
     clean = re.sub(r'https?://\S+|#\w+', '', text.lower())
     sentences = [re.findall(r'\w+', s) for s in re.split(r'[.!?…\n]+', clean)]
     sentences = [s for s in sentences if s]
     notes, blocks = [], []
+    if re.search(r'\b(?:khi|lúc|qua|sau khi)\s+(?:thử(?: nghiệm)?|test|kiểm tra)\s+(?:tại|ở)\s+xưởng\b',clean):
+        notes.append('Tách cơ chế vận hành đã xác nhận khỏi kết quả thử tại xưởng')
     words = Counter(w for s in sentences for w in s if len(w)>1)
     notes.extend(f'Từ lặp {n} lần: {w}' for w,n in words.items() if n>=5)
     pairs = Counter(' '.join(pair) for s in sentences for pair in zip(s,s[1:]))
@@ -53,6 +72,10 @@ def scan_voice(text):
         blocks.append('Dạng FAQ hoặc nhiều câu hỏi')
     if len(re.findall(r'(?m)^\s*\d+[.)]\s+',clean))>=2:
         notes.append('Rà bố cục liệt kê kiểu bài web')
+    if re.search(r'\b(?:ảnh|hình|tấm)(?:\s+ảnh)?\s+(?:đầu(?!\s+xe)(?:\s+tiên)?|cuối|thứ\s+\w+|số\s+\d+|\d+|bên\s+(?:trái|phải)|tiếp theo)\b',clean):
+        blocks.append('Phụ thuộc thứ tự ảnh trong album')
+    if re.search(r'\b(?:để ý|nhìn|xem|lướt|vuốt)\s+(?:kỹ\s+|qua\s+)?(?:tấm\s+)?(?:ảnh|hình)\b',clean):
+        notes.append('Đọc lại khi ẩn album, tránh dẫn người xem qua từng ảnh')
     return notes, blocks
 
 
@@ -91,6 +114,10 @@ def snapshot(folder, revision):
         warnings[ch] = [h['ten'] for h in check(file)['nghi_van']]
         if ch == 'page' and any(hq_name_issue(meta[ch], part) for part in (text, comment)):
             issues.append('Page riêng: dùng Auto365 Trụ Sở Chính và #Auto365TruSoChinh hoặc lược tên')
+        if mentions_cost(text+'\n'+comment):
+            issues.append(ch+': bỏ giá, chi phí và VAT trong bài và bình luận')
+        if handover_ending(text):
+            issues.append(ch+': kết bài thành lời dặn nhận xe')
         notes, blocks = scan_voice(text+'\n'+comment)
         warnings[ch].extend(notes)
         issues.extend(ch+': '+b for b in blocks)
@@ -114,6 +141,26 @@ def snapshot(folder, revision):
     return sig, issues, warnings
 
 
+def lighting_issues(images, text, kelvin):
+    errors=[]
+    beams={k:{a['hash'] for a in images if a.get('beam')==k} for k in ('cos','pha')}
+    if not all(beams.values()) or beams['cos'] & beams['pha']:
+        errors.append('Album đèn cần hai ảnh khác nhau, một cos và một pha đúng ca')
+    if not isinstance(kelvin,list) or any(type(v) is not int or v<=0 for v in kelvin):
+        errors.append('Thiếu danh sách nhiệt màu đã xác minh của xe')
+    else:
+        values={int(n) for n in re.findall(r'(?<!\d)(\d{3,5})\s*°?\s*[kK]\b',text)}
+        if values-set(kelvin):
+            errors.append('Nhiệt màu ngoài cấu hình đã xác minh')
+    return errors
+
+
+def combo_ok(review, text):
+    return (isinstance(review, dict) and review.get('verified') is True
+            and nonempty(review.get('evidence')) and nonempty(review.get('quote'))
+            and review['quote'].strip() in text)
+
+
 def evaluate(folder, revision, init=False, voice=False):
     sig, issues, warnings = snapshot(folder, revision)
     path = folder/'social-review.json'
@@ -121,6 +168,8 @@ def evaluate(folder, revision, init=False, voice=False):
     if init:
         form = dict(revision=revision, fingerprint=sig, reviewer='', pending=[], rewrites=[],
                     channels={k:dict(scores={n:[None,''] for n in MAX},
+                    combo_review=dict(quote='', evidence='', verified=None),
+                    seo_plan=dict.fromkeys(PLAN,''), seo_detail={n:[None,''] for n in SEO},
                     voice_checks=dict.fromkeys(VOICE), gates=dict.fromkeys(GATES), samples=[], lesson='', readback='', warning_review='') for k in CHANNELS})
         with path.open('x',encoding='utf8') as f:
             json.dump(form,f,ensure_ascii=False,indent=2)
@@ -133,11 +182,25 @@ def evaluate(folder, revision, init=False, voice=False):
     need(len(history)<=MAX_REWRITES, 'Đã vượt 3 vòng tự sửa, cần người duyệt')
     library = read(Path(__file__).resolve().parents[1]/'references/voice-library.md')
     available = set(re.findall(r'^### ([PG][0-9]+) ', library, re.M))
-    result.update(rubric='1.3', rewrites=len(history), minimum=MINIMUM, pass_total=PASS)
+    result.update(rubric='1.4', rewrites=len(history), minimum=MINIMUM, pass_total=PASS)
+    meta=json.loads(read(folder/('draft-'+revision+'.json')))
+    comments=json.loads(read(folder/'comments.json'))
     stamp = folder/'voice-pass.json'
     record = dict(fingerprint=sig, rubric=result['rubric'])
     for ch in CHANNELS:
         item=form['channels'][ch]
+        plan=item.get('seo_plan',{})
+        need(isinstance(plan,dict) and all(nonempty(plan.get(k)) for k in PLAN)
+             and plan['angle'] in ANGLES, ch+': thiếu kế hoạch SEO 1.4 hoặc sai tuyến bài')
+        if meta.get('lighting') or re.search(r'\b(đèn|bi gầm|bi led|lighting|tăng sáng|ánh sáng)\b',plan['industry'],re.I):
+            i=CHANNELS.index(ch)
+            selected=[a for a in meta['images'] if a['id'] in meta['order'][i]]
+            copy=read(folder/(ch+'.md'))+'\n'+comments[i]
+            issues.extend(ch+': '+x for x in lighting_issues(selected,copy,meta.get('verified_kelvin')))
+        detail=item.get('seo_detail',{})
+        need(isinstance(detail,dict) and set(detail)==set(SEO),ch+': cần đủ 6 tiêu chí SEO')
+        if voice:
+            need(all(v[0] is None for v in detail.values()),ch+': chấm giọng trước điểm SEO chi tiết')
         score,note=item['scores']['voice']
         checks=item.get('voice_checks',{})
         if type(score) is not int or not MINIMUM['voice']<=score<=MAX['voice'] or not nonempty(note):
@@ -149,7 +212,7 @@ def evaluate(folder, revision, init=False, voice=False):
             issues.append(ch+': chưa đạt đọc lại tự nhiên')
         if warnings[ch] and not nonempty(item['warning_review']):
             issues.append(ch+': chưa giải thích cảnh báo')
-        record[ch]=dict(score=item['scores']['voice'], checks=checks, readback=item['readback'],
+        record[ch]=dict(plan=plan, score=item['scores']['voice'], checks=checks, readback=item['readback'],
                         warnings=item['warning_review'])
     if issues:
         return dict(result,status='DỪNG TỰ SỬA' if len(history)==MAX_REWRITES else 'CẦN SỬA')
@@ -159,9 +222,16 @@ def evaluate(folder, revision, init=False, voice=False):
         stamp.write_text(json.dumps(record,ensure_ascii=False,indent=2),encoding='utf8')
         return dict(result,status='ĐẠT GIỌNG')
     need(stamp.exists() and json.loads(read(stamp))==record,'Cần chạy --voice trước khi cộng điểm')
+    products=meta.get('combo_products', [])
+    need(isinstance(products,list) and all(nonempty(x) for x in products)
+         and len(set(x.strip().casefold() for x in products))==len(products),
+         'Sai danh sách combo_products')
     totals = {}
+    result['seo'] = {}
     for ch in CHANNELS:
         item=form['channels'][ch]
+        if len(products)>=2 and not combo_ok(item.get('combo_review'),read(folder/(ch+'.md'))):
+            issues.append(ch+': thiếu đoạn trải nghiệm combo đã kiểm và căn cứ')
         refs = item.get('samples')
         need(isinstance(refs,list) and 3<=len(refs)<=5 and
              all(nonempty(x) and x in available and x.startswith(ch[0].upper()) for x in refs)
@@ -177,6 +247,14 @@ def evaluate(folder, revision, init=False, voice=False):
             need(type(points) is int and 0<=points<=cap and nonempty(note), ch+': thiếu điểm/căn cứ '+name)
             if points < MINIMUM.get(name,1):
                 issues.append(f'{ch}: {name} {points} < {MINIMUM.get(name,1)}')
+        detail=item['seo_detail']
+        for metric,limit in SEO.items():
+            pts,reason=detail[metric]
+            need(type(pts) is int and 0<=pts<=limit and nonempty(reason),
+                 f'{ch}: sai điểm hoặc thiếu căn cứ SEO {metric}')
+        subtotal=sum(detail[k][0] for k in SEO)
+        need(scores['seo'][0]==subtotal, f'{ch}: điểm SEO phải bằng tổng 6 mục ({subtotal})')
+        result['seo'][ch]=dict(total=subtotal, breakdown={k:detail[k][0] for k in SEO})
         totals[ch]=sum(x[0] for x in scores.values())
         if totals[ch] < PASS:
             issues.append(f'{ch}: tổng {totals[ch]} < {PASS}')

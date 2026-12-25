@@ -2,19 +2,43 @@
 import sys, tempfile, json
 from pathlib import Path
 sys.dont_write_bytecode=True
-from social_check import evaluate, scan_voice, hq_name_issue
+from social_check import evaluate, handover_ending, scan_voice, hq_name_issue, SEO, lighting_issues, combo_ok, mentions_cost
 
 def test():
+    assert scan_voice('Khi thử tại xưởng, đèn gầm lên pha cùng đèn chính.')[0]
+    assert not scan_voice('Bật pha, đèn gầm cũng lên pha cùng đèn chính.')[0]
+    assert not scan_voice('Ảnh trên bảng căn đèn tại xưởng.')[1]
+    assert handover_ending('Đây là phần anh em nên kiểm tra kỹ khi nhận xe.\n\n#VF7')
+    assert not handover_ending('Khi bàn giao, kỹ thuật viên kiểm tra góc chiếu.')
+    assert not handover_ending('Cặp bi gầm cũng lên pha cùng đèn theo xe.')
+    for phrase in ('Giá từng bộ','Chi phí hoàn thiện','chưa gồm VAT','6.000.000đ','Xem bảng giá','6 triệu đồng'):
+        assert mentions_cost(phrase)
+    assert not mentions_cost('Giá đỡ. Đánh giá ánh sáng 5500K, 45W/đèn https://example.org/chi-phí')
+    proof=dict(quote='một đoạn', evidence='nguồn', verified=True)
+    assert combo_ok(proof,'Có một đoạn trong bài')
+    assert not combo_ok(proof,'Nội dung khác')
+    assert not combo_ok(None,'')
+    for key in proof:
+        assert not combo_ok({k:v for k,v in proof.items() if k!=key},proof['quote'])
     assert scan_voice('Đèn chính. Đèn chính! Đèn chính, đèn chính.')[1]
     assert scan_voice('Lắp gì? Giá bao nhiêu?')[1]
     assert scan_voice('Trả lời nhanh: Xe A')[1]
     assert scan_voice('Xe này màu đỏ. Xe này đi phố.')[0]
     assert not scan_voice('Bi gầm lắp ở đâu?')[1]
+    for caption in ('Hai tấm cuối chụp ngoài đường.', 'Ảnh thứ hai là xe cũ.', 'Hình số 4'):
+        assert scan_voice(caption)[1]
+    assert scan_voice('Để ý tấm ảnh lúc xe về')[0]
+    assert not scan_voice('Ảnh hưởng đến vùng sáng gần đầu xe.')[1]
     for page in ('Auto365.vn - Trụ Sở Chính', 'Auto365 Trụ Sở Chính'):
         for bad in ('Cùng Auto365 ngắm xe', '#Auto365', 'Auto365 gửi ảnh', 'Auto365.vn'):
             assert hq_name_issue(page,bad)
         assert not hq_name_issue(page,'Auto365 Trụ Sở Chính #Auto365TruSoChinh https://auto365.vn/xe')
     assert not hq_name_issue('Auto365.vn','#Auto365')
+    pair=[dict(hash='a',beam='cos'),dict(hash='b',beam='pha')]
+    assert not lighting_issues(pair,'4300K',[4300])
+    assert lighting_issues(pair,'4300K và 5500 K',[4300])
+    assert lighting_issues(pair[:1],'',[]) and lighting_issues(pair[1:],'',[])
+    assert lighting_issues([pair[0],dict(hash='a',beam='pha')],'',[])
     with tempfile.TemporaryDirectory() as tmp:
         d=Path(tmp)
         (d/'page.md').write_text('Xe A thay den',encoding='utf8')
@@ -29,22 +53,49 @@ def test():
         for k,a in form['channels'].items():
             a.update(samples=[k[0].upper()+n for n in ('01','02','03')],lesson='test',readback='test')
             a['gates']=dict.fromkeys(a['gates'],True)
+            a['seo_plan']=dict(angle='service' if k=='page' else 'community',industry='phim',
+                               need='lắp gì',primary='đèn xe A',secondary='bi LED',tag_reason='không cần thẻ')
             a['voice_checks']=dict.fromkeys(a['voice_checks'],True)
             a['scores']['voice']=[19,'test']
         def check_voice():
             p.write_text(json.dumps(form),encoding='utf8')
             return evaluate(d,'T',voice=True)
+        def reject(fn,reason):
+            try:fn()
+            except ValueError as exc:
+                assert reason in str(exc), exc
+                return
+            raise AssertionError(reason)
+        a['seo_plan']['primary']=''
+        reject(check_voice,'kế hoạch SEO')
+        a['seo_plan']['primary']='đèn xe A'
+        a['seo_detail']['intent']=[3,'test']
+        reject(check_voice,'trước điểm SEO')
+        a['seo_detail']['intent']=[None,'']
         for key in a['voice_checks']:
             a['voice_checks'][key]=False
             assert check_voice()['issues']
             a['voice_checks'][key]=True
         assert check_voice()['status']=='ĐẠT GIỌNG'
         for a in form['channels'].values():
+            a['seo_detail']={k:[v,'test'] for k,v in SEO.items()}
             for n,v in zip(a['scores'],[20,19,15,8,9,10,5,9]):
                 a['scores'][n]=[v,'test']
         def run():
             p.write_text(json.dumps(form),encoding='utf8')
             return evaluate(d,'T')
+        a['seo_plan']['angle']='product'
+        reject(run,'--voice')
+        a['seo_plan']['angle']='community'
+        for key,v in SEO.items():
+            a['seo_detail'][key]=[v+1,'test']
+            reject(run,'SEO '+key)
+            a['seo_detail'][key]=[v,'']
+            reject(run,'SEO '+key)
+            a['seo_detail'][key]=[v,'test']
+        a['seo_detail']['intent'][0]=2
+        reject(run,'tổng 6 mục')
+        a['seo_detail']['intent'][0]=3
         assert run()['totals']==dict(page=95,group=95) and not run()['issues']
         for ch in ('page','group'):
             a=form['channels'][ch]
@@ -56,9 +107,12 @@ def test():
                 a['scores']={k:[v,'test'] for k,v in zip(base,[20,20,15,10,10,10,5,10])}
                 a['scores']['voice'][0]=19
                 a['scores'][key][0]=minimum
+                if key=='seo': a['seo_detail']['vehicle_service'][0]=2
                 assert not run()['issues']
                 a['scores'][key][0]-=1
+                if key=='seo': a['seo_detail']['vehicle_service'][0]=1
                 assert any(key in x for x in run()['issues'])
+                a['seo_detail']['vehicle_service'][0]=4
             a['scores']=base
         a['gates']['claims']=False
         form['rewrites']=['a','b','c']
@@ -77,7 +131,7 @@ def test():
             try:run()
             except ValueError:continue
             raise AssertionError(action)
-    print('Social 1.3 OK')
+    print('Social 1.4 OK')
 
 if __name__=='__main__':
     test()
