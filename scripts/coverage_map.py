@@ -31,7 +31,7 @@ def sentence_map(data, proof, copies):
         for i,(start,end,sentence) in enumerate(units(text),1):
             key=f'{loc}.{i}'
             # A number, hashtag or noun in isolation cannot cover an entire sentence.
-            linked={c['id']:c for a,b,c in spans if a<=start and b>=end-len(sentence)+len(sentence.rstrip('.!?…'))}
+            linked={c['id']:c for a,b,c in spans if a<=start and b>=start+len(sentence.rstrip('.!?…'))}
             body=norm(sentence)
             if not linked:
                 excluded=next((x for x in exceptions if x['location']==loc and x['text']==sentence),None)
@@ -59,6 +59,8 @@ def verify_scan(packet, report):
         r=scanned[key]
         refs=set(r['claim_ids'])
         need(refs<=set(s['claim_ids']),key+': liên kết sai claim')
+        if s['claim_ids'] and r['kind']!='technical':
+            need(refs,key+': không thể bỏ qua nguồn bằng cách đổi loại câu')
         if r['kind']=='technical':
             need(refs,key+': thiếu claim kỹ thuật')
         if not r['supported']:

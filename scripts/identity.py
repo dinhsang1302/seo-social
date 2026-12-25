@@ -37,7 +37,8 @@ def match(text, p, require_version=False):
             continue
         if not require_version or (' '+version+' ') in (' '+norm(p['product'])+' '):
             return True
-        if (' '+version+' ') in (' '+' '.join(tail[:5])+' '):
+        suffix=' '.join(tail)
+        if any((suffix+' ').startswith(prefix+version+' ') for prefix in ('','bản ','phiên bản ','version ')):
             return True
     return False
 
@@ -49,7 +50,7 @@ def check_model(text,p):
     for name in names:
         seq=name.split()
         for i,word in enumerate(seq):
-            if not MODEL.fullmatch(word) or word.startswith('v') and i:
+            if not MODEL.fullmatch(word) or (re.fullmatch(r'v\d+',word) and i and any(MODEL.fullmatch(x) for x in seq[:i])):
                 continue
             root=re.match(r'[a-z]+\d+',word)[0]
             for j,t in enumerate(tokens):
@@ -61,6 +62,8 @@ def check_model(text,p):
     for tail in positions(text,names):
         if tail and MODIFIER.fullmatch(tail[0]):
             need(tail[0]==version,'Hậu tố khác phiên bản '+p['product'])
+        if tail and re.fullmatch(r'\d{3,5}k',tail[0]) and re.fullmatch(r'\d{3,5}k',version):
+            need(tail[0]==version, 'Sai nhiệt màu của model')
         if tail[:1] in (['bản'],['version']) or tail[:2]==['phiên','bản']:
             start=2 if tail[0]=='phiên' else 1
             need(' '.join(tail[start:start+len(version.split())])==version,
@@ -79,8 +82,12 @@ def catalogue(data,proof,meta,copies):
         sources=[c['quote'] for c in records if c['kind']==('product' if role=='comparison' else 'vehicle')]
         need(any(match(q,dict(product=p['product'],version=p['version']),True) for q in sources),
              'Thiếu định danh model và phiên bản trong nguồn '+p['product'])
+        if role=='accessory':
+            need(any(re.search(r'\b(phụ kiện|đi kèm|pát|mặt dưỡng|giắc|dây nối)\b',q,re.I)
+                     for q in sources),'Cần nguồn xác nhận phụ kiện')
         for alias in p.get('aliases',[]):
             need(any(list(positions(q,{norm(alias)})) and list(positions(q,{norm(p['product'])}))
+                     and re.search(r'\b(còn gọi|viết tắt|tên khác|alias)\b',q,re.I)
                      for q in sources),'Alias chưa có nguồn')
         for loc,text in copies.items():
             text=re.sub(r'https?://\S+','',text)
@@ -93,6 +100,8 @@ def catalogue(data,proof,meta,copies):
             installed.append(p)
             for ch in ('page','group'):
                 need(match(copies[ch],p),ch+': thiếu model '+p['product'])
+                need(any(u['location']==ch and match(u['excerpt'],p) for c in records
+                         if c['kind']=='vehicle' for u in c['uses']),ch+': thiếu liên kết ca với model')
     need(installed,'Thiếu sản phẩm chính')
     declared=meta.get('combo_products',[])
     need(isinstance(declared,list) and all(isinstance(x,str) for x in declared),'Sai combo_products')

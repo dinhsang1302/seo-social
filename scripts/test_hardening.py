@@ -76,6 +76,60 @@ class Hardening(unittest.TestCase):
         self.assertEqual(self.review(r).get('assurance'),'DECLARED_ONLY')
         self.assertEqual(self.review(dict(r,mode='human')).get('assurance'),'DECLARED_ONLY')
 
+    def test_combo_and_accessory(self):
+        self.fixture(second=True)
+        save(self.d,'draft-T.json',dict(self.meta,combo_products=['Z','Q']))
+        self.assertTrue(self.packet()['combo'])
+        save(self.d,'draft-T.json',self.meta)
+        self.data['products'][1]['role']='accessory'
+        save(self.d,'claims.json',self.data)
+        with self.assertRaisesRegex(ValueError,'phụ kiện'):
+            self.packet()
+        self.change_source('Xe M lắp bi gầm Z bản A 5000K và phụ kiện đi kèm Q bản C.')
+        self.assertFalse(self.packet()['combo'])
+
+    def change_source(self,quote):
+        raw=quote.encode()
+        (self.d/'source.txt').write_bytes(raw)
+        self.data['sources'][0]['sha256']=digest(raw)
+        for c in self.data['claims']:
+            c.update(quote=quote,fact=quote)
+        save(self.d,'claims.json',self.data)
+
+    def test_alias(self):
+        self.fixture(shown='Zen bản A 5000K')
+        self.data['products'][0]['aliases']=['Zen']
+        save(self.d,'claims.json',self.data)
+        with self.assertRaisesRegex(ValueError,'Alias'):
+            self.packet()
+        self.change_source('Xe M lắp Z bản A 5000K, còn gọi là Zen.')
+        self.assertTrue(self.packet()['claims'])
+
+    def test_source_identity(self):
+        self.fixture()
+        self.change_source('Xe M lắp Z bản B 5000K.')
+        with self.assertRaises(ValueError):
+            self.packet()
+
+    def test_mislinked(self):
+        self.fixture(extra=' Tự động chuyển màu theo thời tiết.')
+        self.data['claims'][0]['uses'][0]['excerpt']=(self.d/'page.md').read_text(encoding='utf8')
+        save(self.d,'claims.json',self.data)
+        with self.assertRaisesRegex(ValueError,'chuyển màu'):
+            self.packet()
+
+    def test_editorial(self):
+        self.fixture(extra=' Màu trắng trông khá đẹp.')
+        self.data['nonfactual']=[dict(location='page',text='Màu trắng trông khá đẹp.',kind='opinion')]
+        save(self.d,'claims.json',self.data)
+        self.assertEqual(self.packet()['sentences'][1]['claim_ids'],[])
+
+    def test_review_veto(self):
+        self.fixture()
+        report=self.synthetic_report()
+        report['coverage']['page.1']['supported']=False
+        self.assertEqual(self.review(report)['status'],'CẦN SỬA')
+
     def test_unsigned_final(self):
         self.fixture()
         report=self.synthetic_report()
