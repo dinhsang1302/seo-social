@@ -1,0 +1,220 @@
+"""Synthetic contract tests. No reviewer invoked and no human labels inferred."""
+import json
+import sys
+import tempfile
+import unittest
+from datetime import date, timedelta
+from pathlib import Path
+
+from PIL import Image
+from jsonschema import Draft202012Validator
+
+from evidence import ROOT, digest, load, photos
+from social_check import SEO, evaluate
+from social2 import prepare, check, MISSING
+from benchmark import benchmark
+from local import cache, connect, lookup, recall, record
+from route import route, ROUTES
+sys.path.insert(0,str(ROOT/'examples'))
+from demo import demo, save
+
+
+class Gate(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.d = Path(tmp.name)/'test'
+        demo(self.d)
+        self.data = load(self.d/'claims.json')
+        self.meta = load(self.d/'draft-T.json')
+
+    def synthetic_report(self):
+        packet = prepare(self.d,'T')
+        checks = load(ROOT/'schemas/review.json')['properties']['checks']['required']
+        return dict(token=packet['token'],mode='native',reviewer='synthetic-only',decision='accept',
+                    checks=dict.fromkeys(checks,'unit test'),findings=[],
+                    claims=[dict(id='A1',result='confirmed',reason='unit test')],
+                    images=[dict(sha256=i['hash'],beam=i['beam'],case_match='yes',
+                                 conditions='same',observation='unit test') for i in self.meta['images']])
+
+    def review(self,r,final=False):
+        save(self.d,'independent.json',r)
+        return check(self.d,'T',final)
+
+    def test_blind(self):
+        save(self.d,'social-review.json',dict(score='SECRET'))
+        prepare(self.d,'T')
+        packet = load(self.d/'blind/packet.json')
+        self.assertNotIn('SECRET',str(packet))
+        self.assertNotIn('demo-writer',str(packet))
+        self.assertNotIn('verified',str(packet))
+        self.assertNotIn('beam',str(packet))
+        self.assertEqual(len(list((self.d/'blind').glob('*.txt'))),1)
+        self.assertEqual(check(self.d,'T',True)['status'],MISSING)
+        self.assertEqual([x['id'] for x in packet['albums']],[1,2,2,1])
+
+    def test_vision(self):
+        r=self.synthetic_report()
+        for field,value in [('beam','pha'),('case_match','unknown'),('conditions','different')]:
+            a=r['images'][0]
+            old=a[field]
+            a[field]=value
+            self.assertTrue(self.review(r)['issues'])
+            a[field]=old
+        r['images']=[]
+        self.assertTrue(self.review(r)['issues'])
+
+    def test_review(self):
+        r=self.synthetic_report()
+        with self.assertRaises(ValueError):
+            self.review(dict(r,reviewer='demo-writer'))
+        with self.assertRaises(ValueError):
+            self.review(dict(r,checks={}))
+        self.assertTrue(self.review(dict(r,decision='reject'))['issues'])
+        r['claims'][0]['result']='uncertain'
+        self.assertTrue(self.review(r)['issues'])
+        r['findings']=[dict(location='page',quote='invented',severity='block',reason='test')]
+        with self.assertRaises(ValueError):
+            self.review(r)
+
+    def test_pass_and_veto(self):
+        # Deliberately simulated acceptance for plumbing tests only.
+        r=self.synthetic_report()
+        self.assertFalse(self.review(r)['issues'])
+        evaluate(self.d,'T',True)
+        form=load(self.d/'social-review.json')
+        form['reviewer']='demo-writer'
+        for k,a in form['channels'].items():
+            a.update(samples=[k[0].upper()+n for n in ('01','02','03')],lesson='test',
+                     readback='test',warning_review='test')
+            a['gates']=dict.fromkeys(a['gates'],True)
+            a['seo_plan']=dict(angle='service' if k=='page' else 'community',industry='đèn',
+                               need='test',primary='test',secondary='test',tag_reason='test')
+            a['voice_checks']=dict.fromkeys(a['voice_checks'],True)
+            a['scores']['voice']=[19,'test']
+        save(self.d,'social-review.json',form)
+        self.assertEqual(evaluate(self.d,'T',voice=True)['status'],'ĐẠT GIỌNG')
+        for a in form['channels'].values():
+            a['seo_detail']={k:[v,'test'] for k,v in SEO.items()}
+            for n,v in zip(a['scores'],[20,19,15,8,9,10,5,9]):
+                a['scores'][n]=[v,'test']
+        save(self.d,'social-review.json',form)
+        result=check(self.d,'T',True)
+        self.assertEqual(result['status'],'ĐỦ TRÌNH DUYỆT')
+        self.assertFalse(result['publish'])
+        self.assertEqual(result['self_check']['totals'],dict(page=95,group=95))
+        r['findings']=[dict(location='page',quote='đỉnh cao',reason='unit test',severity='block')]
+        self.assertTrue(self.review(r,True)['issues'])
+        r['findings'][0]['severity']='note'
+        with self.assertRaises(ValueError):
+            self.review(r,True)
+
+    def test_claims(self):
+        for k,v in [('kind','measurement'),('scope','wrong'),('version','B'),('quote','fake'),
+                    ('status','pending'),('verified_on','2000-01-01'),('uses',[])]:
+            item=dict(self.data['claims'][0],**{k:v})
+            save(self.d,'claims.json',dict(self.data,claims=[item]))
+            with self.subTest(k=k), self.assertRaises(ValueError):
+                prepare(self.d,'T')
+        save(self.d,'claims.json',self.data)
+        (self.d/'source.txt').write_bytes(b'changed')
+        with self.assertRaises(ValueError):
+            prepare(self.d,'T')
+
+    def test_comment_number(self):
+        save(self.d,'comments.json',['Đo 90W '+self.meta['source'],self.meta['source']])
+        with self.assertRaisesRegex(ValueError,'90w'):
+            prepare(self.d,'T')
+
+    def test_manufacturer(self):
+        for a in self.data['sources']+self.data['claims']:
+            a['kind']='manufacturer'
+        save(self.d,'claims.json',self.data)
+        with self.assertRaisesRegex(ValueError,'lời hãng'):
+            prepare(self.d,'T')
+
+    def test_reordered(self):
+        r=self.synthetic_report()
+        self.meta['order'][1].reverse()
+        save(self.d,'draft-T.json',self.meta)
+        with self.assertRaisesRegex(ValueError,'revision'):
+            self.review(r)
+
+    def test_decode(self):
+        p=self.d/'1.png'
+        with Image.open(p) as im:
+            im.save(self.d/'2.png',compress_level=0)
+        with self.assertRaisesRegex(ValueError,'Trùng điểm ảnh'):
+            photos(self.d,self.meta)
+        self.meta['images'][0]['size']=[1,1]
+        with self.assertRaisesRegex(ValueError,'kích thước'):
+            photos(self.d,self.meta)
+        Image.new('RGB',(320,180)).save(p,'JPEG')
+        with self.assertRaisesRegex(ValueError,'định dạng'):
+            photos(self.d,self.meta)
+        self.meta['images'][1]['hash']=digest((self.d/'2.png').read_bytes())
+        p.write_bytes(b'not a picture')
+        self.meta['images'][0]['hash']=digest(p.read_bytes())
+        save(self.d,'draft-T.json',self.meta)
+        with self.assertRaises(OSError):
+            prepare(self.d,'T')
+
+    def test_memory(self):
+        with self.assertRaises(ValueError):
+            connect(ROOT)
+        db=connect(self.d)
+        self.addCleanup(db.close)
+        item=load(ROOT/'examples/memory.json')
+        record(db,item)
+        record(db,dict(item,status='situational'))
+        self.assertFalse(recall(db,item)['guidance'])
+        i=record(db,dict(item,status='approved'))
+        self.assertEqual(recall(db,item)['guidance'][0]['id'],i)
+        record(db,dict(item,status='rejected',supersedes=i))
+        self.assertFalse(recall(db,item)['guidance'])
+        record(db,dict(item,kind='content',status='approved',edited='sample'))
+        self.assertEqual(len(recall(db,item)['samples']),1)
+        self.assertFalse(recall(db,dict(item,brand='other'))['samples'])
+
+    def test_cache(self):
+        db=connect(self.d)
+        self.addCleanup(db.close)
+        item=dict(product='Z',version='A',source='test',url=self.meta['source'],
+                  captured=date.today().isoformat(),file='source.txt',facts=dict(color='5000K'))
+        cache(db,item,self.d)
+        self.assertEqual(lookup(db,item,self.d)['state'],'verified')
+        self.assertEqual(lookup(db,dict(item,version='B'),self.d)['state'],'missing')
+        (self.d/'source.txt').write_bytes(b'4300K')
+        self.assertEqual(lookup(db,item,self.d)['state'],'recheck')
+        item['facts']['color']='4300K'
+        self.assertIn('conflict',cache(db,item,self.d)['alerts'])
+        self.assertEqual(cache(db,item,self.d)['state'],'recheck')
+        self.assertEqual(cache(db,dict(item,resolution='test'),self.d)['state'],'verified')
+        with self.assertRaises(ValueError):
+            cache(db,dict(item,captured=str(date.today()-timedelta(days=31))),self.d)
+
+    def test_benchmark(self):
+        path=ROOT/'examples/synthetic.json'
+        samples=benchmark(path)
+        self.assertEqual(len(samples),7)
+        self.assertNotIn('label',str(samples))
+        save(self.d,'guesses.json',dict.fromkeys(samples,'pass'))
+        self.assertEqual(benchmark(path,self.d/'guesses.json')['correct'],1)
+        save(self.d,'real.json',load(path))
+        with self.assertRaises(ValueError):
+            benchmark(self.d/'real.json')
+
+    def test_schemas(self):
+        for path in (ROOT/'schemas').glob('*.json'):
+            Draft202012Validator.check_schema(load(path))
+
+    def test_routing(self):
+        for task in ROUTES:
+            for job in ('lighting','film'):
+                r=route(task,job,'page')
+                self.assertNotIn('## Group',str(r['voice']))
+                self.assertNotIn('### 5.' if job=='lighting' else '### 6.',str(r['writer']))
+
+
+if __name__=='__main__':
+    unittest.main()
