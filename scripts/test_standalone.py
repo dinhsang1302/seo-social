@@ -158,6 +158,10 @@ class Standalone(unittest.TestCase):
         self.assertFalse(result['publish'])
         with zipfile.ZipFile(result['draft']) as z:
             self.assertNotIn(nonce,z.read('decision.json').decode())
+            summary=z.read('review-summary.md').decode()
+            self.assertNotIn(nonce,summary)
+            self.assertEqual(summary.count('| SEO · '),12)
+            self.assertIn('95/100',summary)
 
     @patch('social2.assurance',return_value='SIGNED_HUMAN')
     def test_signed_rubber_stamp(self,trust):

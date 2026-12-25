@@ -150,8 +150,15 @@ class Hardening(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('ssh-keygen'), 'OpenSSH unavailable')
     def test_signed_human(self):
+        self.signed_case('standard')
+
+    @unittest.skipUnless(shutil.which('ssh-keygen'), 'OpenSSH unavailable')
+    def test_signed_strict(self):
+        self.signed_case('strict')
+
+    def signed_case(self,requested):
         self.fixture()
-        report=dict(self.synthetic_report(),mode='human')
+        report=dict(self.synthetic_report(policy=requested),mode='human')
         home=self.d.parent
         policy=home/'.seo-social'
         policy.mkdir()
@@ -163,6 +170,9 @@ class Hardening(unittest.TestCase):
         subprocess.run(['ssh-keygen','-Y','sign','-f',str(key),'-n','seo-social-review',str(path)],check=True)
         with patch.object(Path,'home',return_value=home):
             self.assertEqual(check(self.d,'T')['assurance'],'SIGNED_HUMAN')
+            result=check(self.d,'T')
+            self.assertEqual(result['status'],'ĐẠT PHẢN BIỆN')
+            self.assertEqual(result['policy'],requested)
             report['checks']['geo']='new note'
             self.assertEqual(self.review(report)['assurance'],'DECLARED_ONLY')
 

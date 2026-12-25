@@ -27,11 +27,14 @@ NEGATIVE = re.compile(r'\b(?:không|chưa|chẳng)(?: (?:thể|có|được|còn
 
 
 def facets(text):
-    for clause in re.split(r'[,;.!?]|\b(?:nhưng|còn|và)\b',text.casefold()):
+    for clause in re.split(r'[,;.!?]|\b(?:nhưng|(?<!không )(?<!chưa )còn|và)\b',text.casefold()):
         part=norm(clause)
         for name,pattern in FEATURES.items():
             for hit in pattern.finditer(part):
                 neg=bool(NEGATIVE.search(part[:hit.start()]))
+                if name=='bảo hành' and re.match(
+                        r' (?:không|chưa|chẳng) (?:còn |được )*giữ nguyên\b',part[hit.end():]):
+                    neg=True
                 qualifiers={q for q in QUALIFIERS if q in part}
                 if name in ('mức tăng','chuẩn IP'):
                     qualifiers.add(hit[0])

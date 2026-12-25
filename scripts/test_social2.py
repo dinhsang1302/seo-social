@@ -29,8 +29,8 @@ class Gate(unittest.TestCase):
         self.data = load(self.d/'claims.json')
         self.meta = load(self.d/'draft-T.json')
 
-    def synthetic_report(self):
-        packet = prepare(self.d,'T')
+    def synthetic_report(self,policy='standard'):
+        packet = prepare(self.d,'T',policy=policy)
         checks = load(ROOT/'schemas/review.json')['properties']['checks']['required']
         units=load(self.d/'blind/packet.json')['sentences']
         coverage={s['id']:dict(kind='technical' if s['claim_ids'] else 'opinion',

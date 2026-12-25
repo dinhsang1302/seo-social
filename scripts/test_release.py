@@ -180,6 +180,32 @@ class Release(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'revision mới'):
             check(self.d,'T')
 
+    def test_reversed_suffix(self):
+        for sentence in ('Bảo hành không được giữ nguyên.', 'Không còn giữ nguyên bảo hành.'):
+            with self.subTest(sentence=sentence), self.assertRaises(ValueError):
+                verify_facets('Giữ nguyên bảo hành.',{'C':dict(quote=sentence)},'page')
+
+    def test_ip_claim(self):
+        self.fixture('V20',shown='V20 bản A 5000K đạt chuẩn IP68')
+        self.change_source('Xe M lắp V20 bản A 5000K. Đèn đạt chuẩn IP68.')
+        self.packet()
+        self.change_source('Xe M lắp V20 bản A 5000K. Đèn đạt chuẩn IP67.')
+        with self.assertRaises(ValueError):
+            self.packet()
+
+    def test_strict_without_signature(self):
+        self.fixture()
+        r=self.synthetic_report(policy='strict')
+        nonce='7'*64
+        r['return_commitment']=digest(nonce.encode())
+        save(self.d,'independent.json',r)
+        reply=' '.join([r['reviewer'],nonce,digest((self.d/'independent.json').read_bytes())])
+        result=check(self.d,'T',host_reply=reply)
+        self.assertEqual(result['policy'],'strict')
+        self.assertEqual(result['assurance'],'HOST_OBSERVED')
+        self.assertEqual(result['status'],'CHƯA XÁC THỰC REVIEWER')
+        self.assertFalse((self.d/'review-pass.json').exists())
+
     def test_summary(self):
         self.fixture()
         prepare(self.d,'T')
