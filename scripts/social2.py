@@ -26,6 +26,10 @@ def prepare(folder, revision):
         target = out/(img['sha256']+'.'+img['format'].lower())
         if not target.exists():
             target.write_bytes(p.read_bytes())
+    for source in load(folder/'claims.json')['sources']:
+        raw = inside(folder, source['file']).read_bytes()
+        need(digest(raw)==source['sha256'], 'Nguồn đã đổi')
+        (out/(source['sha256']+'.txt')).write_bytes(raw)
     for name in ('references/blind.md','schemas/review.json'):
         (out/Path(name).name).write_bytes((ROOT/name).read_bytes())
     write_new(out/'packet.json', packet)

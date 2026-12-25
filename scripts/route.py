@@ -41,12 +41,23 @@ def route(task,industry,channel,extra=()):
     guide=excerpts(refs/'modules'/module/'guide.md',[heading])
     parts=SECTIONS.get(industry,{}).get(task,[])
     writer=excerpts(refs/'writer/references/Auto365_V2.3_2026-11-14.md',parts,'### ') if parts else []
+    # Keep the scoring contract, deduplicate integrated text already returned by section.
+    common = {}
+    for rule in rules:
+        sections = rule.pop('integrated_sections',[])
+        rule['description'] = rule['description'].split('[V2.3')[0].strip()
+        rule['section_index'] = [s['title'] for s in sections]
+        for s in sections:
+            if s['title'].startswith('Tiêu chí chung'):
+                common[s['title']] = s['text']
+        for key in ('base_description','source_references','pass_example','fail_example'):
+            rule.pop(key,None)
     voice=[]
     if task in ('write','search'):
         heads=['Kiểm SEO'] if task=='search' else ['Trước khi viết','Viết và nghe lại']
         heads+= [c.title() for c in ('page','group') if channel in (c,'both')]
         voice=excerpts(refs/'social-voice.md',heads)
-    return dict(module=module,guide=guide,rules=rules,writer=writer,voice=voice)
+    return dict(common=common,module=module,guide=guide,rules=rules,writer=writer,voice=voice)
 
 
 if __name__=='__main__':

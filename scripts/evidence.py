@@ -140,10 +140,12 @@ def inspect_case(folder, revision):
     copies.update(zip(('page_comment','group_comment'), load(folder/'comments.json')))
     data, proof = facts(folder, meta, copies)
     lighting = bool(meta.get('lighting') or any(map(lighting_content, copies.values()))
+                    or any(lighting_content(p['product']) for p in data['products'])
                     or any(a.get('beam') for a in meta['images']))
     packet = dict(revision=revision, case_id=data['case_id'], vehicle=data['vehicle'],
                   destinations={k:meta[k] for k in CHANNELS}, products=data['products'],
                   combo=bool(meta.get('combo_products')), lighting=lighting,
+                  sources=[dict(url=s['url'],sha256=s['sha256'],captured=s['captured']) for s in data['sources']],
                   copies=copies, claims=proof, albums=photos(folder, meta))
     packet['token'] = fingerprint([sig, data, packet])
     return packet, meta, data['writer']
