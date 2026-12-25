@@ -1,6 +1,7 @@
 """Independent review regressions based on synthetic cases, never model calls."""
 import unittest
-from evidence import digest
+from evidence import digest, load
+from social_check import SEO,evaluate
 from unittest.mock import patch
 import test_hardening as fixtures
 from demo import save
@@ -112,6 +113,49 @@ class Standalone(unittest.TestCase):
         r['checks']['geo']='replacement'
         save(self.d,'independent.json',r)
         self.assertEqual(check(self.d,'T',host_reply=reply)['assurance'],'DECLARED_ONLY')
+
+    def test_end_to_end_standard(self):
+        # Synthetic transport, not evidence of a live host. No patch of the policy.
+        self.fixture()
+        report=self.synthetic_report()
+        nonce='2'*64
+        report['return_commitment']=digest(nonce.encode())
+        save(self.d,'independent.json',report)
+        reply=' '.join([report['reviewer'],nonce,digest((self.d/'independent.json').read_bytes())])
+        self.assertEqual(check(self.d,'T',host_reply=reply)['status'],'ĐẠT PHẢN BIỆN')
+        evaluate(self.d,'T',True)
+        form=load(self.d/'social-review.json')
+        form['reviewer']='demo-writer'
+        for ch,a in form['channels'].items():
+            a.update(samples=[ch[0].upper()+n for n in ('01','02','03')],lesson='fixture',
+                     readback='fixture',warning_review='fixture')
+            a['gates']=dict.fromkeys(a['gates'],True)
+            a['seo_plan']=dict(angle='service' if ch=='page' else 'community',industry='đèn',
+                               need='fixture',primary='Z',secondary='M',tag_reason='fixture')
+            a['voice_checks']=dict.fromkeys(a['voice_checks'],True)
+            a['scores']['voice']=[19,'fixture']
+        save(self.d,'social-review.json',form)
+        self.assertEqual(evaluate(self.d,'T',voice=True)['status'],'ĐẠT GIỌNG')
+        for ch,a in form['channels'].items():
+            a['seo_detail']={k:[v,'fixture '+k] for k,v in SEO.items()}
+            for n,v in zip(a['scores'],[20,19,15,8,9,10,5,9]):
+                if n!='voice':
+                    a['scores'][n]=[v,'same']
+        save(self.d,'social-review.json',form)
+        self.assertFalse(check(self.d,'T',True,host_reply=reply)['eligible'])
+        for ch,a in form['channels'].items():
+            for n,v in a['scores'].items():
+                if n!='voice':
+                    v[1]=ch+' fixture '+n
+        save(self.d,'social-review.json',form)
+        self.assertFalse(check(self.d,'T',True,policy='strict',host_reply=reply)['eligible'])
+        self.assertFalse(check(self.d,'T',True)['eligible'])
+        result=export_draft(self.d,'T',host_reply=reply)
+        self.assertTrue(result['eligible'])
+        self.assertEqual(result['assurance'],'HOST_OBSERVED')
+        self.assertFalse(result['publish'])
+        with zipfile.ZipFile(result['draft']) as z:
+            self.assertNotIn(nonce,z.read('decision.json').decode())
 
     @patch('social2.assurance',return_value='SIGNED_HUMAN')
     def test_signed_rubber_stamp(self,trust):
