@@ -11,7 +11,7 @@ from coverage_map import verify_scan
 from beam_review import beam_pairs, MESSAGES
 from editorial import editorial_errors, score_errors
 from evidence import ROOT, digest, fingerprint, inspect_case, inside, load, validate
-from social_check import MAX, SEO, CHANNELS, album_assets, evaluate, need
+from social_check import MAX, SEO, RUBRIC, MINIMUM, PASS, MAX_REWRITES, CHANNELS, album_assets, evaluate, need
 
 MISSING = 'CHƯA PHẢN BIỆN ĐỘC LẬP'
 
@@ -24,7 +24,8 @@ def write_new(path, data):
 def bind_policy(packet,policy):
     need(policy in ('standard','strict'),'Sai chế độ')
     packet['requested_policy']=policy
-    packet['token']=fingerprint([packet['token'],policy])
+    packet['rubric']=RUBRIC
+    packet['token']=fingerprint([packet['token'],policy,RUBRIC])
     return packet
 
 
@@ -106,16 +107,43 @@ def review_errors(packet, meta, writer, report):
                 i = images[a['hash']]
                 if a.get('beam') and a['beam']!=i['beam']:
                     errors.append(f'{ch}: sai nhãn ảnh {key}')
+    for ch, grade in report['grading'].items():
+        if sum(x[0] for x in grade['seo_detail'].values())!=grade['scores']['seo'][0]:
+            errors.append(ch+': điểm SEO reviewer không khớp')
+        for group in ('scores','seo_detail'):
+            for key,(value,reason) in grade[group].items():
+                if type(value) is not int or not reason.strip():
+                    errors.append(ch+': điểm hoặc lý do không hợp lệ '+key)
+    errors.extend(score_errors(packet,{'channels':report['grading']},report))
     if report['decision']=='reject':
         errors.append('Reviewer từ chối')
     return errors
+
+
+def reconcile(form, report):
+    """Take minima before summing. Neither ballot can compensate for the other."""
+    channels, issues = {}, []
+    for ch in CHANNELS:
+        left = form['channels'][ch]['scores']
+        right = report['grading'][ch]['scores']
+        accepted = {key: min(left[key][0], right[key][0]) for key in MAX}
+        total = sum(accepted.values())
+        channels[ch] = dict(writer=left, reviewer=right, accepted=accepted, total=total,
+                            reviewer_seo=report['grading'][ch]['seo_detail'])
+        for key, value in accepted.items():
+            floor = MINIMUM.get(key, 1)
+            if value < floor:
+                issues.append(f'{ch}: {key} {value} < {floor}')
+        if total < PASS:
+            issues.append(f'{ch}: tổng nghiệm thu {total} < {PASS}')
+    return dict(rubric=RUBRIC, method='minimum_per_criterion', channels=channels, issues=issues)
 
 
 def check(folder, revision, final=False, *, policy=None, host_reply=None):
     requested=policy
     packet, meta, writer = inspect_case(folder, revision)
     policy=revision_policy(folder,meta,requested)
-    result = dict(policy=policy, eligible=False, status=MISSING, review_status=NOT_REVIEWED, assurance=UNVERIFIED, publish=False, vision='CHƯA XÁC MINH', issues=[])
+    result = dict(rubric=RUBRIC, policy=policy, eligible=False, status=MISSING, review_status=NOT_REVIEWED, assurance=UNVERIFIED, publish=False, vision='CHƯA XÁC MINH', issues=[])
     if requested is not None and requested!=policy:
         return dict(result,status='CHƯA XÁC THỰC REVIEWER',
                     issues=[f'Xung đột policy: revision {policy}, yêu cầu {requested}. Tạo revision mới.'])
@@ -167,15 +195,20 @@ def check(folder, revision, final=False, *, policy=None, host_reply=None):
     form = load(folder/'social-review.json')
     need(form['reviewer'].strip().casefold()!=report['reviewer'].strip().casefold(),
          'Không dùng người tự chấm làm reviewer')
-    legacy = evaluate(folder, revision)
+    writer_check = evaluate(folder, revision)
     reasons=[v[1].strip().casefold() for a in form['channels'].values() for v in a['scores'].values()]
     if len(set(reasons))<len(reasons)//2:
         return dict(result,issues=['Căn cứ điểm lặp lại, cần giải thích riêng từng tiêu chí'])
     issues=score_errors(packet,form,report)
     if issues:
         return dict(result,issues=issues)
-    ready=legacy['status']=='ĐỦ TRÌNH DUYỆT'
-    return dict(result, status=legacy['status'], eligible=ready, issues=legacy['issues'], self_check=legacy)
+    grading = reconcile(form, report)
+    issues = list(dict.fromkeys(writer_check['issues'] + grading['issues']))
+    ready = writer_check['status']=='ĐỦ TRÌNH DUYỆT' and not issues
+    status = 'ĐỦ TRÌNH DUYỆT' if ready else (
+        'DỪNG TỰ SỬA' if len(form['rewrites'])>=MAX_REWRITES else 'CẦN SỬA')
+    return dict(result, status=status, eligible=ready, issues=issues,
+                self_check=writer_check, grading=grading)
 
 
 def review_summary(folder,packet,meta,result):
@@ -200,6 +233,12 @@ def review_summary(folder,packet,meta,result):
             a=assets[key]
             lines.append(f"{i}. ID {key} — "+(a.get('role') or a.get('beam') or 'Chưa ghi vai trò'))
         if form:
+            grade = result['grading']['channels'][ch]
+            lines.extend(['',f"### Social {RUBRIC} · Nghiệm thu {grade['total']}/100",'',
+                          '| Mục | Writer | Reviewer | Chốt | Căn cứ Reviewer |','|---|---:|---:|---:|---|'])
+            for key, value in grade['accepted'].items():
+                points, reason = grade['reviewer'][key]
+                lines.append(f"| {key} | {grade['writer'][key][0]} | {points} | {value} | {reason} |")
             item=form['channels'][ch]
             lines.extend(['','### Tự chấm '+str(result['self_check']['totals'][ch])+'/100','',
                           '| Mục | Điểm | Căn cứ |','|---|---:|---|'])

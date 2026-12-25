@@ -12,8 +12,8 @@ from PIL import Image
 from jsonschema import Draft202012Validator
 
 from evidence import ROOT, digest, load, photos
-from social_check import SEO, evaluate, scan_voice
-from social2 import prepare, check, MISSING
+from social_check import MAX, DEPTH_KEYS, SEO, evaluate, scan_voice
+from social2 import prepare, check, MISSING, reconcile
 from benchmark import benchmark
 from local import cache, connect, lookup, recall, record
 from route import route, ROUTES
@@ -44,7 +44,15 @@ class Gate(unittest.TestCase):
             rubric=dict.fromkeys(('need','fit','benefit','use'),ids[0])
             rubric['closing']=ids[-1]
             experience[ch]=dict(rubric=rubric,opening=ids[0],pain='khó nhìn lề đường',basis='vehicle',claim_id='A1',body=ids[0],ending=ids[-1],reason='synthetic',passed=True)
-        return dict(experience=experience,unsupported_claims=[],combination={},coverage=coverage,token=packet['token'],mode='native',reviewer='synthetic-only',decision='accept',
+        grading={}
+        for ch, ex in experience.items():
+            scores={name:[cap,ch+' '+name] for name,cap in MAX.items()}
+            scores['facts'][1]='A1 fixture'
+            scores['images'][1]='1 cos, 2 pha'
+            scores['depth'][1]=ex['opening']+' '+ex['body']+' '+ex['ending']
+            grading[ch]=dict(scores=scores,seo_detail={k:[v,k] for k,v in SEO.items()},
+                             depth_detail=dict.fromkeys(DEPTH_KEYS,2))
+        return dict(grading=grading,rubric='2.0',experience=experience,unsupported_claims=[],combination={},coverage=coverage,token=packet['token'],mode='native',reviewer='synthetic-only',decision='accept',
                     checks=notes,findings=[],
                     claims=[dict(id='A1',result='confirmed',reason='unit test')],
                     images=[dict(sha256=i['hash'],beam=i['beam'],case_match='yes',
@@ -53,6 +61,54 @@ class Gate(unittest.TestCase):
     def review(self,r,final=False):
         save(self.d,'independent.json',r)
         return check(self.d,'T',final)
+
+    def test_minimum_before_sum(self):
+        r=self.synthetic_report()
+        form={'channels':deepcopy(r['grading'])}
+        form['channels']['group']['scores']['depth'][0]=3
+        r['grading']['group']['scores']['images'][0]=5
+        result=reconcile(form,r)
+        self.assertEqual(result['channels']['page']['total'],100)
+        self.assertEqual(result['channels']['group']['total'],94)
+        self.assertIn('group: tổng nghiệm thu 94 < 95',result['issues'])
+        r['grading']['group']['scores']['images'][0]=6
+        self.assertFalse(reconcile(form,r)['issues'])
+
+    def test_reviewer_floor_and_deductions(self):
+        r=self.synthetic_report()
+        form={'channels':deepcopy(r['grading'])}
+        r['grading']['page']['scores']['voice']=[18,'Lặp cụm']
+        result=reconcile(form,r)
+        self.assertEqual(result['channels']['page']['total'],98)
+        self.assertIn('page: voice 18 < 19',result['issues'])
+        self.assertEqual(result['channels']['page']['reviewer']['voice'][1],'Lặp cụm')
+
+    def test_reviewer_ballot_required(self):
+        original=self.synthetic_report()
+        for key in ('grading','rubric'):
+            r=deepcopy(original)
+            del r[key]
+            with self.assertRaises(ValueError):
+                self.review(r)
+        for value in (True, 13, -1, 8.5):
+            r=deepcopy(original)
+            r['grading']['page']['scores']['seo'][0]=value
+            with self.assertRaises(ValueError):
+                self.review(r)
+        original['grading']['page']['scores']['seo']=[11,' ']
+        with self.assertRaises(ValueError):
+            self.review(original)
+
+    def test_reviewer_breakdown_and_old_form(self):
+        r=self.synthetic_report()
+        r['grading']['group']['seo_detail']['intent'][0]=1
+        self.assertIn('group: điểm SEO reviewer không khớp',self.review(r)['issues'])
+        evaluate(self.d,'T',True)
+        form=load(self.d/'social-review.json')
+        form['rubric']='1.4'
+        save(self.d,'social-review.json',form)
+        with self.assertRaisesRegex(ValueError,'2.0'):
+            evaluate(self.d,'T')
 
     def test_blind(self):
         save(self.d,'social-review.json',dict(score='SECRET'))
@@ -156,6 +212,8 @@ class Gate(unittest.TestCase):
         self.data['sources'][0]['sha256']=digest(claim['quote'].encode())
         save(self.d,'claims.json',self.data)
         r=self.synthetic_report()
+        # Reviewer deductions in a different category must survive final().
+        r['grading']['group']['scores']['need']=[7,'synthetic missing context']
         r['mode']='human'
         r['images'][0].pop('conditions')
         r['images'][1]['conditions']='unknown'
@@ -175,7 +233,7 @@ class Gate(unittest.TestCase):
         self.assertEqual(evaluate(self.d,'T',voice=True)['status'],'ĐẠT GIỌNG')
         for ch,a in form['channels'].items():
             a['seo_detail']={k:[v,'test'] for k,v in SEO.items()}
-            for n,v in zip(a['scores'],[20,19,15,8,9,10,5,9]):
+            for n,v in zip(a['scores'],[20,19,12,7,7,8,10,5,7]):
                 a['scores'][n]=[v,'test' if n=='voice' else k+' '+n]
             a['scores']['facts'][1]='A1 đúng xe '+a['seo_plan']['angle']
             a['depth_detail']=dict.fromkeys(a['depth_detail'],2)
@@ -183,9 +241,17 @@ class Gate(unittest.TestCase):
             a['scores']['images'][1]='Ảnh 1 cos, 2 pha '+a['seo_plan']['angle']
         save(self.d,'social-review.json',form)
         result=check(self.d,'T',True)
+        self.assertEqual(result['self_check']['totals'],dict(page=95,group=95))
+        self.assertEqual(result['grading']['channels']['group']['total'],94)
+        self.assertFalse(result['eligible'])
+        self.assertEqual(result['status'],'CẦN SỬA')
+        # A different synthetic writer ballot gives a passing 95 after minima.
+        form['channels']['group']['scores']['images'][0]=8
+        save(self.d,'social-review.json',form)
+        result=check(self.d,'T',True)
+        self.assertEqual(result['grading']['channels']['group']['total'],95)
         self.assertEqual(result['status'],'ĐỦ TRÌNH DUYỆT')
         self.assertFalse(result['publish'])
-        self.assertEqual(result['self_check']['totals'],dict(page=95,group=95))
         trust.return_value='DECLARED_ONLY'
         self.assertEqual(self.review(r,True)['status'],'CHƯA XÁC THỰC REVIEWER')
         trust.return_value='SIGNED_HUMAN'

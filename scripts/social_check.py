@@ -14,9 +14,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from humanize_check import check
 
 DEPTH_KEYS = ('need','fit','benefit','use','closing')
-MAX = dict(facts=20, voice=20, seo=15, aeo=10, geo=10, depth=10, action=5, images=10)
-MINIMUM = dict(facts=20, voice=19, seo=13, aeo=8, geo=8)
-SEO = dict(intent=3, vehicle_service=4, product=2, placement=2, website=2, hashtags=2)
+RUBRIC = '2.0'
+MAX = dict(facts=20, voice=20, seo=12, aeo=8, geo=8, need=8, experience=10, depth=6, images=8)
+MINIMUM = dict(facts=20, voice=19, seo=11, aeo=7, geo=7)
+SEO = dict(intent=2, vehicle_service=2, product=2, placement=2, website=2, hashtags=2)
 PLAN = ('angle','industry','need','primary','secondary','tag_reason')
 ANGLES = ('service','product','community')
 PASS = 95
@@ -225,9 +226,9 @@ def combo_ok(review, text):
 def evaluate(folder, revision, init=False, voice=False):
     sig, issues, warnings = snapshot(folder, revision)
     path = folder/'social-review.json'
-    result = dict(revision=revision, fingerprint=sig, issues=issues, warnings=warnings, publish=False)
+    result = dict(rubric=RUBRIC, stage="writer", revision=revision, fingerprint=sig, issues=issues, warnings=warnings, publish=False)
     if init:
-        form = dict(revision=revision, fingerprint=sig, reviewer='', pending=[], rewrites=[],
+        form = dict(rubric=RUBRIC, revision=revision, fingerprint=sig, reviewer='', pending=[], rewrites=[],
                     channels={k:dict(scores={n:[None,''] for n in MAX},
                     depth_detail=dict.fromkeys(DEPTH_KEYS),
                     combo_review=dict(quote='', evidence='', verified=None),
@@ -237,6 +238,7 @@ def evaluate(folder, revision, init=False, voice=False):
             json.dump(form,f,ensure_ascii=False,indent=2)
         return dict(result,status='CHƯA CHẤM')
     form = json.loads(read(path))
+    need(form.get('rubric')==RUBRIC, 'Cần phiếu Social 2.0 mới')
     need(form['revision']==revision and form['fingerprint']==sig, 'Dữ liệu đổi sau khi lập phiếu. Tạo revision mới.')
     need(nonempty(form['reviewer']) and isinstance(form['pending'],list), 'Thiếu người tự kiểm hoặc ghi chú')
     history = form.get('rewrites')
@@ -244,7 +246,7 @@ def evaluate(folder, revision, init=False, voice=False):
     need(len(history)<=MAX_REWRITES, 'Đã vượt 3 vòng tự sửa, cần người duyệt')
     library = read(Path(__file__).resolve().parents[1]/'references/voice-library.md')
     available = set(re.findall(r'^### ([PG][0-9]+) ', library, re.M))
-    result.update(rubric='1.4', rewrites=len(history), minimum=MINIMUM, pass_total=PASS)
+    result.update(rewrites=len(history), minimum=MINIMUM, pass_total=PASS)
     meta=json.loads(read(folder/('draft-'+revision+'.json')))
     comments=json.loads(read(folder/'comments.json'))
     stamp = folder/'voice-pass.json'
@@ -253,14 +255,14 @@ def evaluate(folder, revision, init=False, voice=False):
     lighting = meta.get('lighting') or any(lighting_content(text) for text in copies.values())
     for ch in CHANNELS:
         plan = form['channels'][ch].get('seo_plan')
-        need(isinstance(plan, dict), ch + ': thiếu kế hoạch SEO 1.4')
+        need(isinstance(plan, dict), ch + ': thiếu kế hoạch SEO 2.0')
         if re.search(r'\b(đèn|bi gầm|bi led|lighting|tăng sáng|ánh sáng)\b', str(plan.get('industry','')), re.I):
             lighting = True
     for ch in CHANNELS:
         item=form['channels'][ch]
         plan=item.get('seo_plan',{})
         need(isinstance(plan,dict) and all(nonempty(plan.get(k)) for k in PLAN)
-             and plan['angle'] in ANGLES, ch+': thiếu kế hoạch SEO 1.4 hoặc sai tuyến bài')
+             and plan['angle'] in ANGLES, ch+': thiếu kế hoạch SEO 2.0 hoặc sai tuyến bài')
         if lighting:
             i=CHANNELS.index(ch)
             selected=[a for a in meta['images'] if a['id'] in meta['order'][i]]

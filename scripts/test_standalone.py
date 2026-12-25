@@ -138,7 +138,7 @@ class Standalone(unittest.TestCase):
         self.assertEqual(evaluate(self.d,'T',voice=True)['status'],'ĐẠT GIỌNG')
         for ch,a in form['channels'].items():
             a['seo_detail']={k:[v,'fixture '+k] for k,v in SEO.items()}
-            for n,v in zip(a['scores'],[20,19,15,8,9,10,5,9]):
+            for n,v in zip(a['scores'],[20,19,12,7,7,8,10,5,7]):
                 if n!='voice':
                     a['scores'][n]=[v,'same']
         save(self.d,'social-review.json',form)

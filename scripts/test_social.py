@@ -132,7 +132,7 @@ def test():
         assert check_voice()['status']=='ĐẠT GIỌNG'
         for a in form['channels'].values():
             a['seo_detail']={k:[v,'test'] for k,v in SEO.items()}
-            for n,v in zip(a['scores'],[20,19,15,8,9,10,5,9]):
+            for n,v in zip(a['scores'],[20,19,12,7,7,8,10,5,7]):
                 a['scores'][n]=[v,'test']
         def run():
             p.write_text(json.dumps(form),encoding='utf8')
@@ -146,9 +146,9 @@ def test():
             a['seo_detail'][key]=[v,'']
             reject(run,'SEO '+key)
             a['seo_detail'][key]=[v,'test']
-        a['seo_detail']['intent'][0]=2
+        a['seo_detail']['intent'][0]=1
         reject(run,'tổng 6 mục')
-        a['seo_detail']['intent'][0]=3
+        a['seo_detail']['intent'][0]=2
         assert run()['totals']==dict(page=95,group=95) and not run()['issues']
         manifest.write_text(json.dumps(dict(meta,order=[[1],[]])))
         reject(check_voice,'group: album')
@@ -156,20 +156,20 @@ def test():
         manifest.write_text(json.dumps(meta))
         for ch in ('page','group'):
             a=form['channels'][ch]
-            a['scores']['images'][0]=8
+            a['scores']['images'][0]=6
             assert run()['issues']==[f'{ch}: tổng 94 < 95']
-            a['scores']['images'][0]=9
+            a['scores']['images'][0]=7
             base=a['scores']
-            for key, minimum in dict(facts=20,voice=19,seo=13,aeo=8,geo=8).items():
-                a['scores']={k:[v,'test'] for k,v in zip(base,[20,20,15,10,10,10,5,10])}
+            for key, minimum in dict(facts=20,voice=19,seo=11,aeo=7,geo=7).items():
+                a['scores']={k:[v,'test'] for k,v in zip(base,[20,20,12,8,8,8,10,6,8])}
                 a['scores']['voice'][0]=19
                 a['scores'][key][0]=minimum
-                if key=='seo': a['seo_detail']['vehicle_service'][0]=2
+                if key=='seo': a['seo_detail']['vehicle_service'][0]=1
                 assert not run()['issues']
                 a['scores'][key][0]-=1
-                if key=='seo': a['seo_detail']['vehicle_service'][0]=1
+                if key=='seo': a['seo_detail']['vehicle_service'][0]=0
                 assert any(key in x for x in run()['issues'])
-                a['seo_detail']['vehicle_service'][0]=4
+                a['seo_detail']['vehicle_service'][0]=2
             a['scores']=base
         a['gates']['claims']=False
         form['rewrites']=['a','b','c']
@@ -188,7 +188,7 @@ def test():
             try:run()
             except ValueError:continue
             raise AssertionError(action)
-    print('Social 1.4 OK')
+    print('Social 2.0 OK')
 
 if __name__=='__main__':
     test()

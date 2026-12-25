@@ -32,3 +32,13 @@ Trong experience từng kênh, pain là đoạn nguyên văn liền mạch ít n
 Trong experience từng kênh bắt buộc thêm rubric là object gồm 5 khóa. Mỗi giá trị là ID câu trong caption cùng kênh có claim đã kiểm. need trùng opening, fit chỉ câu giải thích giải pháp hợp nhu cầu, benefit chỉ đặc tính gắn công dụng, use chỉ tình huống sử dụng, closing trùng ending. Một câu có thể đảm nhiệm nhiều ý nếu thực sự đủ. Mục thiếu ghi chuỗi rỗng, passed false, trích lỗi block. Kết phải trả lời điều người dùng nhận được khi dùng xe. Chặn kết bằng cách thử tại xưởng, hướng dẫn nghiệm thu hay lời khuyên kiểm tra dù kỹ thuật đúng. Với combo, cần trải nghiệm chung của các món, thể hiện qua câu kết cùng ngữ cảnh liền trước.
 
 Với mỗi kênh, dùng rubric.fit để chỉ ra câu nối nhu cầu với lựa chọn giải pháp, benefit và use cho thấy thay đổi gì khi dùng xe. Trong reason nêu rõ điều gì được nguồn xác nhận, điều gì chỉ là tình huống chung. Chặn nếu lấy thiếu trang bị làm lý do xưởng tự quyết, gán lời khách thiếu nguồn hoặc liệt kê linh kiện thay trải nghiệm. Giữ chi tiết kỹ thuật cần thiết khi giải thích đúng thắc mắc. Phản biện cả bình luận.
+
+## Chấm độc lập Social 2.0
+
+Ghi rubric là "2.0". Chấm riêng grading.page và grading.group theo $defs.grade trong review.json, kể cả khi từ chối. Tự đọc toàn bài trước khi cho điểm. Không xin hoặc xem điểm Writer. Mỗi mục scores và seo_detail là [điểm nguyên, căn cứ]. Ghi rõ thiếu sót cụ thể cho từng khoản trừ. Không nâng điểm để vượt ngưỡng. Chỉ cho tối đa nếu có căn cứ đầy đủ.
+
+- facts 20 đúng dữ kiện (dẫn Claim ID), voice 20 tự nhiên, seo 12, aeo 8 trả lời rõ khi trích, geo 8 truy được nguồn và phạm vi.
+- need 8 phản ánh bất tiện và nhu cầu có căn cứ, experience 10 trải nghiệm thực tế khi sử dụng, depth 6 giá trị giúp lựa chọn, images 8 đúng ảnh và thứ tự (dẫn ID ảnh). Trong lý do depth dẫn đủ ID câu opening, body, ending từ experience của cùng kênh.
+- seo_detail gồm intent, vehicle_service, product, placement, website, hashtags. Mỗi mục 0–2 có giải thích, cộng đúng scores.seo. Có thể bỏ hashtag nếu phù hợp kênh.
+- depth_detail gồm need, fit, benefit, use, closing. Mỗi mục 0 nếu thiếu, 1 nếu hạn chế, 2 nếu đủ. Tổng bằng scores.experience. Đây là mạch trải nghiệm từ vấn đề tới kết, còn scores.need chấm độ chính xác và cụ thể của nhu cầu. Không trừ hai lần cùng lỗi.
+- Lỗi nghiêm trọng vẫn phủ quyết. Không lấy tổng điểm để quyết định có bỏ qua lỗi hay không.

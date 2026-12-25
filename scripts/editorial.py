@@ -120,8 +120,8 @@ def score_errors(packet,form,report):
         detail=item.get('depth_detail')
         if (not isinstance(detail,dict) or set(detail)!=set(DEPTH_KEYS)
                 or any(type(v) is not int or v not in (1,2) for v in detail.values())
-                or sum(detail.values())!=scores['depth'][0]):
-            errors.append(ch+': 5 mục depth phải đạt từng mục và cộng đúng điểm')
+                or sum(detail.values())!=scores['experience'][0]):
+            errors.append(ch+': 5 mục depth phải đạt từng mục và cộng đúng điểm experience')
         experience=report['experience'][ch]
         if not all(cites(scores['depth'][1],[experience[k]]) for k in ('opening','body','ending')):
             errors.append(ch+': depth cần dẫn câu mở, thân bài và kết bài về trải nghiệm')

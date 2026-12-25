@@ -14,7 +14,9 @@
     "coverage",
     "unsupported_claims",
     "combination",
-    "experience"
+    "experience",
+    "rubric",
+    "grading"
   ],
   "properties": {
     "token": {
@@ -430,7 +432,347 @@
         }
       },
       "maxProperties": 2
+    },
+    "rubric": {
+      "const": "2.0"
+    },
+    "grading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page",
+        "group"
+      ],
+      "properties": {
+        "page": {
+          "$ref": "#/$defs/grade"
+        },
+        "group": {
+          "$ref": "#/$defs/grade"
+        }
+      }
     }
   },
-  "$defs": {}
+  "$defs": {
+    "grade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scores",
+        "seo_detail",
+        "depth_detail"
+      ],
+      "properties": {
+        "scores": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "facts",
+            "voice",
+            "seo",
+            "aeo",
+            "geo",
+            "need",
+            "experience",
+            "depth",
+            "images"
+          ],
+          "properties": {
+            "facts": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "voice": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "seo": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 12
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "aeo": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 8
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "geo": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 8
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "need": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 8
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "experience": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "depth": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 6
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "images": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 8
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            }
+          }
+        },
+        "seo_detail": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "intent",
+            "vehicle_service",
+            "product",
+            "placement",
+            "website",
+            "hashtags"
+          ],
+          "properties": {
+            "intent": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "vehicle_service": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "product": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "placement": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "website": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "hashtags": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              ]
+            }
+          }
+        },
+        "depth_detail": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "need",
+            "fit",
+            "benefit",
+            "use",
+            "closing"
+          ],
+          "properties": {
+            "need": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "fit": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "benefit": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "use": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "closing": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            }
+          }
+        }
+      }
+    }
+  }
 }

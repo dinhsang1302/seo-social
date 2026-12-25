@@ -1,4 +1,4 @@
-# Phiếu tự kiểm Social 1.4
+# Phiếu tự kiểm Social 2.0
 
 Đánh giá bản nháp riêng từng kênh. Không dùng thang web của Writer, không hứa thứ hạng hay tương tác. Người biên tập tự chấm từng nhóm bằng số nguyên kèm căn cứ cụ thể và lý do trừ. Điểm tối đa khi đáp ứng trọn phần áp dụng, nửa điểm tối đa khi thiếu ý quan trọng, 0 khi không đáp ứng. Chưa đủ căn cứ ghi null và không chốt tổng. Không tự điền điểm cho đủ. Không trừ hai lần cho một lỗi.
 
@@ -6,14 +6,17 @@
 |---|---:|---|
 | facts | 20 | Xe, đời, phiên bản, vị trí, sản phẩm, cơ sở và kết quả khớp nguồn nào? |
 | voice | 20 | Page đúng giọng Trụ Sở Chính? Group có chi tiết nghề, không giả khách, không kể ảnh theo số hay xưng hô gượng? |
-| seo | 15 | Đúng ý định, tên xe và hạng mục dễ tìm, từ khóa tự nhiên? |
-| aeo | 10 | Có thể trích ngay câu giải đáp thắc mắc mà không cần bấm link? Không ép đặt câu hỏi. |
-| geo | 10 | Người đọc biết nguồn, phạm vi, bằng chứng và giới hạn áp dụng? Không chấm khả năng AI thực sự dẫn nguồn. |
-| depth | 10 | Có lý do, thông tin giúp lựa chọn hoặc giải thích kỹ thuật vượt phần mô tả ảnh? |
-| action | 5 | Người đọc hiểu thêm điều gì hữu ích về sản phẩm khi dùng trên xe? Không tự cho điểm vì có link, lời khuyên, CTA hay hashtag. |
-| images | 10 | Đã xem ảnh đúng ca, có vai trò, đúng thứ tự, phù hợp đoạn viết và không lộ thông tin riêng? |
+| seo | 12 | Đúng ý định, tên xe và hạng mục dễ tìm, từ khóa tự nhiên? |
+| aeo | 8 | Có thể trích ngay câu giải đáp thắc mắc mà không cần bấm link? Không ép đặt câu hỏi. |
+| geo | 8 | Người đọc biết nguồn, phạm vi, bằng chứng và giới hạn áp dụng? Không chấm khả năng AI thực sự dẫn nguồn. |
+| depth | 6 | Có lý do, thông tin giúp lựa chọn hoặc giải thích kỹ thuật vượt phần mô tả ảnh? |
+| need | 8 | Bất tiện có cụ thể, đúng nhu cầu và phân biệt tình huống chung với lời chủ xe? |
+| experience | 10 | Người đọc hiểu thêm điều gì hữu ích về sản phẩm khi dùng trên xe? Không tự cho điểm vì có link, lời khuyên, CTA hay hashtag. |
+| images | 8 | Đã xem ảnh đúng ca, có vai trò, đúng thứ tự, phù hợp đoạn viết và không lộ thông tin riêng? |
 
-## Kế hoạch trước khi viết và 15 điểm SEO
+Writer điền channels trong social-review.json, Reviewer điền grading trong independent.json theo cùng thang. Với mỗi kênh, cộng min(Writer, Reviewer) của từng nhóm trong 9 nhóm. Không so tổng trước, không cộng điểm phụ lần hai. Mọi điểm trừ phải ghi lý do cụ thể trong cặp [điểm, căn cứ]. Không có điểm tự động cho trường còn thiếu. Không dùng điểm tự kiểm để trình duyệt. Quy đổi sàn theo tỷ lệ cũ, làm tròn lên.
+
+## Kế hoạch trước khi viết và 12 điểm SEO
 
 Lập seo_plan cho từng kênh. Ghi angle (service, product hoặc community), industry (ngành), need (nhu cầu cụ thể), primary (truy vấn chính), secondary (truy vấn phụ hoặc chi tiết hỗ trợ), tag_reason (lý do chọn hoặc bỏ thẻ). Dùng lời người đọc. Không suy lượng tìm từ vài kết quả. Kế hoạch được lưu cùng lần duyệt giọng.
 
@@ -26,8 +29,8 @@ Sau khi qua --voice mới điền seo_detail. Mỗi dòng là [điểm nguyên, 
 
 | Trường | Tối đa | Căn cứ chấm |
 |---|---:|---|
-| intent | 3 | Đúng nhu cầu và trả lời đúng điều người đọc muốn biết theo tuyến. |
-| vehicle_service | 4 | Nối tự nhiên xe với dịch vụ hoặc thao tác thực tế. Group có thể giải thích qua cấu hình. Không bắt đúng thứ tự hoặc ghép nguyên cụm. |
+| intent | 2 | Đúng nhu cầu và trả lời đúng điều người đọc muốn biết theo tuyến. |
+| vehicle_service | 2 | Nối tự nhiên xe với dịch vụ hoặc thao tác thực tế. Group có thể giải thích qua cấu hình. Không bắt đúng thứ tự hoặc ghép nguyên cụm. |
 | product | 2 | Đúng SKU, phiên bản và vai trò. Không có SKU thì giải thích giới hạn và dùng hạng mục xác minh được. |
 | placement | 2 | Ý chính dễ nhận ra sớm, tên sản phẩm đặt cạnh lời giải thích. Không ép mọi thứ vào câu đầu. |
 | website | 2 | Xe, chi tiết và chủ đề khớp bài gốc. Nếu chỉ có ảnh, nêu rõ giới hạn và đối chiếu hồ sơ ảnh. |
@@ -53,9 +56,9 @@ Sau --init, nhập seo_plan đã chuẩn bị, điền reviewer, pending, rewrit
 
 20 khi đọc trôi chảy, đúng kênh, không còn chỗ gượng. 19 khi còn một hạn chế nhỏ, ghi rõ ở câu nào. Từ 18 trở xuống nếu còn phải sửa nhịp, cách xưng hô hoặc ý lặp. Một mục false chặn dù điểm cao. Máy cảnh báo từ xuất hiện từ 5 lần, cụm hai từ 3 lần, mở câu trùng, danh sách đánh số. Giải thích từng cảnh báo trong warning_review. Máy chặn cụm hai từ từ 4 lần, hai dấu hỏi hoặc nhãn FAQ rõ ràng. Tính cả bình luận, loại URL và hashtag khỏi phép đếm. Máy không xác định được mọi câu gượng.
 
-Chạy python scripts/social_check.py THU_MUC Rx --voice. Chỉ khi ĐẠT GIỌNG mới điền 7 điểm còn lại và hoàn tất các gates. Giữ voice-pass.json cạnh phiếu. Kiểm cuối đối chiếu chữ, ảnh và nhận xét giọng với lần đã chấm. Phiếu trước 1.4 cần lập lại ở revision mới, giữ lịch sử và tự đọc lại.
+Chạy python scripts/social_check.py THU_MUC Rx --voice. Chỉ khi ĐẠT GIỌNG mới điền 8 điểm còn lại và hoàn tất các gates. Giữ voice-pass.json cạnh phiếu. Kiểm cuối đối chiếu chữ, ảnh và nhận xét giọng với lần đã chấm. Phiếu trước 2.0 cần lập lại ở revision mới, giữ lịch sử và tự đọc lại.
 
-Kiểm cả caption và bình luận cho mọi kênh. Loại giá, chi phí, VAT và lời mời hỏi giá kể cả khi trang nguồn có giá trọn gói. Chấm giá trị sử dụng của sản phẩm, không yêu cầu nội dung bán hàng để đủ điểm action.
+Kiểm cả caption và bình luận cho mọi kênh. Loại giá, chi phí, VAT và lời mời hỏi giá kể cả khi trang nguồn có giá trọn gói. Chấm giá trị sử dụng của sản phẩm, không yêu cầu nội dung bán hàng để đủ điểm experience.
 
 ## Kiểm nguồn sản phẩm trên xe
 
@@ -76,11 +79,11 @@ Ghi verified_kelvin là danh sách số nguyên nhiệt màu được phép nêu
 1. Trong thư mục riêng của revision lưu page.md, group.md, comments.json dạng mảng hai chuỗi theo thứ tự Page, Group và draft-Rx.json. Thay Rx bằng revision. Manifest có revision, source (URL chuẩn hoặc chuỗi rỗng khi chỉ có ảnh), page, group (tên đích), order (hai mảng ID ảnh), images (mỗi mục gồm id, file tương đối, hash SHA-256). Khi bỏ trường file, script tìm ID.webp. Mỗi mảng trong order phải có ít nhất một ID thuộc images. ID là số nguyên hoặc chuỗi không trống, duy nhất trong images. Có thể dùng lại ảnh giữa hai kênh. Trong cùng album, mỗi ID và mỗi nội dung tệp chỉ xuất hiện một lần. Ảnh đã chọn phải nằm trong thư mục revision, có dữ liệu và khớp SHA-256. Lưu nguồn và hồ sơ ảnh theo review.md.
 2. Chạy python scripts/social_check.py THU_MUC Rx --init. Mã 1 là mới lập phiếu, chưa được bàn giao. Không ghi đè phiếu. Sửa nội dung thì tạo revision mới. Ghi samples là 3–5 mã mẫu đúng kênh, lesson là điều học được. rewrites là danh sách chung, ban đầu rỗng. Mỗi vòng tự sửa thêm một dòng ghi revision trước, nguyên nhân và thay đổi, giữ toàn bộ lịch sử khi chuyển revision. Tối đa ba vòng sau bản đầu, không đếm lần kiểm thiếu hồ sơ. Hết lượt vẫn lỗi thì dừng, báo lý do. Không sửa điểm để vượt ngưỡng. Đọc nguồn, xem ảnh, đối chiếu cả hai bài và bình luận, điền social-review.json theo hai bước ở trên. reviewer ghi đúng vai trò tự kiểm. scores là từng cặp [điểm, căn cứ]. readback ghi ý chính, chỗ đã biên tập và khác biệt giữa hai kênh. warning_review giải thích từng cảnh báo nếu có.
 3. Chỉ đánh dấu true khi đã kiểm từng điều kiện. claims đúng dữ kiện và không suy diễn, natural tự nhiên đúng vai, useful có giá trị thực, distinct hai bài khác góc, link đúng nguồn đã mở, visual ảnh đúng bài và riêng tư. Chỉ có ảnh thì ghi rõ lý do không có link và kiểm nguồn ảnh. pending ghi riêng quyền đăng, quyền sử dụng và lịch sử trùng còn thiếu. Ảnh chưa rõ quyền chỉ để xem xét nội bộ. Không tự công khai.
-4. Với 2.0 phải qua phản biện độc lập trước bước 2 và dùng python scripts/social2.py final THU_MUC Rx để kết luận. Lệnh social_check.py không cờ chỉ kiểm lớp 1.4. Chỉ trả bản hoàn chỉnh khi final có mã 0, tổng và nhận xét đủ hai kênh. Mã 2 thì tự sửa và chạy lại, nếu vướng dữ kiện báo rõ phần thiếu. Không lấy tổng cao bù lỗi chặn. Mỗi kênh phải đạt ít nhất 95/100, facts 20/20, voice 19/20, seo 13/15, aeo 8/10, geo 8/10 và không còn lỗi chặn. Không lấy trung bình hai kênh. Ngưỡng giống nhau 85% là cảnh báo chặn bản sao gần trùng, không phải điểm đậu. Đọc thủ công cả bình luận và các câu chưa bị máy phát hiện.
+4. Lưu phiếu Writer trước khi đọc phiếu Reviewer. Phải qua phản biện độc lập và dùng python scripts/social2.py final THU_MUC Rx để kết luận. Lệnh social_check.py không cờ chỉ kiểm phiếu Writer 2.0. Chỉ trả bản hoàn chỉnh khi final có mã 0, tổng và nhận xét đủ hai kênh. Mã 2 thì tự sửa và chạy lại, nếu vướng dữ kiện báo rõ phần thiếu. Không lấy tổng cao bù lỗi chặn. Mỗi kênh phải đạt ít nhất 95/100, facts 20/20, voice 19/20, seo 11/12, aeo 7/8, geo 7/8 và không còn lỗi chặn. Không lấy trung bình hai kênh. Ngưỡng giống nhau 85% là cảnh báo chặn bản sao gần trùng, không phải điểm đậu. Đọc thủ công cả bình luận và các câu chưa bị máy phát hiện.
 5. Đối chiếu bản xem trước và gói xuất với bài, bình luận, ảnh đã chấm. Giữ điểm và phản biện nội bộ trừ khi được hỏi. Báo giới hạn chặn duyệt ngoài caption. Kết quả chỉ cho phép trình duyệt nội bộ. Không thay duyệt của chủ kênh.
 
 ## Social 2.0 · Trải nghiệm sử dụng
 
-Chấm trong depth 10 điểm, giữ tổng 100. 2 điểm cho vấn đề cụ thể cần cải thiện (nhu cầu chung có cơ sở hoặc mong muốn có nguồn của chủ xe, chỉ kể thiếu trang bị chưa đủ), 2 cho sự phù hợp của giải pháp, 2 cho đặc tính gắn công dụng, 2 cho tình huống sử dụng, 2 cho kết bài giải quyết nhu cầu mà không lặp. Nếu thiếu nhu cầu hoặc gán lời chủ xe khi không có nguồn, chặn cả bài dù đủ điểm. Ghi mã câu mở, thân và câu kết trong căn cứ depth. Reviewer độc lập kiểm experience từng kênh. Thiếu trải nghiệm ở thân hoặc kết, hay chỉ ghép lợi ích sáo rỗng, phải sửa dù tổng đạt 95. Áp dụng cả bài đơn và combo.
+Chấm trong experience 10 điểm, giữ tổng 100. 2 điểm cho vấn đề cụ thể cần cải thiện (nhu cầu chung có cơ sở hoặc mong muốn có nguồn của chủ xe, chỉ kể thiếu trang bị chưa đủ), 2 cho sự phù hợp của giải pháp, 2 cho đặc tính gắn công dụng, 2 cho tình huống sử dụng, 2 cho kết bài giải quyết nhu cầu mà không lặp. Nếu thiếu nhu cầu hoặc gán lời chủ xe khi không có nguồn, chặn cả bài dù đủ điểm. Ghi mã câu mở, thân và câu kết trong căn cứ depth. Reviewer độc lập kiểm experience từng kênh. Thiếu trải nghiệm ở thân hoặc kết, hay chỉ ghép lợi ích sáo rỗng, phải sửa dù tổng đạt 95. Áp dụng cả bài đơn và combo.
 
-Điền depth_detail theo thứ tự need, fit, benefit, use, closing. Mỗi mục 0 nếu thiếu hoặc sai, 1 nếu có căn cứ nhưng còn hạn chế, 2 nếu rõ và đủ. Mục 0 chặn duyệt. Tổng phải bằng scores.depth. Reviewer độc lập gắn mã câu cho cả năm mục theo blind.md. Luôn kết bằng trải nghiệm sử dụng nối về nhu cầu ban đầu. Không kết bằng cách thử tại xưởng, hướng dẫn nhận xe hoặc CTA.
+Điền depth_detail theo thứ tự need, fit, benefit, use, closing. Mỗi mục 0 nếu thiếu hoặc sai, 1 nếu có căn cứ nhưng còn hạn chế, 2 nếu rõ và đủ. Mục 0 chặn duyệt. Tổng phải bằng scores.experience. Reviewer độc lập gắn mã câu cho cả năm mục theo blind.md. Luôn kết bằng trải nghiệm sử dụng nối về nhu cầu ban đầu. Không kết bằng cách thử tại xưởng, hướng dẫn nhận xe hoặc CTA.
