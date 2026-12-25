@@ -1,0 +1,15 @@
+{
+  "brand": "Demo",
+  "channel": "page",
+  "voice": "Nêu cấu hình cụ thể.",
+  "names": [
+    "Demo Page"
+  ],
+  "avoid": [
+    "đỉnh cao"
+  ],
+  "rules": [
+    "Bỏ giá."
+  ],
+  "approval": "Synthetic test only"
+}

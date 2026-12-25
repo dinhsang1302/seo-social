@@ -1,0 +1,17 @@
+{
+  "post_id": "demo-post",
+  "as_of": "2025-01-04T00:00:00Z",
+  "source": "Synthetic test only",
+  "attribution": "assisted",
+  "currency": "VND",
+  "metrics": {
+    "reach": 50,
+    "engagements": 6,
+    "messages": 3,
+    "leads": 2,
+    "appointments": 1,
+    "visits": 1,
+    "orders": 0,
+    "revenue": 0
+  }
+}

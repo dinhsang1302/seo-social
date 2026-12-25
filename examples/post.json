@@ -1,0 +1,14 @@
+{
+  "brand": "Demo",
+  "channel": "page",
+  "industry": "lighting",
+  "product": "Z",
+  "angle": "service",
+  "post_id": "demo-post",
+  "case_id": "M1",
+  "revision": "T",
+  "url": "https://example.org/posts/1",
+  "caption": "Xe M lắp bi gầm Z bản A.",
+  "published_at": "2025-01-01T00:00:00Z",
+  "evidence": "Synthetic test only"
+}

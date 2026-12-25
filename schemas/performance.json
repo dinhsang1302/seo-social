@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "post_id",
+    "as_of",
+    "source",
+    "attribution",
+    "currency",
+    "metrics"
+  ],
+  "properties": {
+    "post_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "as_of": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "attribution": {
+      "enum": [
+        "unknown",
+        "direct",
+        "assisted"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "metrics": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "reach": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "engagements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "qualified_replies": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "messages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "leads": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "appointments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "visits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "orders": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revenue": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "$defs": {}
+}

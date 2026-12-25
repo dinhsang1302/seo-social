@@ -204,6 +204,28 @@ class Gate(unittest.TestCase):
         with self.assertRaises(ValueError):
             benchmark(self.d/'real.json')
 
+    def test_history(self):
+        from local import run
+        db=connect(self.d)
+        self.addCleanup(db.close)
+        def call(action,name):
+            return run(db,action,ROOT/'examples'/(name+'.json'))
+        call('profile','profile')
+        self.assertEqual(call('voice','post')['brand'],'Demo')
+        with self.assertRaises(ValueError):
+            call('performance','performance')
+        call('post','post')
+        with self.assertRaises(ValueError):
+            call('post','post')
+        self.assertEqual(call('duplicate','post')[0]['score'],1)
+        call('performance','performance')
+        with self.assertRaises(ValueError):
+            call('performance','performance')
+        self.assertEqual(call('outcomes','post')['snapshots'][0]['metrics']['leads'],2)
+        from outcomes import handle
+        self.assertIsNone(handle(db,'voice',dict(brand='Demo',channel='group')))
+        self.assertFalse(handle(db,'duplicate',dict(brand='Other',case_id='M1',caption='Xe M')))
+
     def test_schemas(self):
         for path in (ROOT/'schemas').glob('*.json'):
             Draft202012Validator.check_schema(load(path))

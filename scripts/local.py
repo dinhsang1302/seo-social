@@ -111,13 +111,15 @@ def run(db,action,path):
         return lookup(db,item,path.parent)
     if action=='history':
         return [r for r in rows(db,'memory') if all(r.get(k)==v for k,v in item.items())]
-    raise ValueError('Unknown action')
+    from outcomes import handle
+    return handle(db,action,item)
 
 
 if __name__=='__main__':
     sys.stdout.reconfigure(encoding='utf8')
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action',choices=['record','recall','history','cache','lookup'])
+    p.add_argument('action',choices=['record','recall','history','cache','lookup','profile','voice','post',
+                                     'duplicate','performance','outcomes'])
     p.add_argument('input',type=Path)
     p.add_argument('--home',type=Path,default=os.environ.get('SEO_SOCIAL_HOME','~/.seo-social'))
     a = p.parse_args()

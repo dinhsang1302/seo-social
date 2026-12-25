@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "brand",
+    "channel",
+    "voice",
+    "names",
+    "avoid",
+    "rules",
+    "approval"
+  ],
+  "properties": {
+    "brand": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "channel": {
+      "enum": [
+        "page",
+        "group"
+      ]
+    },
+    "voice": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "names": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "avoid": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "approval": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "$defs": {}
+}

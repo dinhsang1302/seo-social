@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "brand",
+    "channel",
+    "industry",
+    "product",
+    "angle",
+    "post_id",
+    "case_id",
+    "revision",
+    "url",
+    "caption",
+    "published_at",
+    "evidence"
+  ],
+  "properties": {
+    "brand": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "channel": {
+      "enum": [
+        "page",
+        "group"
+      ]
+    },
+    "industry": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "product": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "angle": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "post_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https://[^\\s@/]+(?:/[^\\s]*)?$"
+    },
+    "caption": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "published_at": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "evidence": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "$defs": {}
+}
