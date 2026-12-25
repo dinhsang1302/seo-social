@@ -82,3 +82,7 @@ Strict chỉ nhận SIGNED_HUMAN ở bản hiện tại khi một người biên
 ## Benchmark
 
 Chạy `python scripts/benchmark.py` xuất mẫu mù. Chỉ đưa đầu ra và tên các nhãn cho reviewer mới. Reviewer trả JSON ánh xạ từng mã sang pass, ai, technical, brand, low_value, stuffing, version, combo hoặc missing_evidence theo lỗi chính. Chạy lại với `--predictions FILE` để so nhãn và xem ma trận nhầm lẫn. Cả hai lần dùng cùng --data FILE nếu dùng nhãn thật theo [schema](../schemas/benchmark.json) ở ngoài repo. Chỉ gắn human khi có đánh giá thật, basis ghi căn cứ phê duyệt hoặc từ chối. Bộ mặc định hoàn toàn giả lập. CI chỉ kiểm logic Python, không đo chất lượng AI.
+
+## Bản xem HTML
+
+Để người dùng xem bài, chạy `python scripts/preview.py OUT.html --case DIR1 U1 "Xe và cấu hình" --case DIR2 U1 "Xe và combo"` với đường dẫn ngoài repo. Dùng một --case nếu chỉ có một xe. Nội dung, bình luận và ảnh nằm trong tệp. HTML là bản xem nháp, không cấp quyền trình duyệt hoặc đăng. Giữ điểm và phiếu phản biện riêng, ZIP chỉ xuất bổ sung. Trước khi final ghi mã câu thân, kết vào depth theo [phiếu chấm](social-score.md).

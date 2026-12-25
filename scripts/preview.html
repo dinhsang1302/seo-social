@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>So sánh Page và Group</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#142939;font:16px/1.54 "Segoe UI",Arial,sans-serif}
+main{max-width:1190px;margin:auto;padding:18px 22px 40px}
+h2{font-size:22px;line-height:1.25;margin:8px 0 16px}section+section{margin-top:30px}
+.grid,.album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+article{background:white;border-radius:16px;padding:22px;border:1px solid #dae1e7}
+small{color:#11675e;font:bold 12px monospace;letter-spacing:1px}
+.row{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap}
+strong{font-size:18px}button{font:600 14px "Segoe UI",sans-serif;border:0;border-radius:9px;background:#daf2ef;color:#0c5249;padding:10px 14px;cursor:pointer}
+.copy{white-space:pre-wrap;overflow-wrap:anywhere;margin:17px 0}
+.comment{background:#f2f5f7;border-radius:12px;padding:13px;font-size:15px}
+.comment strong{font-size:16px}.comment .copy{margin:8px 0 0}
+.album{gap:10px;margin-top:16px}figure{margin:0}
+img{display:block;width:100%;border-radius:9px;cursor:zoom-in}
+figcaption,footer{color:#566671;font-size:13px;margin-top:4px}
+dialog{background:#112534;border:0;padding:12px;border-radius:15px;max-width:96vw}
+dialog img{max-height:80vh;width:auto;max-width:90vw;cursor:zoom-out}
+dialog::backdrop{background:#08141ed9}dialog button{margin-bottom:7px}
+@media(max-width:750px){main{padding:10px}.grid{grid-template-columns:1fr}article{padding:15px}h2{font-size:19px}}
+</style>
+<main><!--cases--><footer>Bản nháp · Chưa đăng</footer></main>
+<dialog><button onclick="this.parentNode.close()">Đóng ×</button><img alt="" onclick="this.parentNode.close()"></dialog>
+<script>
+function zoom(el){
+ const d=document.querySelector('dialog')
+ d.querySelector('img').src=el.src
+ d.showModal()
+}
+async function copyText(btn){
+ const el=btn.parentElement.nextElementSibling, old=btn.textContent
+ try{await navigator.clipboard.writeText(el.textContent);btn.textContent='Đã chép'}
+ catch{const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent='Nhấn Ctrl+C'}
+ setTimeout(()=>btn.textContent=old,1800)
+}
+</script></html>

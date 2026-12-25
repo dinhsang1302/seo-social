@@ -13,7 +13,8 @@
     "images",
     "coverage",
     "unsupported_claims",
-    "combination"
+    "combination",
+    "experience"
   ],
   "properties": {
     "token": {
@@ -335,6 +336,41 @@
           }
         }
       }
+    },
+    "experience": {
+      "type": "object",
+      "required": [
+        "page",
+        "group"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "body",
+          "ending",
+          "reason",
+          "passed"
+        ],
+        "properties": {
+          "body": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "ending": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "maxProperties": 2
     }
   },
   "$defs": {}

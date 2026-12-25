@@ -25,6 +25,16 @@ def editorial_errors(packet,report):
     for k in ('value','aeo'):
         if not cites(notes[k],[r['id'] for r in rows]):
             errors.append(k+' thiếu mã câu')
+    for ch in CHANNELS:
+        evaluation=report['experience'][ch]
+        ids=[row['id'] for row in rows if row['id'].startswith(ch+'.')]
+        body=evaluation['body']
+        ending=evaluation['ending']
+        if (not evaluation['passed'] or not ids or ending!=ids[-1]
+                or body not in (ids[:-1] or ids)
+                or any(not report['coverage'][i]['claim_ids'] or not report['coverage'][i]['supported']
+                       for i in (body,ending))):
+            errors.append(ch+': trải nghiệm sử dụng chưa đạt — '+evaluation['reason'])
     combo=report['combination']
     if set(combo)!=(set(CHANNELS) if packet['combo'] else set()):
         errors.append('Thiếu hoặc sai phản biện combo từng kênh')
@@ -53,6 +63,9 @@ def score_errors(packet,form):
             errors.append(ch+': facts thiếu Claim ID')
         if not cites(scores['images'][1],photos):
             errors.append(ch+': images thiếu ID ảnh')
+        ids=[row['id'] for row in packet['sentences'] if row['id'].startswith(ch+'.')]
+        if not ids or not cites(scores['depth'][1],ids[-1:]) or not cites(scores['depth'][1],ids[:-1] or ids):
+            errors.append(ch+': depth cần dẫn câu thân bài và kết bài về trải nghiệm')
         if repetitive([v[1] for v in scores.values()]):
             errors.append(ch+': căn cứ điểm rập khuôn')
     return errors

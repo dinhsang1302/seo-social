@@ -160,6 +160,8 @@ class Release(unittest.TestCase):
             quote='Khi vào cua, Z rọi trước và Q soi lề giúp nhìn sát mép.'
             packet['copies'][ch]=quote
             packet['sentences'].append(dict(id=ch+'.2',text=quote,claim_ids=['A1','A2']))
+            r['experience'][ch]['ending']=ch+'.2'
+            r['coverage'][ch+'.2']=dict(claim_ids=['A1','A2'],supported=True)
             r['combination'][ch]=dict(quote=quote,situation='Khi vào cua',benefit='giúp nhìn sát mép',
                 roles={'Z':'rọi trước','Q':'soi lề'},claim_ids=['A1','A2'])
         self.assertFalse(editorial_errors(packet,r))
@@ -218,6 +220,31 @@ class Release(unittest.TestCase):
         for t in ('Kết quả đo tại xe rất tốt.', 'Trên xe này đo được ánh sáng mạnh hơn.'):
             with self.subTest(t=t), self.assertRaises(ValueError):
                 self.nonfact(t,'opinion')
+
+    def test_experience_veto(self):
+        self.fixture()
+        r=self.synthetic_report()
+        for field,value in [('passed',False),('ending','page.1'),('body','group_comment.1')]:
+            with self.subTest(field=field):
+                entry=r['experience']['group']
+                old=entry[field]
+                entry[field]=value
+                save(self.d,'independent.json',r)
+                self.assertIn('trải nghiệm',str(check(self.d,'T')['issues']))
+                entry[field]=old
+
+    def test_preview(self):
+        from preview import render
+        self.fixture()
+        path=self.d/'preview.html'
+        render(path,[(self.d,'T','Xe <script>'),(self.d,'T','Combo')])
+        page=path.read_text(encoding='utf8')
+        self.assertEqual(page.count('<article>'),4)
+        self.assertEqual(page.count('data:image/png;base64,'),8)
+        self.assertIn('Xe &lt;script&gt;',page)
+        self.assertNotIn('independent.json',page)
+        with self.assertRaises(FileExistsError):
+            render(path,[(self.d,'T','Xe')])
 
     def test_summary(self):
         self.fixture()

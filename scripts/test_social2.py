@@ -37,7 +37,11 @@ class Gate(unittest.TestCase):
                    claim_ids=s['claim_ids'],supported=True,reason='synthetic') for s in units}
         notes={k:'fixture '+k for k in checks}
         notes.update(technical='A1 đối chiếu bản A',value='page.1 cấu hình',aeo='group.1 vị trí')
-        return dict(unsupported_claims=[],combination={},coverage=coverage,token=packet['token'],mode='native',reviewer='synthetic-only',decision='accept',
+        experience={}
+        for ch in ('page','group'):
+            ids=[s['id'] for s in units if s['id'].startswith(ch+'.')]
+            experience[ch]=dict(body=ids[0],ending=ids[-1],reason='synthetic',passed=True)
+        return dict(experience=experience,unsupported_claims=[],combination={},coverage=coverage,token=packet['token'],mode='native',reviewer='synthetic-only',decision='accept',
                     checks=notes,findings=[],
                     claims=[dict(id='A1',result='confirmed',reason='unit test')],
                     images=[dict(sha256=i['hash'],beam=i['beam'],case_match='yes',
@@ -106,11 +110,12 @@ class Gate(unittest.TestCase):
             a['scores']['voice']=[19,'test']
         save(self.d,'social-review.json',form)
         self.assertEqual(evaluate(self.d,'T',voice=True)['status'],'ĐẠT GIỌNG')
-        for a in form['channels'].values():
+        for ch,a in form['channels'].items():
             a['seo_detail']={k:[v,'test'] for k,v in SEO.items()}
             for n,v in zip(a['scores'],[20,19,15,8,9,10,5,9]):
                 a['scores'][n]=[v,'test' if n=='voice' else k+' '+n]
             a['scores']['facts'][1]='A1 đúng xe '+a['seo_plan']['angle']
+            a['scores']['depth'][1]=ch+'.1 fixture'
             a['scores']['images'][1]='Ảnh 1 cos, 2 pha '+a['seo_plan']['angle']
         save(self.d,'social-review.json',form)
         result=check(self.d,'T',True)
