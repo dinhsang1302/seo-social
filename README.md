@@ -6,6 +6,8 @@ Repo công khai này đặt [SKILL.md](SKILL.md) ở thư mục gốc. Gói đã
 
 **Nhánh thử nghiệm dev/social-2.0**. Bản ổn định 1.4 ở main và tag v1.4.0. Xem [quy trình, schema và lệnh 2.0](references/social2.md). Mọi hồ sơ vận hành ở ngoài repo. Ví dụ công khai đều là dữ liệu kiểm thử giả lập.
 
+**Kiểm soát trước bàn giao**. Kiểm model, cấu hình xe, vai trò combo và bằng chứng từng câu trong cả bình luận. Phiếu tự khai chỉ là DECLARED_ONLY và không đủ bàn giao. Codex và Claude Code có thể điều phối reviewer riêng khi phiên hỗ trợ. Python chưa xác thực được phiên native. Hiện chỉ phiếu của biên tập viên độc lập có chữ ký tin cậy có thể qua bước xác thực. Xem [quy trình và giới hạn](references/social2.md).
+
 ## Cài trên máy mới
 
 Cần Git, Python 3.11 trở lên, Pillow và jsonschema. Có thể clone qua HTTPS mà không cần đăng nhập GitHub. Chọn một lệnh PowerShell theo ứng dụng đang dùng. Nếu thư mục đích đã tồn tại, kiểm tra bản hiện có trước khi cài.
@@ -43,6 +45,9 @@ Mở PowerShell trong thư mục vừa clone và chạy các lệnh sau để ki
 python scripts/review.py --rules C1 U1
 python scripts/modules.py
 python scripts/test_social.py
+python scripts/test_social2.py -v
+python scripts/test_hardening.py -v
+python scripts/check_links.py
 ```
 
 Ví dụ yêu cầu cho Codex hoặc Claude Code

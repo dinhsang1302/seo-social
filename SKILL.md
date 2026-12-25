@@ -59,7 +59,7 @@ Trước khi viết, đọc [nhật ký](references/voice-feedback.md) và voice
 
 ## Phản biện mù trước khi chấm
 
-Chạy `python scripts/social2.py prepare THU_MUC Rx`. Giao duy nhất thư mục blind cho subagent mới, không kế thừa hội thoại (Codex fork_turns="none", Claude Code dùng Agent riêng khi có). Theo [phiếu reviewer](references/blind.md), không gửi điểm, kết luận hay lý do của Writer. Lưu nguyên JSON phản biện thành independent.json. Không tự đóng vai. Thiếu phiên riêng và người duyệt độc lập thì ghi CHƯA PHẢN BIỆN ĐỘC LẬP. Thiếu vision thì báo chưa xác minh. Chạy `python scripts/social2.py review THU_MUC Rx`. Lỗi chặn có quyền phủ quyết mọi mức điểm. Chỉ khi mã 0 mới tự chấm.
+Chạy `python scripts/social2.py prepare THU_MUC Rx`. Giao duy nhất thư mục blind cho subagent mới, không kế thừa hội thoại (Codex fork_turns="none", Claude Code dùng Agent riêng khi có). Theo [phiếu reviewer](references/blind.md), không gửi điểm, kết luận hay lý do của Writer. Rà đủ coverage từng câu, biến thể và vai trò sản phẩm. Lưu nguyên JSON phản biện thành independent.json. Ghi mức xác thực do script trả. Với DECLARED_ONLY hoặc NOT_REVIEWED chỉ trả nháp, không chốt tổng 2.0. Hiện chưa có xác thực native trên cả hai môi trường. Xem quy trình ký của người duyệt độc lập khi có. Không tự đóng vai. Thiếu phiên riêng và người duyệt độc lập thì ghi CHƯA PHẢN BIỆN ĐỘC LẬP. Thiếu vision thì báo chưa xác minh. Chạy `python scripts/social2.py review THU_MUC Rx`. Lỗi chặn có quyền phủ quyết mọi mức điểm. Chỉ khi mã 0 mới tự chấm.
 
 ## Tự kiểm bắt buộc trước khi trả bài
 
