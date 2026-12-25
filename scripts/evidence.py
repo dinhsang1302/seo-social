@@ -10,6 +10,7 @@ from urllib.parse import urljoin, urlsplit
 from jsonschema import Draft202012Validator
 from PIL import Image, ImageOps
 
+from identity import catalogue
 from social_check import CHANNELS, album_assets, lighting_content, need, read, snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,8 +55,6 @@ def facts(folder, meta, copies):
     validate('claims', data)
     products = {(p['product'], p['version']) for p in data['products']}
     need(len(products) == len(data['products']), 'Trùng mã và phiên bản')
-    for name in meta.get('combo_products', []):
-        need(any(name in (p, p+' '+v) for p, v in products), 'Thiếu sản phẩm combo '+name)
     sources = {}
     for s in data['sources']:
         url = s['url']
@@ -103,7 +102,8 @@ def facts(folder, meta, copies):
                     if match.start() <= start and end <= match.end() and n in allowed:
                         covered[loc].add((start, end))
         proof.append({k:v for k,v in c.items() if k not in ('status','verified_on')})
-    need(fitted == products, 'Thiếu nguồn cấu hình từng sản phẩm trên xe')
+    required = {(p['product'],p['version']) for p in data['products'] if p.get('role')!='comparison'}
+    need(fitted == required, 'Thiếu nguồn cấu hình từng sản phẩm trên xe')
     need(used == products, 'Thiếu bằng chứng cho sản phẩm')
     for loc, text in copies.items():
         for start, end, n in numbers(text):
@@ -170,12 +170,13 @@ def inspect_case(folder, revision):
     copies = {ch:read(folder/(ch+'.md')) for ch in CHANNELS}
     copies.update(zip(('page_comment','group_comment'), load(folder/'comments.json')))
     data, proof = facts(folder, meta, copies)
+    combo = catalogue(data,proof,meta,copies)
     lighting = bool(meta.get('lighting') or any(map(lighting_content, copies.values()))
                     or any(lighting_content(p['product']) for p in data['products'])
                     or any(a.get('beam') for a in meta['images']))
     packet = dict(revision=revision, case_id=data['case_id'], vehicle=data['vehicle'],
                   destinations={k:meta[k] for k in CHANNELS}, products=data['products'],
-                  combo=bool(meta.get('combo_products')), lighting=lighting,
+                  combo=combo, lighting=lighting,
                   sources=[dict(url=s['url'],sha256=s['sha256'],captured=s['captured']) for s in data['sources']],
                   copies=copies, claims=proof, albums=photos(folder, meta))
     packet['token'] = fingerprint([sig, data, packet])

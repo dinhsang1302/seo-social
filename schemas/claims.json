@@ -64,6 +64,21 @@
         "version": {
           "type": "string",
           "pattern": "\\S"
+        },
+        "aliases": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "\\w"
+          }
+        },
+        "role": {
+          "enum": [
+            "installed",
+            "accessory",
+            "comparison"
+          ]
         }
       }
     },
