@@ -45,7 +45,7 @@ def numbers(text):
     # Ignore URL slugs, hashtags and model numbers embedded in words.
     clean = re.sub(r'https?://\S+|#\w+', lambda m: ' '*len(m[0]), text)
     return [(m.start(), m.end(), re.sub(r'\s+', '', m[0].lower()).replace(',', '.'))
-            for m in re.finditer(r'(?<!\w)\d+(?:[.,]\d+)?(?:\s*(?:kelvin|lux|lm|mm|cm|km|kw|w|k|%|°))?(?!\w)', clean, re.I)]
+            for m in re.finditer(r'(?<!\w)\d+(?:[.,]\d+)?(?:\s*(?:°?\s*k|kelvin|lux|lm|mm|cm|km|kw|w|v|a|hz|mah|inch|m|%|°)(?!\w))?(?!\w)', clean, re.I)]
 
 
 def facts(folder, meta, copies):
@@ -59,12 +59,15 @@ def facts(folder, meta, copies):
     for s in data['sources']:
         url = s['url']
         need(urlsplit(url).hostname and url not in sources, 'Nguồn trùng hoặc sai URL')
-        raw = inside(folder, s['file']).read_bytes()
+        path = inside(folder, s['file'])
+        need(path.suffix.lower()=='.txt', 'Dùng bản nguồn văn bản .txt riêng')
+        raw = path.read_bytes()
         need(digest(raw) == s['sha256'], 'Nguồn đổi, cần xác minh lại '+url)
         captured = date.fromisoformat(s['captured'])
         need(0 <= (date.today()-captured).days <= TTL, 'Nguồn cũ hoặc ở tương lai '+url)
         sources[url] = (s, raw.decode('utf-8-sig'), captured)
     ids, used, covered, proof = set(), set(), {k:set() for k in copies}, []
+    fitted = set()
     for c in data['claims']:
         key = c['id']
         need(key not in ids, 'Trùng Claim ID '+key)
@@ -80,6 +83,8 @@ def facts(folder, meta, copies):
         s, body, captured = sources[c['url']]
         need(captured <= date.fromisoformat(c['verified_on']) <= date.today(), 'Sai ngày '+key)
         need(c['quote'] in body and c['kind'] == s['kind'], 'Sai trích dẫn hoặc loại nguồn '+key)
+        if c['kind']=='vehicle':
+            fitted.add(product)
         if c['kind'] in ('vehicle', 'measurement'):
             need(c['scope'] == data['case_id'], 'Sai ca '+key)
             if c['kind'] == 'vehicle' and meta['source']:
@@ -97,6 +102,7 @@ def facts(folder, meta, copies):
                     if match.start() <= start and end <= match.end() and n in allowed:
                         covered[loc].add((start, end))
         proof.append({k:v for k,v in c.items() if k not in ('status','verified_on')})
+    need(fitted == products, 'Thiếu nguồn cấu hình từng sản phẩm trên xe')
     need(used == products, 'Thiếu bằng chứng cho sản phẩm')
     for loc, text in copies.items():
         for start, end, n in numbers(text):

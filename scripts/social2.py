@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from evidence import ROOT, digest, fingerprint, inspect_case, inside, load, validate
-from social_check import CHANNELS, album_assets, evaluate, need, read
+from social_check import CHANNELS, album_assets, evaluate, need
 
 MISSING = 'CHƯA PHẢN BIỆN ĐỘC LẬP'
 
@@ -81,6 +81,11 @@ def check(folder, revision, final=False):
     result = dict(status=MISSING, publish=False, vision='CHƯA XÁC MINH', issues=[])
     if not (folder/'independent.json').exists():
         return result
+    need(load(inside(folder,'blind/packet.json'))==packet, 'Gói phản biện sai hoặc đã đổi')
+    for item in packet['albums'] + packet['sources']:
+        suffix = item.get('format','txt').lower()
+        path = inside(folder,'blind/'+item['sha256']+'.'+suffix)
+        need(digest(path.read_bytes())==item['sha256'], 'Gói ảnh hoặc nguồn đã đổi')
     report = load(folder/'independent.json')
     errors = review_errors(packet, meta, writer, report)
     result.update(issues=errors, reviewer=report['reviewer'], mode=report['mode'],
@@ -96,6 +101,9 @@ def check(folder, revision, final=False):
         need(load(seal)==record, 'Phản biện đã đổi, cần revision mới')
         return dict(result, status='ĐẠT PHẢN BIỆN')
     need(load(seal)==record, 'Phản biện đã đổi')
+    form = load(folder/'social-review.json')
+    need(form['reviewer'].strip().casefold()!=report['reviewer'].strip().casefold(),
+         'Không dùng người tự chấm làm reviewer')
     legacy = evaluate(folder, revision)
     return dict(result, status=legacy['status'], issues=legacy['issues'], self_check=legacy)
 

@@ -137,7 +137,7 @@ class Gate(unittest.TestCase):
         r=self.synthetic_report()
         self.meta['order'][1].reverse()
         save(self.d,'draft-T.json',self.meta)
-        with self.assertRaisesRegex(ValueError,'revision'):
+        with self.assertRaisesRegex(ValueError,'Gói phản biện'):
             self.review(r)
 
     def test_decode(self):
