@@ -1,0 +1,149 @@
+"""Release regressions. Synthetic inputs only, no platform sessions."""
+import unittest
+import zipfile
+import test_hardening as fixtures
+from demo import save
+from identity import check_model, unknown_models, accessory_evidence, match
+from evidence import digest, load
+from coverage_map import verify_facets
+from social2 import prepare, check, export_draft
+
+MODEL = dict(product='V20', version='A', aliases=['Nova'])
+
+
+class Release(unittest.TestCase):
+    setUp = fixtures.Hardening.setUp
+    fixture = fixtures.Hardening.fixture
+    packet = fixtures.Hardening.packet
+    change_source = fixtures.Hardening.change_source
+    synthetic_report = fixtures.Hardening.synthetic_report
+
+    def test_wrong_version(self):
+        for t in ('Phiên bản B của V20', 'V20 (B)', 'Nova (bản B)', 'bản B cho Nova',
+                  'V20 phiên bản là B', 'V20 (C) và Q bản C', '(B) V20'):
+            with self.subTest(t=t), self.assertRaises(ValueError):
+                check_model(t+' 5000K', MODEL)
+
+    def test_boundaries(self):
+        for t in ('Q bản C. V20 bản A','Q bản C, V20 bản A','Q bản C và V20 bản A',
+                  'Q bản C; Nova (A)', 'So với Q bản C, V20 bản A', 'V20 (5000K)',
+                  'Q bản C\nV20 bản A', 'V20 (ánh sáng trắng)'):
+            with self.subTest(t=t):
+                check_model(t, MODEL)
+        for t in ('phiên bản A của V20', 'Nova (A)', 'bản A V20'):
+            with self.subTest(t=t):
+                self.assertTrue(match(t, MODEL, True))
+        self.assertFalse(match('V20. A', MODEL, True))
+
+    def test_standards(self):
+        data=dict(vehicle='VF7',products=[MODEL])
+        for t in ('IP67','IP68','IP69K','IPX8','IP6X','IP65','IP54','IP6K9K'):
+            with self.subTest(t=t):
+                unknown_models(data,dict(page='VF7 dùng V20 đạt chuẩn '+t))
+        for t in ('IP88','IP680','IP69Max','V21','V20L','Q bản C'):
+            with self.subTest(t=t), self.assertRaises(ValueError):
+                unknown_models(data,dict(group='V20 bản A và '+t))
+
+    def test_accessory(self):
+        items=[dict(product=x,version='A') for x in ('Z','X')]
+        q=dict(product='Q',version='C',role='accessory')
+        for quote in ('Z bản A và X bản A dùng pát Q bản C cho X.',
+                      'Z và X dùng pát Q bản C dành cho X.'):
+            self.assertTrue(accessory_evidence(dict(q,accessory_of='X'),items,[quote]))
+            self.assertFalse(accessory_evidence(dict(q,accessory_of='Z'),items,[quote]))
+        self.assertFalse(accessory_evidence(dict(q,accessory_of='X'),items,['Z và X dùng pát Q.']))
+
+    def test_polarity(self):
+        for yes,no in [('Giữ nguyên bảo hành','Không giữ nguyên bảo hành'),
+                       ('Có bảo hành','Không có bảo hành'),
+                       ('Được bảo hành','Không được bảo hành'),
+                       ('Có thể đổi màu','Không thể đổi màu'),
+                       ('Ảnh hưởng hệ thống điện','Không ảnh hưởng hệ thống điện'),
+                       ('Hỗ trợ sạc','Không hỗ trợ sạc'),
+                       ('Tương thích với xe','Không tương thích với xe'),
+                       ('Đã xác nhận','Chưa được xác minh'),
+                       ('Có cảm biến','Không có cảm biến')]:
+            for a,b in [(yes,no),(no,yes)]:
+                with self.subTest(a=a):
+                    verify_facets(a,{'C':dict(quote=a)},'page')
+                    with self.assertRaises(ValueError):
+                        verify_facets(a,{'C':dict(quote=b)},'page')
+        verify_facets('Giữ nguyên bảo hành.',{'C':dict(quote='Không đổi màu nhưng giữ nguyên bảo hành.')},'page')
+        with self.assertRaises(ValueError):
+            verify_facets('Có thể đổi màu',{'C':dict(quote='Không thể đổi màu, có bảo hành.')},'page')
+
+    def test_risk(self):
+        for t in ('Không gây chói cho xe đối diện.', 'Không ảnh hưởng hệ thống điện nguyên bản.',
+                  'Không phát sinh lỗi trên xe.', 'Tăng sáng gấp đôi.', 'Chiếu xa hơn dù không có số đo.',
+                  'Đèn đổi sắc khi trời đổ mưa.', 'Anh em thích lắp kiểu nào để xe sáng gấp đôi?',
+                  'Chiếu xa hơn.', 'Độ sáng tăng gấp ba.'):
+            for kind in ('opinion','editorial'):
+                with self.subTest(t=t,kind=kind), self.assertRaises(ValueError):
+                    self.nonfact(t,kind)
+
+    def nonfact(self,t,kind):
+        self.fixture(extra=' '+t)
+        self.data['nonfactual']=[dict(location='page',text=t,kind=kind)]
+        save(self.d,'claims.json',self.data)
+        self.packet()
+
+    def test_chat(self):
+        for t in ('Anh em hay lắp gì cho xe này?', 'Anh em thích đèn nào?',
+                  'Anh em muốn lắp loại nào?', 'Anh em chọn xe điện hay xe xăng?'):
+            with self.subTest(t=t):
+                self.nonfact(t,'editorial')
+
+    def source_case(self,text,kind='product',quote='V20 bản A. Theo hãng, đèn sáng gấp đôi.',**fields):
+        self.fixture('V20',extra=' '+text)
+        url='https://example.org/other'
+        raw=quote.encode()
+        (self.d/'other.txt').write_bytes(raw)
+        self.data['sources'].append(dict(self.data['sources'][0],url=url,kind=kind,
+                                         sha256=digest(raw),file='other.txt',**fields))
+        self.data['claims'].append(dict(self.data['claims'][0],id='C2',kind=kind,url=url,
+            fact=quote,quote=quote,uses=[dict(location='page',excerpt=text)]))
+        save(self.d,'claims.json',self.data)
+        return self.packet()
+
+    def test_measurement(self):
+        for t in ('Trên chiếc xe này, đèn đã đo được độ sáng gấp đôi.',
+                  'Theo hãng, kết quả đo tại xe này cho thấy sáng gấp đôi.',
+                  'Đo tại xe cho thấy sáng gấp đôi.', 'Sáng gấp đôi.'):
+            with self.subTest(t=t), self.assertRaises(ValueError):
+                self.source_case(t)
+        self.source_case('Theo hãng, đèn sáng gấp đôi.')
+        text='Đo tại xe ở 10 m cho thấy sáng gấp đôi.'
+        self.source_case(text,'measurement',text,case_id='M1',conditions='ở 10 m')
+        for fields in ({},dict(case_id='M2',conditions='ở 10 m'),dict(case_id='M1',conditions='ở 20 m')):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                self.source_case(text,'measurement',text,**fields)
+
+    def test_policy(self):
+        self.fixture()
+        prepare(self.d,'T',policy='strict')
+        self.assertEqual(check(self.d,'T')['policy'],'strict')
+        self.assertEqual(load(self.d/'blind/packet.json')['requested_policy'],'strict')
+        for final in (True,False):
+            result=check(self.d,'T',final,policy='standard')
+            self.assertFalse(result['eligible'])
+            self.assertIn('strict',str(result['issues']))
+        with self.assertRaises(ValueError):
+            export_draft(self.d,'T',policy='standard')
+        self.assertIn('strict.zip',export_draft(self.d,'T')['draft'])
+
+    def test_template(self):
+        self.fixture()
+        r=self.synthetic_report()
+        r['checks']={k:'Đã kiểm tra và thấy ổn '+k for k in r['checks']}
+        save(self.d,'independent.json',r)
+        self.assertEqual(check(self.d,'T')['status'],'CẦN SỬA')
+
+    def test_summary(self):
+        self.fixture()
+        prepare(self.d,'T')
+        with zipfile.ZipFile(export_draft(self.d,'T')['draft']) as z:
+            self.assertIn('CHƯA',z.read('review-summary.md').decode())
+
+
+if __name__=='__main__':
+    unittest.main()
