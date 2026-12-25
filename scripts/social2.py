@@ -19,8 +19,27 @@ def write_new(path, data):
         json.dump(data, out, ensure_ascii=False, indent=2)
 
 
-def prepare(folder, revision):
+def bind_policy(packet,policy):
+    need(policy in ('standard','strict'),'Sai chế độ')
+    packet['requested_policy']=policy
+    packet['token']=fingerprint([packet['token'],policy])
+    return packet
+
+
+def revision_policy(folder,requested):
+    path=folder/'blind/packet.json'
+    if not path.exists():
+        need(not (folder/'independent.json').exists() and not (folder/'review-pass.json').exists(),
+             'Thiếu gói phản biện, tạo revision mới')
+        return requested or 'standard'
+    policy=load(inside(folder,'blind/packet.json')).get('requested_policy')
+    need(policy in ('standard','strict'),'Hồ sơ cũ thiếu requested_policy, tạo revision mới và prepare lại')
+    return policy
+
+
+def prepare(folder, revision, *, policy='standard'):
     packet, meta, _ = inspect_case(folder, revision)
+    bind_policy(packet,policy)
     out = folder/'blind'
     out.mkdir(exist_ok=False)
     assets = album_assets(meta)
@@ -37,7 +56,7 @@ def prepare(folder, revision):
     for name in ('references/blind.md','schemas/review.json'):
         (out/Path(name).name).write_bytes((ROOT/name).read_bytes())
     write_new(out/'packet.json', packet)
-    return dict(status=MISSING, review_status=NOT_REVIEWED, assurance=UNVERIFIED, token=packet['token'], folder=str(out), publish=False)
+    return dict(policy=policy,status=MISSING, review_status=NOT_REVIEWED, assurance=UNVERIFIED, token=packet['token'], folder=str(out), publish=False)
 
 
 def review_errors(packet, meta, writer, report):
@@ -86,15 +105,21 @@ def review_errors(packet, meta, writer, report):
     return errors
 
 
-def check(folder, revision, final=False, *, policy='standard', host_reply=None):
-    need(policy in ('standard','strict'),'Sai chế độ')
+def check(folder, revision, final=False, *, policy=None, host_reply=None):
+    requested=policy
+    policy=revision_policy(folder,requested)
     packet, meta, writer = inspect_case(folder, revision)
     result = dict(policy=policy, eligible=False, status=MISSING, review_status=NOT_REVIEWED, assurance=UNVERIFIED, publish=False, vision='CHƯA XÁC MINH', issues=[])
+    if requested is not None and requested!=policy:
+        return dict(result,status='CHƯA XÁC THỰC REVIEWER',
+                    issues=[f'Xung đột policy: revision {policy}, yêu cầu {requested}. Tạo revision mới.'])
+    if (folder/'blind/packet.json').exists():
+        bind_policy(packet,policy)
+        need(load(inside(folder,'blind/packet.json'))==packet, 'Gói phản biện sai hoặc đã đổi')
     if (folder/'social-review.json').exists():
         result['review_status']='SELF_REVIEWED'
     if not (folder/'independent.json').exists():
         return result
-    need(load(inside(folder,'blind/packet.json'))==packet, 'Gói phản biện sai hoặc đã đổi')
     for item in packet['albums'] + packet['sources']:
         suffix = item.get('format','txt').lower()
         path = inside(folder,'blind/'+item['sha256']+'.'+suffix)
@@ -136,8 +161,11 @@ def check(folder, revision, final=False, *, policy='standard', host_reply=None):
     return dict(result, status=legacy['status'], eligible=ready, issues=legacy['issues'], self_check=legacy)
 
 
-def export_draft(folder, revision, *, policy='standard', host_reply=None):
+def export_draft(folder, revision, *, policy=None, host_reply=None):
     """Package only selected assets, public copy and a private decision summary."""
+    locked=revision_policy(folder,policy)
+    need(policy is None or policy==locked,f'Xung đột policy: revision {locked}, yêu cầu {policy}')
+    policy=locked
     packet,meta,_=inspect_case(folder,revision)
     result=check(folder,revision,True,policy=policy,host_reply=host_reply)
     need(inspect_case(folder,revision)[0]==packet,'Revision đã đổi khi xuất')
@@ -165,13 +193,13 @@ def main():
     p.add_argument('action', choices=['prepare','review','final','export'])
     p.add_argument('folder',type=Path)
     p.add_argument('revision')
-    p.add_argument('--policy',choices=['standard','strict'],default='standard')
+    p.add_argument('--policy',choices=['standard','strict'])
     p.add_argument('--host-stdin',action='store_true',help='Live host relay only, never read this from the case')
     args = p.parse_args()
     try:
         need(ROOT not in (args.folder.resolve(), *args.folder.resolve().parents), 'Lưu hồ sơ ngoài repo')
         if args.action=='prepare':
-            result = prepare(args.folder,args.revision)
+            result = prepare(args.folder,args.revision,policy=args.policy or 'standard')
         else:
             reply=sys.stdin.readline(512) if args.host_stdin else None
             if args.action=='export':
