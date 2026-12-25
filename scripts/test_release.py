@@ -206,6 +206,19 @@ class Release(unittest.TestCase):
         self.assertEqual(result['status'],'CHƯA XÁC THỰC REVIEWER')
         self.assertFalse((self.d/'review-pass.json').exists())
 
+    def test_policy_from_manifest(self):
+        self.fixture()
+        save(self.d,'draft-T.json',dict(self.meta,requested_policy='strict'))
+        with self.assertRaises(ValueError):
+            prepare(self.d,'T',policy='standard')
+        prepare(self.d,'T')
+        self.assertEqual(check(self.d,'T')['policy'],'strict')
+
+    def test_measurement_opinion(self):
+        for t in ('Kết quả đo tại xe rất tốt.', 'Trên xe này đo được ánh sáng mạnh hơn.'):
+            with self.subTest(t=t), self.assertRaises(ValueError):
+                self.nonfact(t,'opinion')
+
     def test_summary(self):
         self.fixture()
         prepare(self.d,'T')

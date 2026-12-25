@@ -27,19 +27,28 @@ def bind_policy(packet,policy):
     return packet
 
 
-def revision_policy(folder,requested):
+def initial_policy(meta,requested):
+    policy=meta.get('requested_policy',requested or 'standard')
+    need(policy in ('standard','strict'),'Sai requested_policy')
+    need(requested is None or requested==policy,
+         f'Xung đột policy: manifest {policy}, yêu cầu {requested}')
+    return policy
+
+
+def revision_policy(folder,meta,requested):
     path=folder/'blind/packet.json'
     if not path.exists():
         need(not (folder/'independent.json').exists() and not (folder/'review-pass.json').exists(),
              'Thiếu gói phản biện, tạo revision mới')
-        return requested or 'standard'
+        return initial_policy(meta,requested)
     policy=load(inside(folder,'blind/packet.json')).get('requested_policy')
     need(policy in ('standard','strict'),'Hồ sơ cũ thiếu requested_policy, tạo revision mới và prepare lại')
-    return policy
+    return initial_policy(meta,policy)
 
 
-def prepare(folder, revision, *, policy='standard'):
+def prepare(folder, revision, *, policy=None):
     packet, meta, _ = inspect_case(folder, revision)
+    policy=initial_policy(meta,policy)
     bind_policy(packet,policy)
     out = folder/'blind'
     out.mkdir(exist_ok=False)
@@ -108,8 +117,8 @@ def review_errors(packet, meta, writer, report):
 
 def check(folder, revision, final=False, *, policy=None, host_reply=None):
     requested=policy
-    policy=revision_policy(folder,requested)
     packet, meta, writer = inspect_case(folder, revision)
+    policy=revision_policy(folder,meta,requested)
     result = dict(policy=policy, eligible=False, status=MISSING, review_status=NOT_REVIEWED, assurance=UNVERIFIED, publish=False, vision='CHƯA XÁC MINH', issues=[])
     if requested is not None and requested!=policy:
         return dict(result,status='CHƯA XÁC THỰC REVIEWER',
@@ -204,10 +213,10 @@ def review_summary(folder,packet,meta,result):
 
 def export_draft(folder, revision, *, policy=None, host_reply=None):
     """Package only selected assets, public copy and a private decision summary."""
-    locked=revision_policy(folder,policy)
+    packet,meta,_=inspect_case(folder,revision)
+    locked=revision_policy(folder,meta,policy)
     need(policy is None or policy==locked,f'Xung đột policy: revision {locked}, yêu cầu {policy}')
     policy=locked
-    packet,meta,_=inspect_case(folder,revision)
     result=check(folder,revision,True,policy=policy,host_reply=host_reply)
     need(inspect_case(folder,revision)[0]==packet,'Revision đã đổi khi xuất')
     target=folder/('draft-'+revision+'-'+policy+'.zip')
@@ -242,7 +251,7 @@ def main():
     try:
         need(ROOT not in (args.folder.resolve(), *args.folder.resolve().parents), 'Lưu hồ sơ ngoài repo')
         if args.action=='prepare':
-            result = prepare(args.folder,args.revision,policy=args.policy or 'standard')
+            result = prepare(args.folder,args.revision,policy=args.policy)
         else:
             reply=sys.stdin.readline(512) if args.host_stdin else None
             if args.action=='export':
