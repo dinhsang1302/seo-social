@@ -140,7 +140,7 @@ def check(folder, revision, final=False, *, policy=None, host_reply=None):
         result.update(review_status='NATIVE_REVIEWED',host_attested=level==VERIFIED_NATIVE)
     elif level==SIGNED_HUMAN:
         result['review_status']='HUMAN_REVIEWED'
-    pairs=beam_pairs(folder,packet,meta,report,level)
+    pairs=beam_pairs(packet,meta,report)
     if pairs:
         result['beam_pairs']=pairs
         for ch,pair in pairs.items():

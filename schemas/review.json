@@ -199,7 +199,6 @@
           "sha256",
           "beam",
           "case_match",
-          "conditions",
           "observation"
         ],
         "properties": {
@@ -228,12 +227,14 @@
               "different",
               "unknown",
               "na"
-            ]
+            ],
+            "deprecated": true,
+            "description": "Tương thích phiếu cũ. Không dùng để chấm ảnh minh họa."
           },
           "capture_evidence": {
             "type": "string",
-            "description": "Người duyệt ký phiếu dẫn mã biên bản và căn cứ đối chiếu thiết lập đã kiểm cho ảnh này.",
-            "minLength": 24
+            "description": "Tương thích phiếu cũ. Không dùng để chấm ảnh minh họa.",
+            "deprecated": true
           },
           "observation": {
             "type": "string",

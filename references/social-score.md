@@ -67,7 +67,7 @@ Với combo, khai báo combo_products là mảng tên sản phẩm khác nhau tr
 
 ## Bài đèn
 
-Ghi lighting=true trong manifest, đánh dấu beam là cos hoặc pha cho từng ảnh chiếu đường đã kiểm. Hai ảnh phải khác nhau, đúng xe và có mặt ở từng kênh. Xác minh thủ công nội dung ảnh, thời điểm và cùng điều kiện khi so sánh. Không lấy ảnh bật đèn tại xưởng thay cặp cos, pha. Với 4 ảnh, chọn thêm 2 ảnh xe hoặc chi tiết. Không thuật lại album trong bài.
+Ghi lighting=true trong manifest, đánh dấu beam là cos hoặc pha cho từng ảnh chiếu đường đã kiểm. Hai ảnh phải khác nhau, đúng xe và có mặt ở từng kênh. Đối chiếu đúng ca lắp và chùm sáng từng chế độ. Chấp nhận ảnh chiếu lên bảng tại xưởng. Ảnh chỉ thấy đèn bật trên xe chưa đủ. Không chấm điều kiện chụp hay EXIF. Với 4 ảnh, chọn thêm 2 ảnh xe hoặc chi tiết. Không thuật lại album trong bài.
 
 Ghi verified_kelvin là danh sách số nguyên nhiệt màu được phép nêu cho ca này, để [] khi không nêu. Đối chiếu từng nhiệt màu với thiết bị trong facts, cả bài và bình luận. Máy kiểm danh sách, người biên tập kiểm đúng quan hệ thiết bị và thông số. Không suy số chế độ đổi màu từ phiên bản bán riêng, màu viền hoặc ảnh cos, pha. Không trộn nhiệt màu ca khác vào bài.
 
